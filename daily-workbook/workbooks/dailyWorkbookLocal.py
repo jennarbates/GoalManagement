@@ -62,6 +62,11 @@ try:
 except ImportError:
     hanzi = None
 try:
+    import srs
+    import hsk_review
+except ImportError:
+    srs = hsk_review = None
+try:
     import cs311_visuals
 except ImportError:
     cs311_visuals = None
@@ -330,6 +335,7 @@ def get_existing_day_pack(progress: dict, day_num: int):
                 "lesson_words":    words_from_chars(day.get("lesson_chars", [])),
                 "char_practice":   vocab_by_char(day.get("char_practice_char", "")) or HSK1_VOCAB[0],
                 "all_learned_words": words_from_chars(day.get("all_learned_chars", [])),
+                "recall_words":    words_from_chars(day.get("recall_chars", [])),
                 "story_id":        day.get("story_id"),
                 "dialogue_id":     day.get("dialogue_id"),
             }
@@ -345,7 +351,10 @@ def choose_hsk_words_for_today(progress: dict, day_num: int):
     seen   = words_from_chars(introduced_chars)
 
     new_words    = unseen[:NEW_WORDS_PER_DAY]
-    review_words = list(reversed(seen[-REVIEW_WORDS_PER_DAY:]))
+    # Earlier words to write from memory, chosen by spaced repetition (due ones
+    # first). The first few are also re-taught in the lesson as review words.
+    recall_words = words_from_chars(hsk_review.pick(introduced_chars, day_num)) if hsk_review else []
+    review_words = recall_words[:REVIEW_WORDS_PER_DAY] or list(reversed(seen[-REVIEW_WORDS_PER_DAY:]))
     lesson_words = dedupe_words(new_words + review_words[:max(0, LESSON_WORDS_PER_DAY - len(new_words))])
 
     if len(lesson_words) < LESSON_WORDS_PER_DAY:
@@ -363,6 +372,7 @@ def choose_hsk_words_for_today(progress: dict, day_num: int):
         "lesson_words": lesson_words[:LESSON_WORDS_PER_DAY],
         "char_practice": char_practice,
         "all_learned_words": all_learned_words,
+        "recall_words": recall_words,
     }
 
 def update_hsk_progress(progress: dict, day_num: int, today_pack: dict) -> None:
@@ -378,6 +388,7 @@ def update_hsk_progress(progress: dict, day_num: int, today_pack: dict) -> None:
         "review_chars":     [w["char"] for w in today_pack["review_words"]],
         "lesson_chars":     [w["char"] for w in today_pack["lesson_words"]],
         "all_learned_chars":[w["char"] for w in today_pack["all_learned_words"]],
+        "recall_chars":     [w["char"] for w in today_pack.get("recall_words", [])],
         "char_practice_char": today_pack["char_practice"]["char"],
     }
     for key in ("story_id", "dialogue_id"):
@@ -1461,6 +1472,13 @@ STYLES = """
   .algo-q + .algo-q { margin-top:18px; padding-top:14px; border-top:2px dashed #EADFD2; }
   .algo-warm { background:#F3FBF8; border-color:#9DD9D2; }
   .algo-own { border-color:#C8B6FF; }
+  .srs-ticks { margin-top:5px; font-size:10px; color:#8a7a6a; }
+  .memory-box { border:2px dashed #C8B6FF; border-radius:14px; padding:7px 12px; margin-top:8px; background:#FBFAFF; }
+  .memory-title { font-weight:800; font-size:12px; color:#5b4a8a; }
+  .memory-rows { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; font-size:10.5px; color:#5a5048; margin-top:2px; }
+  .memory-nudge { font-size:10px; color:#8a7a6a; margin-top:3px; }
+  .srs-ticks span { margin-left:9px; white-space:nowrap; }
+  .srs-ticks i { display:inline-block; width:9px; height:9px; border:1.3px solid #8a7a6a; border-radius:2px; margin-right:3px; vertical-align:-1px; }
   .algo-upside { margin-top:6px; text-align:right; }
   /* 179.99, not 180: an exact half turn makes Chrome wrap each answer in a
      transparency group, which printers are slow to process. */
@@ -1661,6 +1679,14 @@ def page_number_style() -> str:
             " vertical-align: middle; } }</style>")
 
 
+# Ticked after checking the answer, then typed in with "python srs.py grade":
+# the ticks decide when the question's card comes back for review.
+TICK_BOXES = ('<div class="srs-ticks">after checking: '
+              '<span><i></i>missed</span><span><i></i>hard</span><span><i></i>got it</span></div>')
+LC_TICK_BOXES = ('<div class="srs-ticks">how it went: <span><i></i>missed (needed the solution)</span>'
+                 '<span><i></i>hard (needed a hint)</span><span><i></i>got it (alone)</span></div>')
+
+
 def build_html(wb: dict) -> str:
     theme      = wb["theme"]
     cover      = wb["cover"]
@@ -1755,10 +1781,29 @@ def build_html(wb: dict) -> str:
         "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>",
         f"<title>{esc(workbook_label())}</title>",
         STYLES,
+        f"<style>{srs.RECALL_CSS}</style>" if srs else "",
         page_number_style(),
         PRINT_LEAN_SCRIPT,
         "</head><body>",
     ]
+
+    # What the ticks typed into srs.py add up to so far, a line per subject.
+    memory_box = ""
+    if srs:
+        try:
+            memory_rows = "".join(
+                f'<div><b>{esc(srs.TRACK_NAMES.get(track, track))}</b> {row["solid"]} solid · '
+                f'{row["learning"]} learning · {row["due"]} due</div>'
+                for track, row in srs.summary().items())
+            waiting = [n for n in srs.ungraded_workbooks() if n < day_num]
+            nudge = (f'Ticks from workbook {", ".join(map(str, waiting))} are not typed in yet: python srs.py grade {waiting[0]}'
+                     if waiting else "")
+            if memory_rows or nudge:
+                memory_box = (f'<div class="memory-box"><div class="memory-title">🧠 What is sticking</div>'
+                              f'<div class="memory-rows">{memory_rows}</div>'
+                              + (f'<div class="memory-nudge">{esc(nudge)}</div>' if nudge else "") + '</div>')
+        except Exception as e:
+            print(f"⚠ Memory box skipped: {e}")
 
     parts.append("<!--SECTION:cover-->")
     # ── PAGE 1: Cover + Morning ───────────────────────────────────────────────
@@ -1789,6 +1834,7 @@ def build_html(wb: dict) -> str:
     {checkbox_item("Morning walk","Good boy time","#FFAB76","#FFF5EC")}
     {checkbox_item("Top up food + fresh water","","#FFAB76","#FFF5EC")}
   </div>
+  {memory_box}
   <div style="flex:1"></div>
 </div></div>
 """)
@@ -1869,6 +1915,7 @@ def build_html(wb: dict) -> str:
     <div class="algo-problem">{esc(pr.get("problem",""))}</div>
     {picture}
     <div class="algo-sketch"><span class="mini-note">{"Mark up the picture, then explain your answer." if picture else "Sketch it first, then write your answer."}</span>{blank_lines(5)}</div>
+    {TICK_BOXES}
     {upside("Answer (after you've written yours)", pr.get("answer"))}
     {upside("Hint (only if you're stuck)", pr.get("hint"))}
   </div>"""
@@ -1998,13 +2045,13 @@ def build_html(wb: dict) -> str:
         reviews_html = ""
         for r in lc.get("reviews", []):
             reviews_html += (f'<div class="card lc-card"><div class="mini-title">🔁 Re-solve: #{r["lc"]} {esc(r["title"])} '
-                             f'<span class="lc-meta">from {r["workbooks_ago"]} workbooks ago</span></div>'
+                             f'<span class="lc-meta">first solved {r["workbooks_ago"]} workbook{"" if r["workbooks_ago"] == 1 else "s"} ago</span></div>'
                              f'<div class="lc-statement">{esc(r.get("statement", ""))}</div>'
                              f'<div class="lc-ex-grid">{examples_html(r)}</div>'
                              f'<div class="footer-note" style="margin-top:4px;"><b>Constraints:</b> {esc(r.get("constraints", ""))}</div>'
                              f'<div class="footer-note" style="margin-top:6px;">Without looking back: name the pattern, write the key idea, then the code. '
                              f'Then check it against the solution on the next page (printed upside down).</div>'
-                             f'{blank_lines(7, "#C9D6E8", 22)}</div>')
+                             f'{blank_lines(7, "#C9D6E8", 22)}{LC_TICK_BOXES}</div>')
         if lp:
             ex_html = examples_html(lp)
             intro = (f'<div class="card lc-card lc-intro"><div class="mini-title">🧩 New pattern: {esc(lp["pattern"])}</div>'
@@ -2049,6 +2096,7 @@ def build_html(wb: dict) -> str:
   {step("I", "Implement", "Write the code by hand, in Python.", 10, 22)}
     {step("R", "Review", "Trace Example 1 through your code line by line. Did you get the expected output?", 2)}
     {step("E", "Evaluate", "Time: ________ &nbsp; Space: ________ &nbsp; Could it be faster, or use less memory?", 1)}
+  <div class="card lc-card">{LC_TICK_BOXES}</div>
   {reviews_html}
   <div style="flex:1"></div>
 </div></div>
@@ -2340,9 +2388,26 @@ def build_html(wb: dict) -> str:
         return f'<div class="wa-row">{head}<div class="wa-body">{body}</div></div>'
 
     anatomy_html = "".join(anatomy_row(a) for a in chinese_lesson.get("word_anatomy", []))
+
+    def hsk_recall_card(title, note, words):
+        """A numbered list of words to write from memory, with tick boxes for srs.py."""
+        if not (srs and words):
+            return ""
+        rows = [{"ask": w["char"], "answer": f'{w["pinyin"]} · {w["meaning"]}'} for w in words]
+        return (f'<div class="card split-ok"><div class="mini-title">{esc(title)}</div>'
+                f'<div class="rc-note">{esc(note)} {esc(srs.RECALL_NOTE)}</div>{srs.recall_grid(rows, big=True)}</div>')
+
+    hsk_pack = wb.get("_hsk_internal") or {}
+    recall_first_html = hsk_recall_card(
+        "Recall first 先想一想", "Before you read today's words, cover the rest of this page. Pinyin and meaning for each.",
+        hsk_pack.get("recall_words"))
+    new_recall_html = hsk_recall_card(
+        "Today's new words, from memory", "Last thing: close the lesson page. Pinyin and meaning for each.",
+        hsk_pack.get("new_words"))
     parts.append(f"""
 <div class="page flow"><div class="frame">
   {section_title("Chinese lesson", chinese_lesson["title"], "learn & review")}
+  {recall_first_html}
   <div class="card">
     <div class="mini-title">Lesson intro</div>
     <div class="footer-note">{esc(chinese_lesson["lesson_intro"])}</div>
@@ -2474,6 +2539,7 @@ def build_html(wb: dict) -> str:
     <div class="mini-title">Review quiz</div>
     {"".join(checkbox_item(q,"","#9DD9D2","#F3FFFD") for q in chinese_ref["review_quiz_prompts"])}
   </div>
+  {new_recall_html}
   <div style="flex:1"></div>
 </div></div>
 """)
@@ -2768,6 +2834,25 @@ def main():
         print(f"✓ HTML saved: {html_path}")
     except Exception as e:
         print(f"✗ Save failed: {e}"); traceback.print_exc(); return 1
+
+    # Remember which questions carry tick boxes, so a rebuild prints the same
+    # review and "python srs.py grade" knows what to ask about.
+    if srs:
+        try:
+            hsk = wb.get("_hsk_internal") or {}
+            ticked = []
+            ticked += cs311.graded_items(wb.get("_algorithms") or {}) if cs311 else []
+            ticked += leetcode.graded_items(wb.get("_leetcode") or {}) if leetcode else []
+            ticked += hsk_review.graded_items([w["char"] for w in hsk.get("recall_words", [])],
+                                              [w["char"] for w in hsk.get("new_words", [])])
+            ticked += italian.graded_items(wb.get("_italian") or {}) if italian else []
+            srs.record_printed(wb["day_num"], [item["id"] for item in ticked])
+            waiting = [n for n in srs.ungraded_workbooks() if n < wb["day_num"]]
+            if waiting:
+                print("ℹ Ticks not typed in yet for workbook " + ", ".join(map(str, waiting))
+                      + f": python srs.py grade {waiting[0]}")
+        except Exception as e:
+            print(f"⚠ Spaced review record failed: {e}"); traceback.print_exc()
 
     # Convert HTML to PDF: pdfkit (wkhtmltopdf) if installed, else headless Chrome
     pdf_path = html_path.with_suffix(".pdf")
