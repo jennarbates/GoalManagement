@@ -74,6 +74,7 @@ try:
     import italian
 except ImportError:
     italian = None
+import print_ready
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -1364,7 +1365,9 @@ STYLES = """
   .algo-warm { background:#F3FBF8; border-color:#9DD9D2; }
   .algo-own { border-color:#C8B6FF; }
   .algo-upside { margin-top:6px; text-align:right; }
-  .algo-upside span { display:inline-block; transform:rotate(180deg); font-size:10.5px; line-height:1.35; color:#8a7f75; max-width:90%; text-align:left; }
+  /* 179.99, not 180: an exact half turn makes Chrome wrap each answer in a
+     transparency group, which printers are slow to process. */
+  .algo-upside span { display:inline-block; transform:rotate(179.99deg); font-size:10.5px; line-height:1.35; color:#8a7f75; max-width:90%; text-align:left; }
   .walk-step { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; align-items:center;
                background:#fff; border:1px solid #EADFD2; border-radius:12px; padding:6px 12px; margin-bottom:7px; }
   .walk-step .viz { margin:0; }
@@ -1494,8 +1497,50 @@ STYLES = """
 
     .page { font-size: 95% !important; }
     .card, .hero-card, .moon-card, .cycle-card { margin-bottom:9px !important; }
+
+    /* Printer-friendly paint. See-through colours and rounded dashed borders
+       come out of Chrome as transparency groups, and a printer takes minutes
+       to work through a workbook full of them. On paper the same look is
+       drawn with solid colours: the corner blobs are pre-mixed with the page
+       colour, and rounded dashed borders (tagged by PRINT_LEAN_SCRIPT) print
+       as solid lines. */
+    .page {
+      background:
+        radial-gradient(circle 1.35in at center, #ffeeda 0 91%, #fffdf8 100%) left -0.76in top -0.67in / 2.8in 2.8in no-repeat,
+        radial-gradient(circle 1.35in at center, #e9f5fb 0 91%, #fffdf8 100%) right -0.76in top -0.14in / 2.8in 2.8in no-repeat,
+        radial-gradient(circle 1.35in at center, #f0faef 0 91%, #fffdf8 100%) left -0.44in bottom -0.14in / 2.8in 2.8in no-repeat,
+        radial-gradient(circle 1.2in at center, #fef2f7 0 90%, #fffdf8 100%) right -0.6in bottom -0.35in / 2.8in 2.8in no-repeat,
+        #fffdf8 !important;
+    }
+    .frame { background:#fff !important; }
+    .hero-card, .card { background:#fff !important; box-shadow:0 3px 0 #f2e9e1 !important; }
+    .ps-t { border-top-style:solid !important; }
+    .ps-r { border-right-style:solid !important; }
+    .ps-b { border-bottom-style:solid !important; }
+    .ps-l { border-left-style:solid !important; }
   }
 </style>
+"""
+
+# Tags every box that has both rounded corners and a dashed or dotted border,
+# side by side, so the print styles above can draw those sides solid. Done in
+# the page itself so new sections are covered without listing their classes.
+PRINT_LEAN_SCRIPT = """<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var sides = [['Top', 't'], ['Right', 'r'], ['Bottom', 'b'], ['Left', 'l']];
+  document.querySelectorAll('body *').forEach(function (el) {
+    var s = getComputedStyle(el);
+    if (!/dashed|dotted/.test(s.borderStyle)) return;
+    var round = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some(function (c) {
+      return parseFloat(s['border' + c + 'Radius']) > 0;
+    });
+    if (!round) return;
+    sides.forEach(function (side) {
+      if (/dashed|dotted/.test(s['border' + side[0] + 'Style'])) el.classList.add('ps-' + side[1]);
+    });
+  });
+});
+</script>
 """
 
 
@@ -1613,6 +1658,7 @@ def build_html(wb: dict) -> str:
         f"<title>{esc(workbook_label())}</title>",
         STYLES,
         page_number_style(),
+        PRINT_LEAN_SCRIPT,
         "</head><body>",
     ]
 
@@ -2674,6 +2720,14 @@ def main():
 
     if pdf_path.exists() and pdf_path.stat().st_size > 0:
         print(f"✓ PDF saved: {pdf_path}")
+        # Pages pre-rendered on this PC, for printing from a USB stick: the
+        # printer then has nothing left to work out but the pictures.
+        try:
+            print("⏳ Making the printer-ready copy...")
+            ready = print_ready.make_print_ready(pdf_path)
+            print(f"✓ Printer-ready copy: {ready} ({ready.stat().st_size / 1e6:.0f} MB)")
+        except Exception as e:
+            print(f"⚠ Printer-ready copy skipped ({e}); pip install pymupdf to get it")
         if not no_open:
             subprocess.run(["open", str(pdf_path)])
             print(f"✓ Opened in Preview — ready to print")
