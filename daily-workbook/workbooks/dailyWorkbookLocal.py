@@ -80,6 +80,10 @@ try:
 except ImportError:
     italian = None
 try:
+    import linalg
+except ImportError:
+    linalg = None
+try:
     import local_llm
     import story_writer
 except ImportError:
@@ -1121,7 +1125,10 @@ def generate_workbook_content() -> dict:
     wb["_morning"]    = generate_morning_page(ctx)
     wb["_algorithms"] = generate_algorithms_page(ctx)
     wb["_leetcode"]   = generate_leetcode_page(ctx)
-    wb["_italian"]    = italian.daily_set(ctx["day_num"]) if italian else {}
+    wb["_linalg"]     = linalg.daily_set(ctx["day_num"], "maths") if linalg else {}
+    wb["_ml"]         = linalg.daily_set(ctx["day_num"], "ml") if linalg else {}
+    wb["_emt"]        = linalg.daily_set(ctx["day_num"], "emt") if linalg else {}
+    wb["_italian"]   = italian.daily_set(ctx["day_num"]) if italian else {}
     wb["_reading"]    = generate_reading_page(ctx)
     wb["chores_page"] = generate_chores_page(ctx)
     wb["_admin_parking"] = generate_admin_parking(ctx)
@@ -1499,6 +1506,26 @@ STYLES = """
   .algo-steps { margin:3px 0 6px 18px; padding:0; font-size:12px; line-height:1.38; color:#444; }
   .algo-steps li { margin-bottom:1px; }
   .algo-why { font-size:12px; line-height:1.4; color:#4a4a4a; background:#F7F4FF; border-left:3px solid #C8B6FF; padding:6px 10px; border-radius:6px; }
+  .la-mat { display:inline-table; width:auto; vertical-align:middle; border-collapse:separate; border-spacing:0; border-left:2px solid #4a4a4a; border-right:2px solid #4a4a4a; border-radius:7px; margin:2px 3px; }
+  .la-mat td { padding:0 5px; border-top:none; text-align:center; font-size:0.95em; line-height:1.25; }
+  .la-text { font-size:12.5px; line-height:1.6; color:#444; }
+  .la-term { margin-bottom:7px; }
+  .la-term b { color:#3c3c3c; }
+  .la-steps { margin:4px 0 6px 18px; padding:0; font-size:12.5px; line-height:1.6; color:#444; }
+  .la-steps li { margin-bottom:5px; }
+  .la-why { background:#EFFFF7; border-color:#9DD9D2; }
+  .la-plot { float:right; margin:0 0 6px 14px; }
+  .la-data { display:inline-table; width:auto; vertical-align:middle; border-collapse:collapse; margin:4px 8px; font-size:0.95em; font-weight:400; }
+  .la-data td { padding:1px 9px; border-top:none; border-bottom:1px solid #d8d0c8; text-align:center; }
+  .la-data td:first-child { font-weight:800; border-right:2px solid #8a7f75; text-align:right; }
+  .la-code pre { font-family:Menlo,Consolas,monospace; font-size:9.5px; line-height:1.5; white-space:pre; margin:6px 0; background:#F6F3EE; border-radius:6px; padding:7px 9px; overflow:hidden; color:#333; }
+  .la-worked { display:flow-root; }
+  .la-worked .algo-why { overflow:hidden; }
+  .la-head { font-size:17px; font-weight:800; color:#5b4841; margin:2px 0 4px; }
+  .la-color svg { display:block; width:100%; max-height:8.4in; }
+  .la-part { display:flex; gap:9px; align-items:flex-start; margin-bottom:8px; }
+  .la-swatch { flex:0 0 18px; height:18px; border:2px solid #4a4a4a; border-radius:5px; margin-top:1px; }
+  .la-grid { display:grid; grid-template-columns:1fr 1fr; column-gap:9px; align-items:stretch; }
   .checkin-row { margin-top:8px; }
   .checkin-label { font-size:13px; font-weight:700; color:#5a4a3a; margin-bottom:2px; }
   .energy-scale { display:flex; align-items:center; gap:10px; margin:6px 0 4px; }
@@ -1685,6 +1712,181 @@ TICK_BOXES = ('<div class="srs-ticks">after checking: '
               '<span><i></i>missed</span><span><i></i>hard</span><span><i></i>got it</span></div>')
 LC_TICK_BOXES = ('<div class="srs-ticks">how it went: <span><i></i>missed (needed the solution)</span>'
                  '<span><i></i>hard (needed a hint)</span><span><i></i>got it (alone)</span></div>')
+
+
+def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
+    """One lesson track from linalg.py (maths, machine learning or EMT): why and the ideas,
+    worked examples, practice with spaced review, then a task that puts it to work.
+    One printed page each."""
+    if not la or not linalg:
+        return []
+    m = linalg.markup
+
+    def upside(label, text):
+        if not text:
+            return ""
+        return f'<div class="algo-upside"><span><b>{esc(label)}:</b> {m(text)}</span></div>'
+
+    def plot(spec):
+        if not spec:
+            return ""
+        try:
+            return f'<div class="la-plot">{linalg.plot(spec)}</div>'
+        except Exception as e:  # a bad picture shouldn't sink the whole workbook
+            print(f"⚠ Linear algebra picture skipped: {e}")
+            return ""
+
+    def problem_card(pr, label, lines, extra="", hint=True, ticks=False):
+        return f"""
+  <div class="card algo-card algo-own">
+    <div class="algo-num">{esc(label)}</div>{extra}
+    <div class="algo-problem">{m(pr.get("problem", ""))}</div>
+    {blank_lines(lines)}
+    {TICK_BOXES if ticks else ""}
+    {upside("Answer (after you've written yours)", pr.get("answer"))}
+    {upside("Hint (only if you're stuck)", pr.get("hint")) if hint else ""}
+  </div>"""
+
+    def side_by_side(cards):
+        return f'<div class="la-grid">{cards}</div>' if cards else ""
+
+    def page(kicker, title, bubble, note, body, first=True):
+        # Only the lesson's first page gets the big title; the rest keep the room for writing.
+        head = section_title(kicker, title, bubble) if first else (
+            f'<div class="section-label">{esc(kicker)} · {esc(bubble)}</div>'
+            f'<div class="la-head">{esc(title)}</div>')
+        return f"""
+<div class="page flow"><div class="frame">
+  {head}
+  <div class="footer-note" style="margin-bottom:10px;">{esc(note)}</div>
+  {body}
+</div></div>
+"""
+
+    subject = la.get("subject", "linear algebra")
+
+    def code_card(code):
+        """A few lines of Python to type in and run, with what they print upside down."""
+        if not code:
+            return ""
+        lines = "\n".join(esc(line) for line in code.get("lines", []))
+        prints = " / ".join(code.get("output", []))
+        return f"""
+  <div class="card algo-card algo-own la-code">
+    <div class="algo-num">At the computer</div>
+    <div class="footer-note">{esc(code.get("intro", ""))}</div>
+    <pre>{lines}</pre>
+    {upside("It should print", prints)}
+  </div>"""
+
+    def worked_card(w, title):
+        steps = "".join(f"<li>{m(s)}</li>" for s in w.get("steps", []))
+        return f"""
+  <div class="card algo-card la-worked">
+    <div class="mini-title">{esc(title)}</div>
+    <div class="algo-problem">{m(w.get("problem", ""))}</div>
+    {plot(w.get("plot"))}
+    <ol class="la-steps">{steps}</ol>
+    <div class="algo-why"><b>Notice.</b> {m(w.get("takeaway", ""))}</div>
+  </div>"""
+
+    reviews = la.get("review") or []
+    review_cards = "".join(
+        problem_card(r, "Say it cold" if r.get("kind") == "term" else "Redo it cold", 2,
+                     f'<div class="footer-note">{esc(r.get("lesson", ""))} · from workbook {esc(r.get("from_workbook", ""))}</div>',
+                     hint=False, ticks=True)
+        for r in reviews)
+    # A lesson missed in three workbooks is taught again before it is asked again.
+    relearn_cards = "".join(
+        worked_card(r["relearn"], f'This one keeps slipping: {r.get("lesson", "")}. Read it again, then redo the problem below.')
+        for r in reviews if r.get("relearn"))
+    review_cards = relearn_cards + side_by_side(review_cards) if review_cards else ""
+    review_html = f"""
+  <div class="mini-title" style="margin-top:4px;">Spaced review · from earlier lessons, without looking back</div>
+  {review_cards}""" if review_cards else ""
+
+    lesson = la.get("lesson")
+    if not lesson:
+        return [page(f"{subject} · spaced review", "Can you still do it?",
+                     f'{len(reviews)} from earlier lessons',
+                     "No new lesson in this workbook. Each answer is upside down under its question: write yours, check it, then tick how it went.",
+                     review_cards)]
+
+    title = lesson.get("title", "Linear algebra")
+    stamp = f'lesson {la.get("lesson_number", "")}/{la.get("lesson_count", "")}'
+    why = lesson.get("why") or {}
+    uses = "".join(chip(x, "#EFFFF7", "#9DD9D2", "#2B665E") for x in why.get("examples", []))
+    terms = "".join(f'<div class="la-term"><b>{esc(t.get("term", ""))}.</b> {m(t.get("text", ""))}</div>'
+                    for t in lesson.get("refresher", []))
+    pages = [page(f"{subject} · why and the ideas", title, stamp, la.get("intro_note", ""), f"""
+  <div class="card algo-intro la-why">
+    <div class="algo-bigidea"><span class="algo-kicker">Why you're learning this</span>{esc(why.get("headline", ""))}</div>
+    <div class="la-text">{m(why.get("text", ""))}</div>
+    <div style="margin-top:8px;"><span class="algo-kicker">Where it shows up</span>{uses}</div>
+  </div>
+  <div class="card algo-card">
+    <div class="mini-title">🧠 What do you remember?</div>
+    <div class="footer-note">{esc(la.get("recall_prompt", ""))}</div>
+    {blank_lines(2)}
+  </div>
+  <div class="card algo-card">
+    <div class="mini-title">{esc(la.get("ideas_title", "Refresher"))}</div>
+    <div class="la-text">{terms}</div>
+  </div>""")]
+
+    worked = "".join(worked_card(w, w.get("title", "")) for w in lesson.get("worked", []))
+    pages.append(page(f"{subject} · worked examples", title, stamp,
+                      "Follow each step with a pencil: cover the result, work it out, then uncover it.", worked + f"""
+  <div class="card algo-card">
+    <div class="mini-title">Say it back</div>
+    <div class="footer-note">In your own words, what were the steps? Write them as if explaining to a friend.</div>
+    {blank_lines(3)}
+  </div>""", first=False))
+
+    practice = side_by_side("".join(problem_card(pr, f"On your own · {i}", 3, ticks=True)
+                                    for i, pr in enumerate(lesson.get("practice", []), 1)))
+    pages.append(page(f"{subject} · your turn", title, stamp,
+                      "No peeking at the worked examples. Each answer is upside down under its question: write yours, turn the page around, then tick how it went.",
+                      practice + review_html, first=False))
+
+    app = lesson.get("application") or {}
+    tasks = side_by_side("".join(problem_card(t, f"Task {i}", 4)
+                                 for i, t in enumerate(app.get("tasks", []), 1))
+                         + code_card(app.get("code")))
+    pages.append(page(f'{subject} · {la.get("apply_label", "in computer science")}', app.get("title", title), stamp,
+                      "The same idea, doing a real job.", f"""
+  <div class="card algo-intro la-why"><div class="la-text">{m(app.get("setup", ""))}</div></div>
+  {tasks}
+  <div class="card algo-card"><div class="algo-why"><b>The point.</b> {m(app.get("takeaway", ""))}</div></div>""", first=False))
+
+    col = lesson.get("coloring")
+    if col:
+        try:
+            drawing = linalg.coloring(col)
+        except Exception as e:  # a bad drawing shouldn't sink the whole workbook
+            print(f"⚠ Colouring page skipped: {e}")
+            return pages
+        pages.append(page(f"{subject} · colour it in", col.get("title", title), stamp, col.get("how", ""),
+                          f'<div class="la-color">{drawing}</div>', first=False))
+        parts = "".join(f"""
+    <div class="la-part"><div class="la-swatch"></div>
+      <div><b>{esc(p.get("name", ""))}.</b> {m(p.get("does", ""))}</div></div>""" for p in col.get("parts", []))
+        pages.append(page(f"{subject} · what you coloured", col.get("title", title), stamp,
+                          "Read this with the finished picture beside you. Fill each little box with the colour you used.", f"""
+  <div class="card algo-intro la-why">
+    <div class="algo-bigidea"><span class="algo-kicker">Why this picture</span></div>
+    <div class="la-text">{m(col.get("why", ""))}</div>
+  </div>
+  <div class="card algo-card">
+    <div class="mini-title">What each part does</div>
+    <div class="la-text">{parts}</div>
+  </div>
+  <div class="card algo-card">
+    <div class="mini-title">Without looking</div>
+    <div class="footer-note">{esc(col.get("recall", "Cover this page. Point at each coloured part and say what it does."))}</div>
+    {blank_lines(3)}
+  </div>""", first=False))
+    return pages
 
 
 def build_html(wb: dict) -> str:
@@ -2029,6 +2231,13 @@ def build_html(wb: dict) -> str:
         parts.append(f'<div class="page flow"><div class="frame">{"".join(questions)}{closing}</div></div>')
     if algo.get("review"):
         parts.append(review_page(algo["review"]))
+
+    parts.append("<!--SECTION:linalg-->")
+    parts.extend(linalg_pages(wb.get("_linalg") or {}, section_title, chip, blank_lines))
+    parts.append("<!--SECTION:ml-->")
+    parts.extend(linalg_pages(wb.get("_ml") or {}, section_title, chip, blank_lines))
+    parts.append("<!--SECTION:emt-->")
+    parts.extend(linalg_pages(wb.get("_emt") or {}, section_title, chip, blank_lines))
 
     parts.append("<!--SECTION:leetcode-->")
     # ── LeetCode: worksheet (UMPIRE)─────────────────────────────────────────
@@ -2698,7 +2907,7 @@ def build_html(wb: dict) -> str:
 # CS311 and Italian under each exercise, LeetCode on the page after its worksheet.
 SECTION_ORDER = [
     "cover", "moon", "cycle",
-    "cs311", "leetcode", "lc_answers",
+    "cs311", "leetcode", "lc_answers", "linalg", "ml", "emt",
     "chores", "body", "offline",
     "reading", "chinese", "italian",
     "evening", "back",
@@ -2840,7 +3049,7 @@ def main():
     if srs:
         try:
             hsk = wb.get("_hsk_internal") or {}
-            ticked = []
+            ticked = [item for key in ("_linalg", "_ml", "_emt") for item in linalg.graded_items(wb.get(key) or {})] if linalg else []
             ticked += cs311.graded_items(wb.get("_algorithms") or {}) if cs311 else []
             ticked += leetcode.graded_items(wb.get("_leetcode") or {}) if leetcode else []
             ticked += hsk_review.graded_items([w["char"] for w in hsk.get("recall_words", [])],

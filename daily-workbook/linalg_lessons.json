@@ -1,0 +1,613 @@
+{
+  "lessons": [
+    {
+      "key": "vectors",
+      "title": "Vectors: adding and scaling",
+      "source": "Savov, No Bullshit Guide to Linear Algebra, 2.2 (and 1.13)",
+      "why": {
+        "headline": "To a computer, a word is a list of numbers",
+        "text": "A language model never sees letters. Before it does anything, every word is swapped for a vector: an ordered list of numbers. A pixel is a vector too (how much red, green and blue). Real models use thousands of numbers per word; here we use two or three so you can draw them. Almost everything a model does afterwards is built from the two moves on this page: adding vectors and scaling them.",
+        "examples": ["word embeddings", "pixel colours", "positions in a game", "a user's ratings"]
+      },
+      "refresher": [
+        {"term": "Vector", "text": "An ordered list of numbers, written in a column: {v:3,2}. Each number is a component. Picture it as an arrow from the origin to the point 3 across, 2 up. Your textbook writes the same vector sideways, (3, 2), and puts a small arrow over a vector's letter."},
+        {"term": "Adding", "text": "Add the matching components: {v:3,2} + {v:1,3} = {v:4,5}. Picture: walk along the first arrow, then along the second. Where you end up is the sum."},
+        {"term": "Scaling", "text": "Multiply every component by the same number (called a scalar): 2 · {v:3,2} = {v:6,4}. Same direction, twice as long. A negative scalar flips the arrow around."},
+        {"term": "Subtracting", "text": "Subtract the matching components: {v:4,5} − {v:1,3} = {v:3,2}. It answers the question: what do I add to the second vector to reach the first?"},
+        {"term": "Linear combination", "text": "Scale some vectors, then add them, like 2u + 3v. This phrase comes back in every later lesson."}
+      ],
+      "worked": [
+        {
+          "title": "The four basic moves",
+          "problem": "Let u = {v:2,1} and v = {v:1,3}. Find u + v, 3u, u − v and 2u − v.",
+          "plot": {"range": [-1, 5, -1, 5], "vectors": [{"to": [2, 1], "label": "u"}, {"to": [1, 3], "label": "v"}, {"to": [3, 4], "label": "u+v"}, {"from": [2, 1], "to": [3, 4], "dashed": true}]},
+          "steps": [
+            "u + v: add top to top and bottom to bottom. {v:2+1,1+3} = {v:3,4}. In the picture, the dashed arrow is v moved so it starts at the tip of u.",
+            "3u: multiply both components by 3. {v:3·2,3·1} = {v:6,3}.",
+            "u − v: subtract matching components. {v:2−1,1−3} = {v:1,-2}.",
+            "2u − v: scale first, then subtract. 2u = {v:4,2}, so 2u − v = {v:4−1,2−3} = {v:3,-1}."
+          ],
+          "takeaway": "Every one of these is done one component at a time. Nothing ever mixes the top number with the bottom number."
+        }
+      ],
+      "practice": [
+        {"problem": "Let a = {v:4,-1} and b = {v:2,5}. Find a + b and a − b.", "answer": "a + b = (6, 4). a − b = (2, −6).", "hint": "Top with top, bottom with bottom.",
+         "variants": [
+           {"problem": "Let a = {v:3,2} and b = {v:1,-4}. Find a + b and a − b.", "answer": "a + b = (4, −2). a − b = (2, 6).", "hint": "Top with top, bottom with bottom."},
+           {"problem": "Let a = {v:-2,5} and b = {v:6,1}. Find a + b and a − b.", "answer": "a + b = (4, 6). a − b = (−8, 4).", "hint": "Top with top, bottom with bottom."}]},
+        {"problem": "Find −2 · {v:3,-4,1}.", "answer": "(−6, 8, −2). Each component is multiplied by −2, so every sign flips.", "hint": "A vector can have three components. The rule doesn't change.",
+         "variants": [
+           {"problem": "Find −3 · {v:2,-1,4}.", "answer": "(−6, 3, −12). Each component is multiplied by −3, so every sign flips.", "hint": "A vector can have three components. The rule doesn't change."},
+           {"problem": "Find 4 · {v:-1,3,-2}.", "answer": "(−4, 12, −8). Each component is multiplied by 4, so the signs stay as they were.", "hint": "A vector can have three components. The rule doesn't change."}]},
+        {"problem": "Let a = {v:1,0,2} and b = {v:0,1,-1}. Find the linear combination 3a + 2b.", "answer": "3a = (3, 0, 6) and 2b = (0, 2, −2), so 3a + 2b = (3, 2, 4).", "hint": "Scale each vector first, then add.",
+         "variants": [
+           {"problem": "Let a = {v:2,1,0} and b = {v:1,-1,2}. Find the linear combination 2a + 3b.", "answer": "2a = (4, 2, 0) and 3b = (3, −3, 6), so 2a + 3b = (7, −1, 6).", "hint": "Scale each vector first, then add."},
+           {"problem": "Let a = {v:0,2,1} and b = {v:3,0,-1}. Find the linear combination 4a + 2b.", "answer": "4a = (0, 8, 4) and 2b = (6, 0, −2), so 4a + 2b = (6, 8, 2).", "hint": "Scale each vector first, then add."}]},
+        {"problem": "Find the vector x that makes this true: {v:1,2} + x = {v:5,-1}.", "answer": "x = (5, −1) − (1, 2) = (4, −3).", "hint": "Subtract the vector you know from both sides.",
+         "variants": [
+           {"problem": "Find the vector x that makes this true: {v:2,3} + x = {v:7,1}.", "answer": "x = (7, 1) − (2, 3) = (5, −2).", "hint": "Subtract the vector you know from both sides."},
+           {"problem": "Find the vector x that makes this true: {v:-1,4} + x = {v:3,-2}.", "answer": "x = (3, −2) − (−1, 4) = (4, −6).", "hint": "Subtract the vector you know from both sides."}]}
+      ],
+      "application": {
+        "title": "Blending colours and words",
+        "setup": "A colour on screen is a vector of red, green and blue, each from 0 to 255. Red is {v:255,0,0}, blue is {v:0,0,255}, white is {v:255,255,255} and black is {v:0,0,0}. A blend is a linear combination whose scalars add up to 1.",
+        "tasks": [
+          {"problem": "Mix half red and half blue: ½ · red + ½ · blue. What colour is it?", "answer": "(127.5, 0, 127.5): equal red and blue, no green. That's purple."},
+          {"problem": "A fade to black is at 25% white and 75% black. Find 0.25 · white + 0.75 · black.", "answer": "(63.75, 63.75, 63.75): a dark grey."},
+          {"problem": "A toy word model uses two numbers per word: how royal, and how female. man = {v:1,1}, woman = {v:1,3}, king = {v:4,1}. Find king − man + woman. Which word should sit at that point?", "answer": "(4, 1) − (1, 1) + (1, 3) = (4, 3): very royal and female, so queen."}
+        ],
+        "takeaway": "Every fade, blend and cross-dissolve on a screen is a linear combination. The word example is a toy: real models learn their numbers and the pattern only holds roughly, but it is the reason people talk about directions having meaning inside a model."
+      }
+    },
+    {
+      "key": "dot-product",
+      "title": "Dot product, length and angle",
+      "source": "Savov, No Bullshit Guide to Linear Algebra, 2.2",
+      "why": {
+        "headline": "How a search engine knows two sentences mean the same thing",
+        "text": "Modern search turns your question and every document into vectors, then looks for documents whose vectors point the same way as the question's. Pointing the same way is measured by the angle between two vectors, and the angle comes from one small calculation: the dot product. The same number decides which songs or videos get recommended to you.",
+        "examples": ["semantic search", "recommendations", "spotting duplicates", "attention in language models"]
+      },
+      "refresher": [
+        {"term": "Dot product", "text": "Multiply the matching components, then add everything up: {v:1,2,3} · {v:4,-5,6} = 4 − 10 + 18 = 12. The result is a single number, not a vector."},
+        {"term": "Length", "text": "The length of v, written ‖v‖, is √(v · v). For {v:3,4} that is √(9 + 16) = 5. It is Pythagoras: the arrow is the long side of a right triangle."},
+        {"term": "Unit vector", "text": "A vector of length 1. Divide any vector by its own length to get one: {v:3,4} ÷ 5 = {v:0.6,0.8}. It keeps the direction and throws away the size."},
+        {"term": "Angle", "text": "cos θ = (u · v) ÷ (‖u‖ ‖v‖). The answer is 1 when the arrows point the same way, 0 at a right angle and −1 when they point opposite ways."},
+        {"term": "Orthogonal", "text": "Another word for perpendicular. Two vectors are orthogonal exactly when their dot product is 0."}
+      ],
+      "worked": [
+        {
+          "title": "How alike are two directions?",
+          "problem": "Let u = {v:3,4} and v = {v:4,3}. Find the cosine of the angle between them.",
+          "plot": {"range": [-1, 5, -1, 5], "vectors": [{"to": [3, 4], "label": "u"}, {"to": [4, 3], "label": "v"}]},
+          "steps": [
+            "Dot product: u · v = 3·4 + 4·3 = 12 + 12 = 24.",
+            "Lengths: ‖u‖ = √(9 + 16) = 5 and ‖v‖ = √(16 + 9) = 5.",
+            "Divide: cos θ = 24 ÷ (5 · 5) = 0.96.",
+            "Read it: 0.96 is close to 1, so the arrows point in nearly the same direction, which matches the picture."
+          ],
+          "takeaway": "The dot product alone mixes up direction and size. Dividing by both lengths leaves only direction."
+        },
+        {
+          "title": "Checking for a right angle",
+          "problem": "Is {v:2,-1} orthogonal to {v:1,2}?",
+          "plot": {"range": [-1, 4, -2, 3], "vectors": [{"to": [2, -1], "label": "(2,−1)"}, {"to": [1, 2], "label": "(1,2)"}]},
+          "steps": [
+            "Take the dot product: 2·1 + (−1)·2 = 2 − 2 = 0.",
+            "It is 0, so yes: the two arrows meet at a right angle. No lengths or angles needed."
+          ],
+          "takeaway": "A dot product of 0 is the fastest test there is for perpendicular."
+        }
+      ],
+      "practice": [
+        {"problem": "Find {v:2,-1,3} · {v:1,4,2}.", "answer": "2 − 4 + 6 = 4.", "hint": "Three products, then add them.",
+         "variants": [
+           {"problem": "Find {v:1,3,-2} · {v:4,1,2}.", "answer": "4 + 3 − 4 = 3.", "hint": "Three products, then add them."},
+           {"problem": "Find {v:3,0,-1} · {v:2,5,4}.", "answer": "6 + 0 − 4 = 2.", "hint": "Three products, then add them."}]},
+        {"problem": "Find the length of {v:6,8}, then the unit vector pointing the same way.", "answer": "Length √(36 + 64) = 10. Unit vector (0.6, 0.8).", "hint": "Divide each component by the length.",
+         "variants": [
+           {"problem": "Find the length of {v:3,4}, then the unit vector pointing the same way.", "answer": "Length √(9 + 16) = 5. Unit vector (0.6, 0.8).", "hint": "Divide each component by the length."},
+           {"problem": "Find the length of {v:8,6}, then the unit vector pointing the same way.", "answer": "Length √(64 + 36) = 10. Unit vector (0.8, 0.6).", "hint": "Divide each component by the length."}]},
+        {"problem": "Find the cosine of the angle between {v:1,0} and {v:1,1}. What angle is that?", "answer": "Dot product 1, lengths 1 and √2, so cos θ = 1 ÷ √2 ≈ 0.707. That is 45°.", "hint": "Draw them: one lies along the axis, one along the diagonal.",
+         "variants": [
+           {"problem": "Find the cosine of the angle between {v:0,2} and {v:3,3}. What angle is that?", "answer": "Dot product 6, lengths 2 and √18 ≈ 4.243, so cos θ = 6 ÷ 8.485 ≈ 0.707. That is 45°.", "hint": "Draw them: one lies along the axis, one along the diagonal."},
+           {"problem": "Find the cosine of the angle between {v:2,0} and {v:-3,0}. What angle is that?", "answer": "Dot product −6, lengths 2 and 3, so cos θ = −6 ÷ 6 = −1. That is 180°: they point in opposite directions.", "hint": "Draw them: both lie along the same axis."}]},
+        {"problem": "Find the number k that makes {v:k,2} orthogonal to {v:3,-6}.", "answer": "The dot product is 3k − 12. Setting it to 0 gives k = 4.", "hint": "Orthogonal means the dot product is 0.",
+         "variants": [
+           {"problem": "Find the number k that makes {v:k,3} orthogonal to {v:2,-4}.", "answer": "The dot product is 2k − 12. Setting it to 0 gives k = 6.", "hint": "Orthogonal means the dot product is 0."},
+           {"problem": "Find the number k that makes {v:k,-1} orthogonal to {v:5,10}.", "answer": "The dot product is 5k − 10. Setting it to 0 gives k = 2.", "hint": "Orthogonal means the dot product is 0."}]}
+      ],
+      "application": {
+        "title": "A search engine on paper",
+        "setup": "Describe each document by how many times it uses three words, in the order (cat, dog, code). D1 is 'cat cat dog' = {v:2,1,0}. D2 is 'code code code dog' = {v:0,1,3}. The search query 'cat' is Q = {v:1,0,0}. The score of a document is the cosine of the angle between it and Q.",
+        "tasks": [
+          {"problem": "Score D1 against Q.", "answer": "Q · D1 = 2. Lengths are 1 and √5, so the score is 2 ÷ √5 ≈ 0.894."},
+          {"problem": "Score D2 against Q. What does the result mean?", "answer": "Q · D2 = 0, so the score is 0. D2 is orthogonal to the query: it has nothing to do with cats."},
+          {"problem": "D3 is D1 pasted twice: {v:4,2,0}. Find Q · D3 and the cosine score. Which of the two numbers treats D3 the same as D1?", "answer": "Q · D3 = 4, double D1's 2. The cosine is 4 ÷ √20 ≈ 0.894, the same as D1. Cosine ignores length, so a document doesn't win by repeating itself."}
+        ],
+        "takeaway": "Search by meaning works the same way, except the vectors come from a language model instead of word counts, and there are millions of documents."
+      }
+    },
+    {
+      "key": "projection",
+      "title": "Projection: the part of a vector along a direction",
+      "source": "Savov, No Bullshit Guide to Linear Algebra, 4.2",
+      "why": {
+        "headline": "Removing one idea from a model without retraining it",
+        "text": "Inside a language model, what it is 'thinking' at any moment is one long vector. Researchers found that some behaviours, such as refusing a request, line up mostly with a single direction in that space. Projection measures how much of a vector lies along a direction, and subtracting that part removes it while leaving everything else alone. That subtraction is the idea behind classic abliteration, one of the two methods built into Heretic.",
+        "examples": ["abliteration (Heretic)", "least-squares fitting", "shadows in graphics", "removing bias directions"]
+      },
+      "refresher": [
+        {"term": "Amount along a direction", "text": "If d is a unit vector, the dot product v · d is how far v reaches in the direction of d. It is a number, and it can be negative."},
+        {"term": "Projection", "text": "The projection of v onto d is the vector (v · d) d: the shadow v casts on the line through d. If d is not a unit vector, use ((v · d) ÷ (d · d)) d instead. Your textbook (4.2) writes projection as Π and the bottom as ‖d‖², which is the same number as d · d."},
+        {"term": "What is left over", "text": "Subtract the projection from v. The leftover r = v − projection is always orthogonal to d. Check it: r · d should come out as 0."},
+        {"term": "Splitting a vector", "text": "So every vector is a part along d plus a part orthogonal to d. Removing a direction means keeping only the orthogonal part."}
+      ],
+      "worked": [
+        {
+          "title": "Splitting a vector in two",
+          "problem": "Let v = {v:1,4} and d = {v:1,1}. Find the projection of v onto d and the leftover part.",
+          "plot": {"range": [-1, 5, -1, 5], "unit": 34, "vectors": [{"to": [1, 4], "label": "v"}, {"to": [2.5, 2.5], "label": "projection"}, {"from": [2.5, 2.5], "to": [1, 4], "dashed": true, "label": "leftover", "label_at": "middle"}]},
+          "steps": [
+            "d is not a unit vector (its length is √2), so use the second formula.",
+            "v · d = 1·1 + 4·1 = 5 and d · d = 1 + 1 = 2.",
+            "Projection = (5 ÷ 2) d = 2.5 · {v:1,1} = {v:2.5,2.5}.",
+            "Leftover r = v − projection = {v:1−2.5,4−2.5} = {v:-1.5,1.5}. This is the dashed arrow.",
+            "Check: r · d = −1.5 + 1.5 = 0. The leftover is orthogonal to d, as it must be."
+          ],
+          "takeaway": "The last step is a free check on your arithmetic. If r · d isn't 0, something went wrong above."
+        }
+      ],
+      "practice": [
+        {"problem": "Let v = {v:4,2} and d = {v:1,0}. Find the projection of v onto d and the leftover.", "answer": "Projection (4, 0), leftover (0, 2). Projecting onto an axis just keeps that component.", "hint": "d is already a unit vector.",
+         "variants": [
+           {"problem": "Let v = {v:5,3} and d = {v:0,1}. Find the projection of v onto d and the leftover.", "answer": "Projection (0, 3), leftover (5, 0). Projecting onto an axis just keeps that component.", "hint": "d is already a unit vector."},
+           {"problem": "Let v = {v:-2,6} and d = {v:1,0}. Find the projection of v onto d and the leftover.", "answer": "Projection (−2, 0), leftover (0, 6). Projecting onto an axis just keeps that component.", "hint": "d is already a unit vector."}]},
+        {"problem": "Let v = {v:3,1} and d = {v:1,1}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 4, d · d = 2. Projection 2 · (1, 1) = (2, 2). Leftover (1, −1). Check: 1 − 1 = 0.", "hint": "Divide by d · d because d is not a unit vector.",
+         "variants": [
+           {"problem": "Let v = {v:5,1} and d = {v:1,1}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 6, d · d = 2. Projection 3 · (1, 1) = (3, 3). Leftover (2, −2). Check: 2 − 2 = 0.", "hint": "Divide by d · d because d is not a unit vector."},
+           {"problem": "Let v = {v:5,5} and d = {v:2,1}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 15, d · d = 5. Projection 3 · (2, 1) = (6, 3). Leftover (−1, 2). Check: −2 + 2 = 0.", "hint": "Divide by d · d because d is not a unit vector."}]},
+        {"problem": "Let v = {v:1,2,2} and d = {v:0,0,1}. Find the projection and the leftover.", "answer": "Projection (0, 0, 2), leftover (1, 2, 0).", "hint": "Which single component does d pick out?",
+         "variants": [
+           {"problem": "Let v = {v:3,1,4} and d = {v:1,0,0}. Find the projection and the leftover.", "answer": "Projection (3, 0, 0), leftover (0, 1, 4).", "hint": "Which single component does d pick out?"},
+           {"problem": "Let v = {v:2,5,1} and d = {v:0,1,0}. Find the projection and the leftover.", "answer": "Projection (0, 5, 0), leftover (2, 0, 1).", "hint": "Which single component does d pick out?"}]},
+        {"problem": "Let v = {v:6,2} and d = {v:3,4}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 26, d · d = 25. Projection 1.04 · (3, 4) = (3.12, 4.16). Leftover (2.88, −2.16). Check: 8.64 − 8.64 = 0.", "hint": "The numbers are not round. Keep two decimal places.",
+         "variants": [
+           {"problem": "Let v = {v:5,5} and d = {v:4,3}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 35, d · d = 25. Projection 1.4 · (4, 3) = (5.6, 4.2). Leftover (−0.6, 0.8). Check: −2.4 + 2.4 = 0.", "hint": "The numbers are not round. Keep two decimal places."},
+           {"problem": "Let v = {v:2,4} and d = {v:3,4}. Find the projection and the leftover, then check the leftover.", "answer": "v · d = 22, d · d = 25. Projection 0.88 · (3, 4) = (2.64, 3.52). Leftover (−0.64, 0.48). Check: −1.92 + 1.92 = 0.", "hint": "The numbers are not round. Keep two decimal places."}]}
+      ],
+      "application": {
+        "title": "Abliteration by hand",
+        "setup": "A toy model keeps its state in two numbers. Its refusal direction is the unit vector d = {v:0.6,0.8}. Right now the state is h = {v:5,5}. Abliteration replaces h with h − (h · d) d.",
+        "tasks": [
+          {"problem": "How much of h lies along the refusal direction? Find h · d.", "answer": "3 + 4 = 7."},
+          {"problem": "Remove it: find h − 7d. Then check the result against d.", "answer": "7d = (4.2, 5.6), so the new state is (0.8, −0.6). Check: 0.48 − 0.48 = 0. Nothing is left along d."},
+          {"problem": "Another state is g = {v:4,-3}. What does abliteration do to g, and why?", "answer": "g · d = 2.4 − 2.4 = 0, so nothing is subtracted and g is unchanged. It had no part along d to remove."},
+          {"problem": "Heretic can remove only part of the direction, using a weight. With weight 0.5, find h − 0.5 · 7d.", "answer": "0.5 · 7d = (2.1, 2.8), so the state becomes (2.9, 2.2). Half of the refusal part is still there."}
+        ],
+        "takeaway": "Only the part along d changes; everything orthogonal to it is untouched, so the change is a narrow one. In a real model the vectors have thousands of components, and d is found by averaging the states for two sets of prompts and subtracting."
+      }
+    },
+    {
+      "key": "matrices",
+      "title": "Matrices and matrix-vector products",
+      "source": "Savov, No Bullshit Guide to Linear Algebra, 2.3; cs229-linalg 1.1 and 2.2",
+      "why": {
+        "headline": "One layer of a neural network is a matrix times a vector",
+        "text": "A neural network takes in a vector, multiplies it by a table of numbers, and passes the result on. That table is a matrix, and its numbers are the weights people mean when they say 'model weights'. The multiplication is nothing new: it is the dot product you already know, done once per row.",
+        "examples": ["neural network layers", "rotating graphics", "model weights", "predicting many rows at once"]
+      },
+      "refresher": [
+        {"term": "Matrix", "text": "A table of numbers. {m:1,2,0;3,1,4} has 2 rows and 3 columns, so it is called 2 × 3: rows first, then columns."},
+        {"term": "Entry", "text": "Entries are named by row, then column. In the matrix above, the entry in row 2, column 3 is 4."},
+        {"term": "Row picture", "text": "To multiply a matrix by a vector, take the dot product of each row with the vector: {m:1,2;3,4} {v:5,6} = {v:1·5+2·6,3·5+4·6} = {v:17,39}."},
+        {"term": "Column picture", "text": "The same answer is a linear combination of the columns: 5 · {v:1,3} + 6 · {v:2,4} = {v:17,39}. The vector says how much of each column to use."},
+        {"term": "Sizes", "text": "The vector needs as many entries as the matrix has columns. The answer has as many entries as the matrix has rows."},
+        {"term": "Identity and transpose", "text": "The identity {m:1,0;0,1} leaves every vector unchanged. The transpose of A, written Aᵀ, turns its rows into columns."}
+      ],
+      "worked": [
+        {
+          "title": "The same product, two ways",
+          "problem": "Let A = {m:2,0;1,3} and x = {v:3,2}. Find Ax by rows, then by columns.",
+          "steps": [
+            "Rows. Top: 2·3 + 0·2 = 6. Bottom: 1·3 + 3·2 = 9. So Ax = {v:6,9}.",
+            "Columns. 3 · {v:2,1} + 2 · {v:0,3} = {v:6,3} + {v:0,6} = {v:6,9}.",
+            "The two agree, as they must. Rows are quicker to calculate; columns show what the answer is made of."
+          ],
+          "takeaway": "A is 2 × 2 and x has 2 entries, so the answer has 2 entries. Check the sizes before you start."
+        },
+        {
+          "title": "A matrix that turns things",
+          "problem": "Let R = {m:0,-1;1,0} and v = {v:2,1}. Find Rv. What does R do to v?",
+          "plot": {"range": [-2, 3, -1, 3], "unit": 32, "vectors": [{"to": [2, 1], "label": "v"}, {"to": [-1, 2], "label": "Rv"}]},
+          "steps": [
+            "Top: 0·2 + (−1)·1 = −1. Bottom: 1·2 + 0·1 = 2. So Rv = {v:-1,2}.",
+            "Check the angle: v · Rv = 2·(−1) + 1·2 = 0, so they are at a right angle.",
+            "Check the length: both are √5. R turned v a quarter turn without stretching it."
+          ],
+          "takeaway": "A matrix is something that acts: a vector goes in, a different vector comes out."
+        }
+      ],
+      "practice": [
+        {"problem": "Find {m:1,2;0,3} {v:4,1}.", "answer": "Top 4 + 2 = 6, bottom 0 + 3 = 3: (6, 3).", "hint": "One dot product per row.",
+         "variants": [
+           {"problem": "Find {m:2,1;0,4} {v:3,2}.", "answer": "Top 6 + 2 = 8, bottom 0 + 8 = 8: (8, 8).", "hint": "One dot product per row."},
+           {"problem": "Find {m:3,-1;2,2} {v:1,5}.", "answer": "Top 3 − 5 = −2, bottom 2 + 10 = 12: (−2, 12).", "hint": "One dot product per row."}]},
+        {"problem": "Find {m:1,0,2;-1,3,1} {v:2,1,3}.", "answer": "Top 2 + 0 + 6 = 8, bottom −2 + 3 + 3 = 4: (8, 4).", "hint": "Three entries go in, two come out.",
+         "variants": [
+           {"problem": "Find {m:2,1,0;1,-1,3} {v:1,4,2}.", "answer": "Top 2 + 4 + 0 = 6, bottom 1 − 4 + 6 = 3: (6, 3).", "hint": "Three entries go in, two come out."},
+           {"problem": "Find {m:0,2,1;3,1,-2} {v:2,1,1}.", "answer": "Top 0 + 2 + 1 = 3, bottom 6 + 1 − 2 = 5: (3, 5).", "hint": "Three entries go in, two come out."}]},
+        {"problem": "Use the column picture to find {m:2,1;1,-1} {v:3,2}.", "answer": "3 · (2, 1) + 2 · (1, −1) = (6, 3) + (2, −2) = (8, 1).", "hint": "3 of the first column plus 2 of the second.",
+         "variants": [
+           {"problem": "Use the column picture to find {m:1,3;2,-1} {v:2,1}.", "answer": "2 · (1, 2) + 1 · (3, −1) = (2, 4) + (3, −1) = (5, 3).", "hint": "2 of the first column plus 1 of the second."},
+           {"problem": "Use the column picture to find {m:4,0;1,2} {v:1,3}.", "answer": "1 · (4, 1) + 3 · (0, 2) = (4, 1) + (0, 6) = (4, 7).", "hint": "1 of the first column plus 3 of the second."}]},
+        {"problem": "A is a 3 × 2 matrix. How many entries must x have for Ax to work, and how many does Ax have? What size is Aᵀ?", "answer": "x needs 2 entries, Ax has 3, and Aᵀ is 2 × 3.", "hint": "Columns match the input, rows give the output.",
+         "variants": [
+           {"problem": "A is a 2 × 4 matrix. How many entries must x have for Ax to work, and how many does Ax have? What size is Aᵀ?", "answer": "x needs 4 entries, Ax has 2, and Aᵀ is 4 × 2.", "hint": "Columns match the input, rows give the output."},
+           {"problem": "A is a 5 × 3 matrix. How many entries must x have for Ax to work, and how many does Ax have? What size is Aᵀ?", "answer": "x needs 3 entries, Ax has 5, and Aᵀ is 3 × 5.", "hint": "Columns match the input, rows give the output."}]}
+      ],
+      "application": {
+        "title": "Run a neural network layer by hand",
+        "setup": "A layer computes Wx + b, then replaces every negative entry with 0 (a step called ReLU). Here W = {m:1,-1;2,0;0,1}, b = {v:-3,1,0} and the input is x = {v:3,1}. W holds the weights and b holds the biases.",
+        "tasks": [
+          {"problem": "Find Wx.", "answer": "(3 − 1, 6 + 0, 0 + 1) = (2, 6, 1)."},
+          {"problem": "Add b, then apply ReLU.", "answer": "Wx + b = (−1, 7, 1). ReLU turns the −1 into 0: (0, 7, 1)."},
+          {"problem": "How many adjustable numbers does this layer have? How many weights are in a layer with 4096 inputs and 4096 outputs?", "answer": "6 weights + 3 biases = 9. The big one has 4096 × 4096 = 16,777,216 weights."}
+        ],
+        "code": {
+          "intro": "The same layer, row by row: before and after ReLU.",
+          "lines": [
+            "W = [[1, -1], [2, 0], [0, 1]]",
+            "x = [3, 1]",
+            "b = [-3, 1, 0]",
+            "for row, shift in zip(W, b):",
+            "    total = shift",
+            "    for w, xi in zip(row, x):",
+            "        total += w * xi",
+            "    print(total, max(0, total))"
+          ],
+          "output": ["-1 0", "7 7", "1 1"]
+        },
+        "takeaway": "Each output is one dot product: how strongly the input matches that row's pattern. A network stacks many layers like this, and training adjusts W and b."
+      }
+    },
+    {
+      "key": "matrix-multiplication",
+      "title": "Matrix multiplication",
+      "source": "Savov, No Bullshit Guide to Linear Algebra, 3.3 and 2.3 (outer product); cs229-linalg 2",
+      "why": {
+        "headline": "Why a fine-tune can be a small file",
+        "text": "A big weight matrix can hold millions of numbers, yet a LoRA fine-tune of it can be hundreds of times smaller. The trick is that a tall thin matrix times a short wide one gives a full-size matrix, so you store the two thin ones instead. Multiplying matrices is also how two steps in a row become a single step.",
+        "examples": ["LoRA adapters", "stacking layers", "combining rotations", "attention"]
+      },
+      "refresher": [
+        {"term": "The product AB", "text": "The entry in row i, column j of AB is the dot product of row i of A with column j of B. Rows of the first, columns of the second."},
+        {"term": "Sizes", "text": "The touching sizes must match: (2 × 3)(3 × 4) works and gives 2 × 4. The outer two numbers are the size of the answer."},
+        {"term": "Order matters", "text": "AB and BA are usually different, and sometimes only one of them exists."},
+        {"term": "Two steps in one", "text": "(AB)x = A(Bx). Multiplying by AB means: do B first, then A."},
+        {"term": "Outer product", "text": "A column times a row gives a whole matrix: {v:1,2} {m:3,4} = {m:3,4;6,8}. Every row is a multiple of the same row, so it is called a rank-1 matrix."}
+      ],
+      "worked": [
+        {
+          "title": "Order matters",
+          "problem": "Let A = {m:1,2;0,1} and B = {m:3,0;1,2}. Find AB and BA.",
+          "steps": [
+            "AB, top row: 1·3 + 2·1 = 5 and 1·0 + 2·2 = 4.",
+            "AB, bottom row: 0·3 + 1·1 = 1 and 0·0 + 1·2 = 2. So AB = {m:5,4;1,2}.",
+            "BA, top row: 3·1 + 0·0 = 3 and 3·2 + 0·1 = 6.",
+            "BA, bottom row: 1·1 + 2·0 = 1 and 1·2 + 2·1 = 4. So BA = {m:3,6;1,4}.",
+            "They are different, so the order is part of the question."
+          ],
+          "takeaway": "Put one finger on a row of the first matrix and one on a column of the second. Where they cross is the entry you are filling in."
+        },
+        {
+          "title": "A big matrix from two thin ones",
+          "problem": "Find the outer product {v:1,2} {m:3,4,5}.",
+          "steps": [
+            "Sizes: (2 × 1)(1 × 3) gives 2 × 3.",
+            "Top row: 1 times (3, 4, 5). Bottom row: 2 times (3, 4, 5).",
+            "Result: {m:3,4,5;6,8,10}. Five stored numbers made a table of six."
+          ],
+          "takeaway": "Five against six is no great saving, but it grows fast: for 1000 × 1000 it is 2,000 numbers against 1,000,000."
+        }
+      ],
+      "practice": [
+        {"problem": "Find {m:2,1;1,0} {m:1,3;2,1}.", "answer": "Top row (2 + 2, 6 + 1) = (4, 7). Bottom row (1 + 0, 3 + 0) = (1, 3).", "hint": "Four dot products.",
+         "variants": [
+           {"problem": "Find {m:1,2;0,1} {m:3,1;1,2}.", "answer": "Top row (3 + 2, 1 + 4) = (5, 5). Bottom row (0 + 1, 0 + 2) = (1, 2).", "hint": "Four dot products."},
+           {"problem": "Find {m:2,0;1,3} {m:1,4;2,1}.", "answer": "Top row (2 + 0, 8 + 0) = (2, 8). Bottom row (1 + 6, 4 + 3) = (7, 7).", "hint": "Four dot products."}]},
+        {"problem": "A is 2 × 3 and B is 3 × 4. What size is AB? Does BA exist?", "answer": "AB is 2 × 4. BA would be (3 × 4)(2 × 3); the touching 4 and 2 differ, so it does not exist.", "hint": "Write the sizes side by side.",
+         "variants": [
+           {"problem": "A is 3 × 2 and B is 2 × 5. What size is AB? Does BA exist?", "answer": "AB is 3 × 5. BA would be (2 × 5)(3 × 2); the touching 5 and 3 differ, so it does not exist.", "hint": "Write the sizes side by side."},
+           {"problem": "A is 4 × 3 and B is 3 × 4. What size is AB? Does BA exist?", "answer": "AB is 4 × 4. BA is (3 × 4)(4 × 3); the touching 4 and 4 match, so it exists and is 3 × 3.", "hint": "Write the sizes side by side."}]},
+        {"problem": "R = {m:0,-1;1,0} is a quarter turn. Find RR. What does it do to a vector?", "answer": "Rows (−1, 0) and (0, −1). It flips every vector to point backwards: two quarter turns make a half turn.", "hint": "Multiply first, then try it on (1, 0).",
+         "variants": [
+           {"problem": "S = {m:0,1;1,0} swaps the two components of a vector. Find SS. What does it do to a vector?", "answer": "Rows (1, 0) and (0, 1). It leaves every vector as it was: swapping twice puts the components back.", "hint": "Multiply first, then try it on (1, 2)."},
+           {"problem": "D = {m:2,0;0,2} doubles every vector. Find DD. What does it do to a vector?", "answer": "Rows (4, 0) and (0, 4). It makes every vector four times as long: doubling twice.", "hint": "Multiply first, then try it on (1, 0)."}]},
+        {"problem": "Find the outer product {v:2,1,0} {m:1,-1}.", "answer": "Rows (2, −2), (1, −1) and (0, 0).", "hint": "The answer is 3 × 2.",
+         "variants": [
+           {"problem": "Find the outer product {v:1,3,2} {m:2,-1}.", "answer": "Rows (2, −1), (6, −3) and (4, −2).", "hint": "The answer is 3 × 2."},
+           {"problem": "Find the outer product {v:0,2,-1} {m:3,1}.", "answer": "Rows (0, 0), (6, 2) and (−3, −1).", "hint": "The answer is 3 × 2."}]}
+      ],
+      "application": {
+        "title": "LoRA on paper",
+        "setup": "LoRA leaves a weight matrix W alone and learns two thin matrices, B and A. The model then uses W + BA. Let W = {m:1,0,2;0,1,1;3,0,1}, B = {v:1,0,2} and A = {m:0,1,-1}.",
+        "tasks": [
+          {"problem": "Find BA.", "answer": "Rows (0, 1, −1), (0, 0, 0) and (0, 2, −2)."},
+          {"problem": "Find W + BA.", "answer": "Rows (1, 1, 1), (0, 1, 1) and (3, 2, −1)."},
+          {"problem": "W is 4096 × 4096. A rank-8 LoRA stores B as 4096 × 8 and A as 8 × 4096. How many numbers is that, and what fraction of W?", "answer": "2 × 4096 × 8 = 65,536, against 16,777,216 in W: 1/256 of it."}
+        ],
+        "code": {
+          "intro": "Build W + BA without ever storing BA.",
+          "lines": [
+            "W = [[1, 0, 2], [0, 1, 1], [3, 0, 1]]",
+            "B = [1, 0, 2]",
+            "A = [0, 1, -1]",
+            "for i in range(3):",
+            "    row = []",
+            "    for j in range(3):",
+            "        row.append(W[i][j] + B[i] * A[j])",
+            "    print(row)"
+          ],
+          "output": ["[1, 1, 1]", "[0, 1, 1]", "[3, 2, -1]"]
+        },
+        "takeaway": "Heretic stores its classic abliteration change as a pair like this, so it can be switched off again between tries. Adding BA is cheap to undo: just leave it out."
+      }
+    },
+    {
+      "key": "derivatives",
+      "title": "Derivatives: the slope of a curve",
+      "subject": "calculus",
+      "source": "Paul's Math Notes, Calculus I: Definition of the Derivative, Differentiation Formulas",
+      "why": {
+        "headline": "Which way is downhill, and how steep?",
+        "text": "Gradient descent needs the slope of the cost at wherever you are standing. A straight line has one slope everywhere, but the cost is a curve, so its slope keeps changing. The derivative is the tool that gives the slope of a curve at any single point. It is the one piece of calculus that machine learning cannot do without.",
+        "examples": ["gradient descent", "finding minimums", "speed and acceleration", "sensitivity"]
+      },
+      "refresher": [
+        {"term": "Slope of a line", "text": "How far it rises for each 1 you move right: rise ÷ run. The line y = 3x + 1 has slope 3."},
+        {"term": "Slope of a curve", "text": "Zoom in far enough on a smooth curve and it looks straight. The slope of that tiny straight piece is the slope at that point."},
+        {"term": "Measuring it", "text": "Move a tiny step h to the right and compute rise ÷ run: (f(x + h) − f(x)) ÷ h. Then see what it settles on as h shrinks."},
+        {"term": "Derivative", "text": "The formula for the slope at every x, written f′(x). For f(x) = x²: ((x + h)² − x²) ÷ h = 2x + h, which settles on 2x. So f′(x) = 2x."},
+        {"term": "Power rule", "text": "Bring the power down in front, then lower it by one: x² → 2x, x³ → 3x². Also 5x → 5, and a plain number → 0."},
+        {"term": "Sums and multiples", "text": "Take each piece separately and keep the number in front: 4x² + 3x → 8x + 3."},
+        {"term": "Lowest point", "text": "At the bottom of a bowl the curve is flat, so the derivative is 0 there."}
+      ],
+      "worked": [
+        {
+          "title": "Measuring a slope, then checking the rule",
+          "problem": "Find the slope of f(x) = x² at x = 1 by taking smaller and smaller steps.",
+          "plot": {"range": [0, 4, 0, 9], "unit": 18, "x_unit": 48, "x_label": "x", "y_label": "x²", "points": [[0, 0], [0.5, 0.25], [1, 1], [1.5, 2.25], [2, 4], [2.5, 6.25], [3, 9]], "lines": [{"from": [0.5, 0], "to": [2.5, 4], "label": "slope 2", "label_at": "tip"}]},
+          "steps": [
+            "h = 1: (2² − 1²) ÷ 1 = 3.",
+            "h = 0.1: (1.21 − 1) ÷ 0.1 = 2.1.",
+            "h = 0.01: (1.0201 − 1) ÷ 0.01 = 2.01.",
+            "The answers are settling on 2.",
+            "The rule says f′(x) = 2x, and at x = 1 that is 2. They agree."
+          ],
+          "takeaway": "The line in the picture touches the curve at x = 1 and has slope 2. Further right the curve is steeper, and 2x says so."
+        },
+        {
+          "title": "Finding the bottom",
+          "problem": "Where is f(x) = 3x² − 12x + 5 lowest?",
+          "steps": [
+            "Derivative, piece by piece: 3x² → 6x, −12x → −12, 5 → 0. So f′(x) = 6x − 12.",
+            "Flat means 6x − 12 = 0, so x = 2.",
+            "The height there is 3·4 − 24 + 5 = −7."
+          ],
+          "takeaway": "Left of 2 the derivative is negative (going down) and right of 2 it is positive (going up), so 2 really is the bottom."
+        }
+      ],
+      "practice": [
+        {"problem": "Find the derivative of f(x) = 4x² + 3x − 7. What is the slope at x = 1?", "answer": "f′(x) = 8x + 3. At x = 1 the slope is 11.", "hint": "A plain number has derivative 0.",
+         "variants": [
+           {"problem": "Find the derivative of f(x) = 3x² + 2x − 5. What is the slope at x = 2?", "answer": "f′(x) = 6x + 2. At x = 2 the slope is 14.", "hint": "A plain number has derivative 0."},
+           {"problem": "Find the derivative of f(x) = 5x² − 4x + 1. What is the slope at x = 1?", "answer": "f′(x) = 10x − 4. At x = 1 the slope is 6.", "hint": "A plain number has derivative 0."}]},
+        {"problem": "For f(x) = x², measure the slope at x = 4 with h = 0.1. What is the exact slope?", "answer": "(16.81 − 16) ÷ 0.1 = 8.1. Exact: 2·4 = 8.", "hint": "4.1² = 16.81.",
+         "variants": [
+           {"problem": "For f(x) = x², measure the slope at x = 3 with h = 0.1. What is the exact slope?", "answer": "(9.61 − 9) ÷ 0.1 = 6.1. Exact: 2·3 = 6.", "hint": "3.1² = 9.61."},
+           {"problem": "For f(x) = x², measure the slope at x = 5 with h = 0.1. What is the exact slope?", "answer": "(26.01 − 25) ÷ 0.1 = 10.1. Exact: 2·5 = 10.", "hint": "5.1² = 26.01."}]},
+        {"problem": "Where is f(x) = x² − 6x + 10 lowest, and how low is it?", "answer": "f′(x) = 2x − 6 = 0 gives x = 3. The height is 9 − 18 + 10 = 1.", "hint": "Set the derivative to 0.",
+         "variants": [
+           {"problem": "Where is f(x) = x² − 8x + 20 lowest, and how low is it?", "answer": "f′(x) = 2x − 8 = 0 gives x = 4. The height is 16 − 32 + 20 = 4.", "hint": "Set the derivative to 0."},
+           {"problem": "Where is f(x) = x² + 4x + 7 lowest, and how low is it?", "answer": "f′(x) = 2x + 4 = 0 gives x = −2. The height is 4 − 8 + 7 = 3.", "hint": "Set the derivative to 0."}]},
+        {"problem": "Find the derivative of f(x) = x³ and the slope at x = 2.", "answer": "f′(x) = 3x², so the slope is 3·4 = 12.", "hint": "Bring the 3 down, lower the power to 2.",
+         "variants": [
+           {"problem": "Find the derivative of f(x) = x³ and the slope at x = 3.", "answer": "f′(x) = 3x², so the slope is 3·9 = 27.", "hint": "Bring the 3 down, lower the power to 2."},
+           {"problem": "Find the derivative of f(x) = x⁴ and the slope at x = 2.", "answer": "f′(x) = 4x³, so the slope is 4·8 = 32.", "hint": "Bring the 4 down, lower the power to 3."}]}
+      ],
+      "application": {
+        "title": "Check gradient descent's slopes",
+        "setup": "In the gradient descent lesson the data was {t:x,1,2;y,2,4} and the model was h(x) = θx. Its cost, multiplied out, is J(θ) = 2.5θ² − 10θ + 10. That lesson asked you to trust its slopes. Now check them.",
+        "tasks": [
+          {"problem": "Find the derivative J′(θ).", "answer": "J′(θ) = 5θ − 10."},
+          {"problem": "Find J′ at θ = 0, 1 and 1.5. The gradient descent lesson said −10, −5 and −2.5.", "answer": "0 − 10 = −10, 5 − 10 = −5 and 7.5 − 10 = −2.5. All three match."},
+          {"problem": "Use the derivative to find the best θ in one go, with no steps at all.", "answer": "5θ − 10 = 0 gives θ = 2, the value gradient descent was closing in on."}
+        ],
+        "code": {
+          "intro": "Measure the slopes with a tiny step on each side.",
+          "lines": [
+            "def J(t):",
+            "    return 2.5 * t * t - 10 * t + 10",
+            "h = 0.001",
+            "for t in [0, 1, 1.5, 3]:",
+            "    rise = J(t + h) - J(t - h)",
+            "    print(t, round(rise / (2 * h), 3))"
+          ],
+          "output": ["0 -10.0", "1 -5.0", "1.5 -2.5", "3 5.0"]
+        },
+        "takeaway": "Solving for the bottom directly only works when the formula is simple. A neural network's cost is far too tangled to solve, so there you keep using the derivative to step downhill."
+      }
+    },
+    {
+      "key": "gradients",
+      "title": "Partial derivatives and the gradient",
+      "subject": "calculus",
+      "source": "Paul's Math Notes, Calculus III: Partial Derivatives, Directional Derivatives; cs229-linalg 4.1",
+      "why": {
+        "headline": "Downhill when there is more than one direction",
+        "text": "A model with one parameter has a cost curve. With two parameters the cost is a landscape with hills and valleys, and you can walk in any direction. With a billion parameters it is the same idea in a billion directions. The gradient collects the slope in every direction into one vector, and that vector is what gradient descent is named after.",
+        "examples": ["training with many parameters", "steepest descent", "terrain maps", "fine-tuning"]
+      },
+      "refresher": [
+        {"term": "Several inputs", "text": "f(x, y) = x² + 3y takes two numbers. Picture x and y as a position on a map and f as the height of the ground there."},
+        {"term": "Partial derivative", "text": "The slope if you move in one direction only. ∂f/∂x means: change x and treat y as if it were a plain number. Paul's Math Notes also writes it fₓ."},
+        {"term": "Example", "text": "For f = x² + 3xy: ∂f/∂x = 2x + 3y (the 3y is just a number in front of x) and ∂f/∂y = 3x (x² does not change when y does)."},
+        {"term": "Gradient", "text": "The vector of all the partial derivatives, written ∇f and read 'grad f'. For the example, ∇f = (2x + 3y, 3x)."},
+        {"term": "What it points at", "text": "The gradient points in the steepest uphill direction. So −∇f points steepest downhill, and gradient descent is: new position = old position − α∇f."},
+        {"term": "Bottom of a bowl", "text": "Every partial derivative is 0 there: no direction goes down."}
+      ],
+      "worked": [
+        {
+          "title": "Finding a gradient",
+          "problem": "Let f(x, y) = x² + xy + 2y². Find ∇f, then its value at the point (1, 2).",
+          "steps": [
+            "Move in x only (y is a number): x² → 2x, xy → y, 2y² → 0. So ∂f/∂x = 2x + y.",
+            "Move in y only (x is a number): x² → 0, xy → x, 2y² → 4y. So ∂f/∂y = x + 4y.",
+            "At (1, 2): ∂f/∂x = 2 + 2 = 4 and ∂f/∂y = 1 + 8 = 9. So ∇f = {v:4,9}.",
+            "Both are positive, so moving either way increases f, and y matters more here."
+          ],
+          "takeaway": "One partial derivative per input. A gradient has as many entries as the function has inputs."
+        },
+        {
+          "title": "One step downhill",
+          "problem": "Let g(x, y) = x² + y². Start at (3, 1) with learning rate α = 0.25 and take one step.",
+          "plot": {"range": [-1, 4, -1, 2], "unit": 36, "points": [[3, 1], [1.5, 0.5], [0, 0]], "vectors": [{"from": [3, 1], "to": [1.5, 0.5]}]},
+          "steps": [
+            "∇g = (2x, 2y), which is {v:6,2} at (3, 1).",
+            "New position: {v:3,1} − 0.25 · {v:6,2} = {v:3−1.5,1−0.5} = {v:1.5,0.5}.",
+            "Height before: 9 + 1 = 10. After: 2.25 + 0.25 = 2.5. It went down, towards the bottom at (0, 0)."
+          ],
+          "takeaway": "The update is vector subtraction and scaling, from your very first maths lesson."
+        }
+      ],
+      "practice": [
+        {"problem": "Find ∇f for f(x, y) = 3x² + 5y.", "answer": "∂f/∂x = 6x and ∂f/∂y = 5, so ∇f = (6x, 5).", "hint": "When moving in x, 5y does not change.",
+         "variants": [
+           {"problem": "Find ∇f for f(x, y) = 2x² + 7y.", "answer": "∂f/∂x = 4x and ∂f/∂y = 7, so ∇f = (4x, 7).", "hint": "When moving in x, 7y does not change."},
+           {"problem": "Find ∇f for f(x, y) = 4x + 3y².", "answer": "∂f/∂x = 4 and ∂f/∂y = 6y, so ∇f = (4, 6y).", "hint": "When moving in y, 4x does not change."}]},
+        {"problem": "Find ∇f for f(x, y) = xy, then its value at (2, 5).", "answer": "∇f = (y, x), which is (5, 2) at (2, 5).", "hint": "Moving in x, y is just a number in front.",
+         "variants": [
+           {"problem": "Find ∇f for f(x, y) = xy, then its value at (3, 4).", "answer": "∇f = (y, x), which is (4, 3) at (3, 4).", "hint": "Moving in x, y is just a number in front."},
+           {"problem": "Find ∇f for f(x, y) = 2xy, then its value at (1, 3).", "answer": "∇f = (2y, 2x), which is (6, 2) at (1, 3).", "hint": "Moving in x, 2y is just a number in front."}]},
+        {"problem": "Where is f(x, y) = x² − 4x + y² + 2y lowest?", "answer": "∇f = (2x − 4, 2y + 2). Both are 0 at (2, −1).", "hint": "Set each partial derivative to 0.",
+         "variants": [
+           {"problem": "Where is f(x, y) = x² − 6x + y² + 4y lowest?", "answer": "∇f = (2x − 6, 2y + 4). Both are 0 at (3, −2).", "hint": "Set each partial derivative to 0."},
+           {"problem": "Where is f(x, y) = x² + 2x + y² − 8y lowest?", "answer": "∇f = (2x + 2, 2y − 8). Both are 0 at (−1, 4).", "hint": "Set each partial derivative to 0."}]},
+        {"problem": "Let f(x, y) = x² + 2y². Start at (2, 1) with α = 0.1 and take one step. Did f go down?", "answer": "∇f = (2x, 4y) = (4, 4). New point (1.6, 0.6). f went from 6 to 2.56 + 0.72 = 3.28: yes.", "hint": "Subtract 0.1 of the gradient.",
+         "variants": [
+           {"problem": "Let f(x, y) = x² + 2y². Start at (1, 2) with α = 0.1 and take one step. Did f go down?", "answer": "∇f = (2x, 4y) = (2, 8). New point (0.8, 1.2). f went from 9 to 0.64 + 2.88 = 3.52: yes.", "hint": "Subtract 0.1 of the gradient."},
+           {"problem": "Let f(x, y) = x² + y². Start at (3, 1) with α = 0.1 and take one step. Did f go down?", "answer": "∇f = (2x, 2y) = (6, 2). New point (2.4, 0.8). f went from 10 to 5.76 + 0.64 = 6.4: yes.", "hint": "Subtract 0.1 of the gradient."}]}
+      ],
+      "application": {
+        "title": "The gradient of a real cost",
+        "setup": "One training example has x = 2 and y = 5. The model is h(x) = θ₀ + θ₁x, so its error is e = θ₀ + 2θ₁ − 5 and its cost is J = ½e². Multiplied out: J = ½θ₀² + 2θ₁² + 2θ₀θ₁ − 5θ₀ − 10θ₁ + 12.5.",
+        "tasks": [
+          {"problem": "Find ∂J/∂θ₀ and ∂J/∂θ₁ from the multiplied-out form.", "answer": "∂J/∂θ₀ = θ₀ + 2θ₁ − 5. ∂J/∂θ₁ = 4θ₁ + 2θ₀ − 10."},
+          {"problem": "Compare both with the error e. What is each one, in terms of e and x = 2?", "answer": "The first is e itself. The second is 2(θ₀ + 2θ₁ − 5) = 2e, which is e times x."},
+          {"problem": "From θ₀ = 0, θ₁ = 0 with α = 0.1, take one step. What was the error before, and what is it after?", "answer": "e = −5, gradient (−5, −10), new θ = (0.5, 1). New error 0.5 + 2 − 5 = −2.5: halved."}
+        ],
+        "code": {
+          "intro": "Measure both partial derivatives at (0, 0).",
+          "lines": [
+            "def J(a, b):",
+            "    return 0.5 * (a + 2 * b - 5) ** 2",
+            "h = 0.001",
+            "da = (J(h, 0) - J(-h, 0)) / (2 * h)",
+            "db = (J(0, h) - J(0, -h)) / (2 * h)",
+            "print(round(da, 3), round(db, 3))"
+          ],
+          "output": ["-5.0 -10.0"]
+        },
+        "takeaway": "The slope for θ₀ is the error, and the slope for θ₁ is the error times x. That is the pattern the machine learning lessons use. The next lesson shows why it always holds, without multiplying anything out."
+      }
+    },
+    {
+      "key": "chain-rule",
+      "title": "The chain rule",
+      "subject": "calculus",
+      "source": "Paul's Math Notes, Calculus I: Chain Rule",
+      "why": {
+        "headline": "How a network knows which weight to blame",
+        "text": "A neural network is functions inside functions: each layer feeds the next, and the cost sits at the very end. To train it you need to know how the cost changes when you nudge a weight buried deep inside. The chain rule answers that by multiplying the slopes along the way. Applied to a whole network it is called backpropagation.",
+        "examples": ["backpropagation", "training deep networks", "the regression slope formula", "unit conversions"]
+      },
+      "refresher": [
+        {"term": "Function inside a function", "text": "(3x + 1)² is squaring wrapped around 3x + 1. Name the inside: u = 3x + 1. Then the outside is u²."},
+        {"term": "The chain rule", "text": "Slope of the whole = slope of the outside × slope of the inside. With y = u² and u = 3x + 1: dy/dx = dy/du × du/dx."},
+        {"term": "The notation dy/dx", "text": "Another way to write the derivative: how much y changes for each bit that x changes. The pieces are named so you can see which slope is which."},
+        {"term": "Why multiply", "text": "Think of gears. If y moves 2 for every 1 that u moves, and u moves 3 for every 1 that x moves, then y moves 6 for every 1 that x moves."},
+        {"term": "Longer chains", "text": "Keep multiplying: dy/dx = dy/du × du/dv × dv/dx, one slope for each link."}
+      ],
+      "worked": [
+        {
+          "title": "Outside times inside",
+          "problem": "Find the derivative of y = (3x + 1)² and its value at x = 1.",
+          "steps": [
+            "Name the inside: u = 3x + 1, so y = u².",
+            "Outside slope: dy/du = 2u. Inside slope: du/dx = 3.",
+            "Multiply: dy/dx = 2u × 3 = 6(3x + 1). At x = 1 that is 24.",
+            "Check by multiplying out: y = 9x² + 6x + 1, so dy/dx = 18x + 6 = 24. They agree."
+          ],
+          "takeaway": "Don't forget the inside slope. Leaving out the 3 is the usual mistake."
+        },
+        {
+          "title": "The promised proof: why the slope is error times x",
+          "problem": "For one example the cost is J = ½e² with e = θ₀ + θ₁x − y. Find ∂J/∂θ₁ and ∂J/∂θ₀.",
+          "steps": [
+            "Outside slope: ½e² → e. (The ½ cancels the 2, which is why the cost has a ½.)",
+            "Inside slope for θ₁: in θ₀ + θ₁x − y only θ₁x changes, so it is x.",
+            "Multiply: ∂J/∂θ₁ = e × x. That is error times x.",
+            "Inside slope for θ₀: it is 1. So ∂J/∂θ₀ = e × 1 = e.",
+            "With many examples the cost is a sum, so the slopes add up: the sum of the errors, and the sum of error times x."
+          ],
+          "takeaway": "This is the formula the gradient descent lesson asked you to take on trust. Now you have proved it."
+        }
+      ],
+      "practice": [
+        {"problem": "Find the derivative of y = (2x − 3)² and its value at x = 2.", "answer": "2(2x − 3) × 2 = 4(2x − 3). At x = 2: 4 × 1 = 4.", "hint": "Inside: 2x − 3, with slope 2.",
+         "variants": [
+           {"problem": "Find the derivative of y = (3x − 1)² and its value at x = 1.", "answer": "2(3x − 1) × 3 = 6(3x − 1). At x = 1: 6 × 2 = 12.", "hint": "Inside: 3x − 1, with slope 3."},
+           {"problem": "Find the derivative of y = (2x + 1)² and its value at x = 2.", "answer": "2(2x + 1) × 2 = 4(2x + 1). At x = 2: 4 × 5 = 20.", "hint": "Inside: 2x + 1, with slope 2."}]},
+        {"problem": "Find the derivative of y = (x² + 1)³ and its value at x = 1.", "answer": "3(x² + 1)² × 2x. At x = 1: 3 × 4 × 2 = 24.", "hint": "Outside u³, inside x² + 1.",
+         "variants": [
+           {"problem": "Find the derivative of y = (x² + 2)³ and its value at x = 1.", "answer": "3(x² + 2)² × 2x. At x = 1: 3 × 9 × 2 = 54.", "hint": "Outside u³, inside x² + 2."},
+           {"problem": "Find the derivative of y = (x² − 1)² and its value at x = 2.", "answer": "2(x² − 1) × 2x. At x = 2: 2 × 3 × 4 = 24.", "hint": "Outside u², inside x² − 1."}]},
+        {"problem": "J = ½(4θ − 2)². Find dJ/dθ at θ = 1.", "answer": "The error is e = 2 and the inside slope is 4, so e × 4 = 8.", "hint": "Outside slope is e itself.",
+         "variants": [
+           {"problem": "J = ½(3θ − 1)². Find dJ/dθ at θ = 1.", "answer": "The error is e = 2 and the inside slope is 3, so e × 3 = 6.", "hint": "Outside slope is e itself."},
+           {"problem": "J = ½(2θ − 5)². Find dJ/dθ at θ = 4.", "answer": "The error is e = 3 and the inside slope is 2, so e × 2 = 6.", "hint": "Outside slope is e itself."}]},
+        {"problem": "y = 5u, u = 2v and v = 3x. Find dy/dx.", "answer": "5 × 2 × 3 = 30.", "hint": "Three gears: multiply the slopes.",
+         "variants": [
+           {"problem": "y = 4u, u = 3v and v = 2x. Find dy/dx.", "answer": "4 × 3 × 2 = 24.", "hint": "Three gears: multiply the slopes."},
+           {"problem": "y = 2u, u = 5v and v = 7x. Find dy/dx.", "answer": "2 × 5 × 7 = 70.", "hint": "Three gears: multiply the slopes."}]}
+      ],
+      "application": {
+        "title": "Backpropagation on paper",
+        "setup": "A two-layer network with one weight per layer: a = w₁x, then b = w₂a, and the cost is J = ½(b − y)². Let x = 2, y = 10, w₁ = 1 and w₂ = 3. Work forwards to find the cost, then backwards to find the slopes.",
+        "tasks": [
+          {"problem": "Forwards: find a, b, the error e = b − y, and J.", "answer": "a = 2, b = 6, e = −4, J = ½ × 16 = 8."},
+          {"problem": "Backwards: find dJ/dw₂ = e × a and dJ/dw₁ = e × w₂ × x.", "answer": "dJ/dw₂ = −4 × 2 = −8. dJ/dw₁ = −4 × 3 × 2 = −24."},
+          {"problem": "Update both weights with α = 0.01, then find the new b. Is it closer to 10?", "answer": "w₁ = 1.24 and w₂ = 3.08. a = 2.48, so b = 7.64 to two decimals. Closer than 6: yes."}
+        ],
+        "code": {
+          "intro": "Three rounds of forwards, backwards, update.",
+          "lines": [
+            "x, y, w1, w2 = 2, 10, 1, 3",
+            "for step in range(3):",
+            "    a = w1 * x",
+            "    b = w2 * a",
+            "    e = b - y",
+            "    print(round(b, 2), round(e * e / 2, 2))",
+            "    g2 = e * a",
+            "    g1 = e * w2 * x",
+            "    w1 = w1 - 0.01 * g1",
+            "    w2 = w2 - 0.01 * g2"
+          ],
+          "output": ["6 8.0", "7.64 2.79", "8.7 0.85"]
+        },
+        "takeaway": "Notice that e was found once and used for both weights. Reusing work from the later layers is what makes backpropagation fast enough to train models with billions of weights."
+      }
+    }
+  ]
+}

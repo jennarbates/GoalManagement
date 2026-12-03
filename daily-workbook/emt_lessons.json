@@ -1,0 +1,3782 @@
+{
+ "pace": "One small idea per workbook. A textbook chapter is split over several lessons, and every workbook also redoes two problems from earlier lessons. Order follows the National EMS Education Standards, which every EMT textbook follows: preparatory, anatomy, airway, assessment, medical, trauma, special populations, operations.",
+ "upcoming": [
+  "Stress, burnout and looking after yourself",
+  "Death, dying and the grieving family",
+  "Lifting and moving: body mechanics",
+  "Lifting and moving: emergency, urgent and non-urgent moves",
+  "Radio reports and the hospital handoff",
+  "Writing the patient care report",
+  "The body's map: cavities, quadrants and landmarks",
+  "The respiratory system: the path air takes",
+  "The respiratory system: how breathing is driven",
+  "The heart: chambers, valves and the path of blood",
+  "Blood vessels, blood and where to feel a pulse",
+  "Perfusion: what every cell needs and what shock is",
+  "The nervous system",
+  "The skeleton and muscles",
+  "The skin, digestion, hormones and kidneys",
+  "Life span: how infants, children and older adults differ",
+  "Vital signs: pulse and breathing",
+  "Vital signs: blood pressure, skin and pupils"
+ ],
+ "lessons": [
+  {
+   "key": "ems-system",
+   "title": "What an EMT is and how the EMS system works",
+   "source": "National EMS Education Standards: Preparatory, EMS systems",
+   "why": {
+    "headline": "You are one link in a chain, and the chain only works if you know the other links",
+    "text": "An EMT is rarely the first person to help a patient and almost never the last. Someone calls 911, a dispatcher talks them through first aid, you arrive and keep the patient alive, and a hospital finishes the job. Knowing what each link can and cannot do tells you what is yours to handle, when to call for more help, and who you answer to.",
+    "examples": [
+     "911 calls",
+     "ambulance crews",
+     "fire departments",
+     "hospital handoffs"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "EMS",
+     "text": "Emergency Medical Services: the whole system that gets care to a sick or injured person and gets them to a hospital, from the 911 center to the emergency department."
+    },
+    {
+     "term": "Dispatcher",
+     "text": "Answers the 911 call. Does three jobs: asks questions to judge how serious it is, sends the right help, and coaches the caller (CPR, bleeding control) until help arrives."
+    },
+    {
+     "term": "The four levels",
+     "text": "From least training to most. Each can do everything the one before it can. {t:level,EMR (responder),EMT (technician),AEMT (advanced EMT),Paramedic;adds,first aid and CPR,assessment and oxygen and transport,IVs and a few drugs,heart monitoring and many drugs}"
+    },
+    {
+     "term": "BLS and ALS",
+     "text": "Basic life support is the care EMRs and EMTs give. Advanced life support is what AEMTs and paramedics give. An EMT whose patient needs ALS asks dispatch for it."
+    },
+    {
+     "term": "Scope of practice",
+     "text": "What you are legally allowed to do, set by your state and narrowed by your medical director. Being trained to do something is not the same as being allowed to."
+    },
+    {
+     "term": "Medical director",
+     "text": "The physician responsible for the care an EMS agency gives. EMTs work under that physician's authority, which is called medical direction."
+    },
+    {
+     "term": "Offline and online medical direction",
+     "text": "Offline is written in advance: protocols and standing orders you follow without calling anyone. Online is talking to a physician by radio or phone during the call."
+    }
+   ],
+   "worked": [
+    {
+     "title": "Following one call through the system",
+     "problem": "A 60-year-old man collapses in a supermarket and is not breathing. Name each link in the chain and what it does.",
+     "steps": [
+      "A shopper calls 911. The public is the first link: nothing starts until someone recognises an emergency and calls.",
+      "The dispatcher asks where they are and what happened, sends a fire engine and an ambulance, and stays on the line to coach the shopper through chest compressions.",
+      "The fire engine arrives first. Its crew are EMRs. They take over CPR and attach an AED, a machine that can shock a stopped heart.",
+      "The ambulance arrives with EMTs. They manage the airway, give oxygen, continue CPR, and ask dispatch for paramedics because this patient needs ALS.",
+      "Paramedics meet them, start an IV, give heart drugs and read the heart rhythm. The EMTs keep helping and drive.",
+      "At the emergency department the crew gives a report to the nurse and doctor, who take over. Later the patient may go on to a specialist heart unit."
+     ],
+     "takeaway": "Every link depended on the one before it. The EMT's place is in the middle: more than first aid, less than a paramedic, and responsible for getting the patient to the next link alive."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "Put the four levels of EMS provider in order from least training to most.",
+     "answer": "EMR, EMT, AEMT, paramedic.",
+     "hint": "Responder, technician, advanced technician, then the one with the longest training."
+    },
+    {
+     "problem": "Your protocol book says: for an awake patient with low blood sugar who can swallow, give oral glucose. You do it without calling anyone. Is that online or offline medical direction?",
+     "answer": "Offline. A written protocol (a standing order) is the physician's instruction given in advance.",
+     "hint": "Did you speak to a physician during the call?"
+    },
+    {
+     "problem": "You learned a skill in class, but your agency's medical director has not approved it for EMTs. A patient needs it. May you do it? Why?",
+     "answer": "No. Scope of practice is set by the state and the medical director. Training alone is not permission. Call for a higher level of care or contact medical direction.",
+     "hint": "Whose authority does an EMT work under?"
+    },
+    {
+     "problem": "Besides sending the ambulance, name two things a trained dispatcher does on a medical call.",
+     "answer": "Asks questions to judge how serious the call is and what to send, and gives the caller instructions such as CPR or bleeding control until help arrives.",
+     "hint": "One happens before help is sent, one after."
+    }
+   ],
+   "application": {
+    "title": "Chest pain at home",
+    "setup": "A 68-year-old woman has crushing chest pain at home. Her husband calls 911. You are the EMT on the ambulance that is sent. Your protocols let you help a patient take aspirin and her own prescribed nitroglycerin.",
+    "tasks": [
+     {
+      "problem": "List, in order, everyone who handles this call from the husband picking up the phone to the heart specialist.",
+      "answer": "Husband (caller), dispatcher, you and your partner (EMTs), paramedics if requested, emergency department nurse and doctor, heart specialist."
+     },
+     {
+      "problem": "She says her last ambulance crew started an IV and asks you to do the same. What do you tell her, and what do you do instead?",
+      "answer": "Starting an IV is outside an EMT's scope of practice. You give the care you are allowed to give and ask dispatch for ALS (paramedics) to meet you."
+     },
+     {
+      "problem": "You are unsure whether helping her with her nitroglycerin is safe, and the protocol does not cover her exact situation. What is your resource?",
+      "answer": "Online medical direction: call the physician by radio or phone, describe the patient, and follow the order you are given."
+     }
+    ],
+    "takeaway": "Three questions run through every call: what can I do myself, who do I call for more, and who do I hand this patient to?"
+   },
+   "coloring": {
+    "title": "The chain of care",
+    "how": "Give each link its own colour and say aloud what it does while you colour it. Then colour the staircase from light at the bottom to dark at the top.",
+    "why": "The lesson's main idea is that no one saves a patient alone. Colouring the six links in order fixes that order in your memory, and the staircase fixes who is trained to do more. On a real call you will use this picture to answer two questions fast: who was here before me, and who do I call next?",
+    "parts": [
+     {
+      "name": "Caller",
+      "does": "Recognises the emergency and dials 911. Nothing else in the picture happens until this link acts."
+     },
+     {
+      "name": "Dispatcher",
+      "does": "Judges how serious the call is, sends the right help, and coaches the caller through CPR or bleeding control."
+     },
+     {
+      "name": "EMR",
+      "does": "Often first to arrive, on a fire engine or police car. Starts CPR and uses the AED, the shock box drawn in this link."
+     },
+     {
+      "name": "EMT",
+      "does": "You. Assesses the patient, manages the airway, gives oxygen, controls bleeding, and transports. Asks for paramedics when the patient needs more."
+     },
+     {
+      "name": "Paramedic",
+      "does": "Advanced life support: reads the heart rhythm on a monitor, starts IVs, gives many drugs."
+     },
+     {
+      "name": "Hospital",
+      "does": "The emergency department takes over after your handover report, then passes the patient to specialists."
+     },
+     {
+      "name": "The staircase",
+      "does": "Four levels of training. Basic life support is the two lower steps, advanced life support the two upper ones."
+     }
+    ],
+    "recall": "Cover this page. Write the six links in order, and circle the two that give basic life support.",
+    "size": [
+     700,
+     750
+    ],
+    "shapes": [
+     {
+      "rect": [
+       40,
+       20,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       130,
+       158
+      ],
+      "say": "CALLER",
+      "size": 19
+     },
+     {
+      "rect": [
+       260,
+       20,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       350,
+       158
+      ],
+      "say": "DISPATCHER",
+      "size": 19
+     },
+     {
+      "rect": [
+       480,
+       20,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       570,
+       158
+      ],
+      "say": "EMR",
+      "size": 19
+     },
+     {
+      "rect": [
+       480,
+       230,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       570,
+       368
+      ],
+      "say": "EMT",
+      "size": 19
+     },
+     {
+      "rect": [
+       260,
+       230,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       350,
+       368
+      ],
+      "say": "PARAMEDIC",
+      "size": 19
+     },
+     {
+      "rect": [
+       40,
+       230,
+       180,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       130,
+       368
+      ],
+      "say": "HOSPITAL",
+      "size": 19
+     },
+     {
+      "line": [
+       222,
+       95,
+       256,
+       95
+      ],
+      "arrow": true
+     },
+     {
+      "line": [
+       442,
+       95,
+       476,
+       95
+      ],
+      "arrow": true
+     },
+     {
+      "line": [
+       570,
+       172,
+       570,
+       226
+      ],
+      "arrow": true
+     },
+     {
+      "line": [
+       478,
+       305,
+       444,
+       305
+      ],
+      "arrow": true
+     },
+     {
+      "line": [
+       258,
+       305,
+       224,
+       305
+      ],
+      "arrow": true
+     },
+     {
+      "rect": [
+       108,
+       38,
+       44,
+       84
+      ],
+      "r": 8
+     },
+     {
+      "rect": [
+       114,
+       48,
+       32,
+       52
+      ],
+      "r": 2
+     },
+     {
+      "circle": [
+       130,
+       111,
+       4
+      ]
+     },
+     {
+      "circle": [
+       350,
+       82,
+       28
+      ]
+     },
+     {
+      "path": "M317,82 A33,33 0 0 1 383,82",
+      "open": true,
+      "w": 4
+     },
+     {
+      "rect": [
+       308,
+       74,
+       12,
+       24
+      ],
+      "r": 4
+     },
+     {
+      "rect": [
+       380,
+       74,
+       12,
+       24
+      ],
+      "r": 4
+     },
+     {
+      "path": "M314,98 Q316,116 338,112",
+      "open": true
+     },
+     {
+      "rect": [
+       532,
+       42,
+       76,
+       74
+      ],
+      "r": 10
+     },
+     {
+      "path": "M575,50 L556,82 L569,82 L562,108 L585,72 L572,72 Z"
+     },
+     {
+      "rect": [
+       515,
+       265,
+       70,
+       50
+      ],
+      "r": 4
+     },
+     {
+      "path": "M585,315 L585,280 L606,280 L624,296 L624,315 Z"
+     },
+     {
+      "path": "M544,276 h12 v10 h10 v12 h-10 v10 h-12 v-10 h-10 v-12 h10 Z"
+     },
+     {
+      "circle": [
+       540,
+       320,
+       11
+      ]
+     },
+     {
+      "circle": [
+       604,
+       320,
+       11
+      ]
+     },
+     {
+      "rect": [
+       306,
+       256,
+       88,
+       66
+      ],
+      "r": 6
+     },
+     {
+      "path": "M316,292 L334,292 L342,268 L352,312 L360,292 L384,292",
+      "open": true,
+      "w": 3
+     },
+     {
+      "rect": [
+       334,
+       322,
+       32,
+       10
+      ],
+      "r": 2
+     },
+     {
+      "rect": [
+       84,
+       254,
+       92,
+       80
+      ],
+      "r": 3
+     },
+     {
+      "rect": [
+       120,
+       306,
+       20,
+       28
+      ],
+      "r": 2
+     },
+     {
+      "text": [
+       130,
+       294
+      ],
+      "say": "H",
+      "size": 30
+     },
+     {
+      "text": [
+       40,
+       428
+      ],
+      "say": "LEVELS OF TRAINING",
+      "size": 22,
+      "anchor": "start"
+     },
+     {
+      "text": [
+       40,
+       452
+      ],
+      "say": "each step can do everything on the steps below it",
+      "size": 13,
+      "hollow": false,
+      "anchor": "start"
+     },
+     {
+      "rect": [
+       50,
+       660,
+       150,
+       80
+      ],
+      "r": 4
+     },
+     {
+      "text": [
+       125,
+       692
+      ],
+      "say": "EMR",
+      "size": 18
+     },
+     {
+      "rect": [
+       200,
+       605,
+       150,
+       135
+      ],
+      "r": 4
+     },
+     {
+      "text": [
+       275,
+       637
+      ],
+      "say": "EMT",
+      "size": 18
+     },
+     {
+      "rect": [
+       350,
+       550,
+       150,
+       190
+      ],
+      "r": 4
+     },
+     {
+      "text": [
+       425,
+       582
+      ],
+      "say": "AEMT",
+      "size": 18
+     },
+     {
+      "rect": [
+       500,
+       495,
+       150,
+       245
+      ],
+      "r": 4
+     },
+     {
+      "text": [
+       575,
+       527
+      ],
+      "say": "PARAMEDIC",
+      "size": 18
+     }
+    ]
+   }
+  },
+  {
+   "key": "standard-precautions",
+   "title": "Standard precautions: keeping infection off you",
+   "source": "National EMS Education Standards: Preparatory, workforce safety and wellness",
+   "why": {
+    "headline": "You cannot tell who is infectious by looking, so you protect yourself the same way every time",
+    "text": "EMTs touch blood, vomit and saliva, and breathe the air patients cough into. Most patients with an infection do not know they have one. So you treat every patient's blood and body fluids as if they could infect you, and put a barrier in the way before you touch anything. An EMT who gets sick helps no one, and can carry the infection to the next patient.",
+    "examples": [
+     "every patient contact",
+     "bleeding",
+     "coughing patients",
+     "cleaning the ambulance"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Standard precautions",
+     "text": "Assume all blood, all body fluids except sweat, broken skin, and the lining of the mouth, nose and eyes may carry pathogens (germs that cause disease). Use barriers for every patient, every time."
+    },
+    {
+     "term": "How pathogens travel",
+     "text": "{t:route,contact,droplet,airborne,bloodborne;how,touch,coughs and sneezes,tiny particles hanging in the air,blood into a cut or eye or by needle} Flu spreads by droplet. Tuberculosis and measles are airborne. Hepatitis B, hepatitis C and HIV are bloodborne."
+    },
+    {
+     "term": "PPE",
+     "text": "Personal protective equipment. Gloves for every patient. Eye protection and a mask if anything could splash. A gown if your clothes could be soaked. An N95 respirator, a tight filtering mask, if the disease may be airborne."
+    },
+    {
+     "term": "Handwashing",
+     "text": "The single most effective way to stop infection spreading. Soap and water for at least 20 seconds after every patient, even if you wore gloves. Sanitiser only until you reach a sink."
+    },
+    {
+     "term": "Sharps",
+     "text": "Needles and anything else that can cut you. Never recap a used needle. Drop it straight into a sharps container, a hard box needles cannot poke through."
+    },
+    {
+     "term": "Exposure",
+     "text": "A patient's blood or fluid getting into your body: a needle stick, a splash in the eye. Wash or flush at once, then report it to your agency's designated officer."
+    }
+   ],
+   "worked": [
+    {
+     "title": "Choosing PPE from what you see and hear",
+     "problem": "You are sent to a man with a cough that has lasted weeks. On the way, dispatch adds: fever, night sweats, weight loss, coughing up blood. What do you put on, and why?",
+     "steps": [
+      "Ask which routes are possible. He is coughing, so droplet at least. A cough for weeks with night sweats, weight loss and blood is the classic picture of tuberculosis, which is airborne.",
+      "Airborne means an ordinary mask is not enough for you. Put on an N95 respirator before you enter the room.",
+      "Blood is being coughed up, so add gloves and eye protection.",
+      "Put a simple surgical mask on the patient, if he can tolerate it, to catch what he coughs out.",
+      "In the ambulance, turn on the ventilation fan. Afterwards, clean the surfaces, tell the hospital what you suspect, and wash your hands."
+     ],
+     "takeaway": "You did not need a diagnosis. You matched the route to the barrier: airborne needs an N95, blood needs gloves and eye protection."
+    },
+    {
+     "title": "When the barrier fails",
+     "problem": "While you are treating a bleeding patient, blood splashes into your eye.",
+     "steps": [
+      "Flush the eye with plenty of clean water or saline straight away.",
+      "Make sure the patient is still cared for: your partner continues, or you finish and hand over.",
+      "Report the exposure to your designated officer as soon as the call allows. Do not wait until the end of the shift.",
+      "Get the medical check your agency arranges, and write down what happened."
+     ],
+     "takeaway": "Wash first, report fast. Some treatments after an exposure only work if they start within hours."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "What is the single most effective way to stop infection spreading, and how long should it take?",
+     "answer": "Washing your hands with soap and water for at least 20 seconds.",
+     "hint": "It needs no equipment from the ambulance."
+    },
+    {
+     "problem": "Pick PPE for: (a) a spurting nosebleed, (b) suspected measles, (c) a sprained ankle with no bleeding.",
+     "answer": "(a) Gloves, eye protection, mask, maybe a gown. (b) N95 respirator and gloves. (c) Gloves.",
+     "hint": "Ask what could reach you: a splash, the air, or only touch."
+    },
+    {
+     "problem": "True or false: if you wore gloves for the whole call, you need not wash your hands. Explain.",
+     "answer": "False. Gloves can have holes too small to see, and hands get contaminated taking gloves off.",
+     "hint": "Think about the moment the gloves come off."
+    },
+    {
+     "problem": "After a call you find a used needle on the ambulance floor. What do you do, and what must you not do?",
+     "answer": "Put it straight into the sharps container. Do not recap it, bend it or put it in the ordinary rubbish.",
+     "hint": "Most needle sticks happen during one particular action."
+    }
+   ],
+   "application": {
+    "title": "A motorcycle crash, start to finish",
+    "setup": "A rider has come off a motorcycle. There is a deep cut in his thigh and blood is pooling on the road. His passenger sits nearby with scraped arms. You and your partner are the first crew there.",
+    "tasks": [
+     {
+      "problem": "Before you kneel beside the rider, what do you put on, and what is each item protecting?",
+      "answer": "Gloves for your hands, eye protection and a mask against spray from the wound, and a gown if your clothes may be soaked."
+     },
+     {
+      "problem": "The rider is under control and you turn to the passenger. What has to happen to your gloves first, and why?",
+      "answer": "Take them off and put on a clean pair. Otherwise you carry the rider's blood into the passenger's open scrapes."
+     },
+     {
+      "problem": "Back at the station there is dried blood on the stretcher. List what you do, in order, before the next call.",
+      "answer": "Put on gloves, wipe the blood off, disinfect the surface, put soiled items in a biohazard bag, remove gloves, wash your hands."
+     }
+    ],
+    "takeaway": "Precautions are not one moment at the start of a call. They run from before the first touch until your hands are washed at the end."
+   },
+   "coloring": {
+    "title": "Routes in, barriers out",
+    "how": "Pick one colour per route in the top row. Then colour each barrier below with the colour of every route it blocks. Some barriers will end up striped.",
+    "why": "PPE is easy to memorise as a list and easy to forget on a call. Matching colours forces the real reasoning: which way could this germ reach me, and what stands in its way? A barrier that takes several colours is one that protects you in several ways, which is why gloves and handwashing are used on every single call.",
+    "parts": [
+     {
+      "name": "Contact",
+      "does": "Germs moved by touch, from the patient or from a surface the patient touched."
+     },
+     {
+      "name": "Droplet",
+      "does": "Wet drops from a cough or sneeze. They are heavy and fall within a short distance."
+     },
+     {
+      "name": "Airborne",
+      "does": "Particles so small they float and can be breathed in across a room. Tuberculosis and measles travel this way."
+     },
+     {
+      "name": "Blood",
+      "does": "Germs carried in blood that enter through a cut, the eyes or mouth, or a needle stick."
+     },
+     {
+      "name": "Gloves",
+      "does": "Stop contact and blood reaching the skin of your hands. A fresh pair for every patient."
+     },
+     {
+      "name": "Mask",
+      "does": "A plain surgical mask stops droplets and splashes reaching your nose and mouth. On the patient, it catches what they cough out."
+     },
+     {
+      "name": "N95",
+      "does": "Seals to the face and filters airborne particles a plain mask lets through."
+     },
+     {
+      "name": "Eye shield",
+      "does": "Keeps droplets and blood out of the eyes, which have no skin to protect them."
+     },
+     {
+      "name": "Gown",
+      "does": "Keeps blood and fluids from soaking through your uniform to your skin."
+     },
+     {
+      "name": "Washing for 20 seconds",
+      "does": "Removes whatever got past everything else. The most effective barrier of all."
+     }
+    ],
+    "recall": "Cover this page. For each route, name the barrier that stops it.",
+    "size": [
+     700,
+     750
+    ],
+    "shapes": [
+     {
+      "circle": [
+       95,
+       95,
+       80
+      ]
+     },
+     {
+      "text": [
+       95,
+       140
+      ],
+      "say": "CONTACT",
+      "size": 17
+     },
+     {
+      "circle": [
+       265,
+       95,
+       80
+      ]
+     },
+     {
+      "text": [
+       265,
+       140
+      ],
+      "say": "DROPLET",
+      "size": 17
+     },
+     {
+      "circle": [
+       435,
+       95,
+       80
+      ]
+     },
+     {
+      "text": [
+       435,
+       140
+      ],
+      "say": "AIRBORNE",
+      "size": 17
+     },
+     {
+      "circle": [
+       605,
+       95,
+       80
+      ]
+     },
+     {
+      "text": [
+       605,
+       140
+      ],
+      "say": "BLOOD",
+      "size": 17
+     },
+     {
+      "rect": [
+       65,
+       50,
+       34,
+       34
+      ],
+      "r": 6
+     },
+     {
+      "rect": [
+       88,
+       66,
+       34,
+       34
+      ],
+      "r": 6
+     },
+     {
+      "path": "M240,53 C255,68 252.0,83 240,83 C228.0,83 225,68 240,53 Z"
+     },
+     {
+      "path": "M275,76 C287,88 284.6,100 275,100 C265.4,100 263,88 275,76 Z"
+     },
+     {
+      "path": "M296,51 C305,60 303.2,69 296,69 C288.8,69 287,60 296,51 Z"
+     },
+     {
+      "circle": [
+       405,
+       60,
+       5
+      ]
+     },
+     {
+      "circle": [
+       430,
+       78,
+       4
+      ]
+     },
+     {
+      "circle": [
+       455,
+       58,
+       6
+      ]
+     },
+     {
+      "circle": [
+       420,
+       95,
+       5
+      ]
+     },
+     {
+      "circle": [
+       450,
+       92,
+       4
+      ]
+     },
+     {
+      "circle": [
+       470,
+       80,
+       3
+      ]
+     },
+     {
+      "path": "M605,46 C631,72 625.8,98 605,98 C584.2,98 579,72 605,46 Z"
+     },
+     {
+      "text": [
+       350,
+       208
+      ],
+      "say": "colour each route, then colour the barriers that stop it the same colour",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "rect": [
+       30,
+       230,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       125,
+       452
+      ],
+      "say": "GLOVES",
+      "size": 19
+     },
+     {
+      "rect": [
+       255,
+       230,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       350,
+       452
+      ],
+      "say": "MASK",
+      "size": 19
+     },
+     {
+      "rect": [
+       480,
+       230,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       575,
+       452
+      ],
+      "say": "N95",
+      "size": 19
+     },
+     {
+      "rect": [
+       30,
+       490,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       125,
+       712
+      ],
+      "say": "EYE SHIELD",
+      "size": 19
+     },
+     {
+      "rect": [
+       255,
+       490,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       350,
+       712
+      ],
+      "say": "GOWN",
+      "size": 19
+     },
+     {
+      "rect": [
+       480,
+       490,
+       190,
+       240
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       575,
+       712
+      ],
+      "say": "WASH 20 s",
+      "size": 19
+     },
+     {
+      "rect": [
+       95,
+       310,
+       60,
+       70
+      ],
+      "r": 12
+     },
+     {
+      "rect": [
+       95,
+       380,
+       60,
+       20
+      ],
+      "r": 3
+     },
+     {
+      "rect": [
+       155,
+       322,
+       15,
+       42
+      ],
+      "r": 7
+     },
+     {
+      "rect": [
+       95.0,
+       258,
+       13,
+       62
+      ],
+      "r": 6
+     },
+     {
+      "rect": [
+       110.6,
+       258,
+       13,
+       62
+      ],
+      "r": 6
+     },
+     {
+      "rect": [
+       126.2,
+       258,
+       13,
+       62
+      ],
+      "r": 6
+     },
+     {
+      "rect": [
+       141.8,
+       258,
+       13,
+       62
+      ],
+      "r": 6
+     },
+     {
+      "path": "M300,312 A26,24 0 0 0 300,358",
+      "open": true
+     },
+     {
+      "path": "M400,312 A26,24 0 0 1 400,358",
+      "open": true
+     },
+     {
+      "rect": [
+       298,
+       300,
+       104,
+       70
+      ],
+      "r": 12
+     },
+     {
+      "line": [
+       306,
+       322,
+       394,
+       322
+      ]
+     },
+     {
+      "line": [
+       306,
+       336,
+       394,
+       336
+      ]
+     },
+     {
+      "line": [
+       306,
+       350,
+       394,
+       350
+      ]
+     },
+     {
+      "line": [
+       495,
+       300,
+       535,
+       308
+      ]
+     },
+     {
+      "line": [
+       655,
+       300,
+       615,
+       308
+      ]
+     },
+     {
+      "line": [
+       495,
+       368,
+       531,
+       350
+      ]
+     },
+     {
+      "line": [
+       655,
+       368,
+       619,
+       350
+      ]
+     },
+     {
+      "path": "M527,355 Q519,288 575,280 Q631,288 623,355 Q575,388 527,355 Z"
+     },
+     {
+      "rect": [
+       557,
+       288,
+       36,
+       8
+      ],
+      "r": 3
+     },
+     {
+      "line": [
+       40,
+       585,
+       67,
+       585
+      ]
+     },
+     {
+      "line": [
+       183,
+       585,
+       210,
+       585
+      ]
+     },
+     {
+      "rect": [
+       67,
+       560,
+       52,
+       48
+      ],
+      "r": 14
+     },
+     {
+      "rect": [
+       131,
+       560,
+       52,
+       48
+      ],
+      "r": 14
+     },
+     {
+      "path": "M119,580 Q125,572 131,580",
+      "open": true
+     },
+     {
+      "path": "M326,518 Q350,534 374,518 L418,546 L404,578 L384,566 L388,680 L312,680 L316,566 L296,578 L282,546 Z"
+     },
+     {
+      "line": [
+       314,
+       610,
+       386,
+       610
+      ]
+     },
+     {
+      "rect": [
+       527,
+       600,
+       96,
+       56
+      ],
+      "r": 18
+     },
+     {
+      "circle": [
+       545,
+       570,
+       14
+      ]
+     },
+     {
+      "circle": [
+       577,
+       552,
+       20
+      ]
+     },
+     {
+      "circle": [
+       609,
+       578,
+       11
+      ]
+     },
+     {
+      "circle": [
+       619,
+       542,
+       8
+      ]
+     },
+     {
+      "path": "M525,524 C535,534 533.0,544 525,544 C517.0,544 515,534 525,524 Z"
+     }
+    ]
+   }
+  },
+  {
+   "key": "scene-safety",
+   "title": "Scene safety and the scene size-up",
+   "source": "National EMS Education Standards: Preparatory, workforce safety and wellness; Assessment, scene size-up",
+   "why": {
+    "headline": "The first thing you treat on every call is the scene, not the patient",
+    "text": "The instinct is to run to the person who is hurt. Trained responders stop first and look, because whatever hurt the patient may still be there: traffic, fire, fumes, a live wire, an angry person. If it hurts you too, there are now two patients and one fewer rescuer. So every call begins with the same short check, called the scene size-up, and you will do it thousands of times in a career. Every practical exam starts by asking whether the scene is safe.",
+    "examples": [
+     "road crashes",
+     "house calls",
+     "chemical spills",
+     "fights and assaults"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Scene size-up",
+     "text": "The quick look you take before reaching the patient. It has five parts: is the scene safe, what precautions (PPE) do I need, what happened here, how many patients are there, and do I need more help?"
+    },
+    {
+     "term": "Whose safety comes first",
+     "text": "Yours, then your partner's, then the patient's, then bystanders'. It sounds selfish and is not: a rescuer who is hurt can help nobody and uses up help meant for the patient."
+    },
+    {
+     "term": "Mechanism of injury and nature of illness",
+     "text": "The 'what happened here' part. For an injury, the mechanism is the force that did it: a fall from a ladder, a car hitting a tree. For a sickness, the nature of illness is the kind of problem: trouble breathing, chest pain."
+    },
+    {
+     "term": "Staging",
+     "text": "Waiting at a safe distance, out of sight, until police say a violent scene is under control. You do not enter a scene with a weapon or a fight in progress."
+    },
+    {
+     "term": "Hazardous materials",
+     "text": "Chemicals that can hurt you by touch or by breathing. Trucks carrying them show a diamond-shaped sign called a placard. Stay uphill and upwind, far back, read the placard from a distance, and call a hazardous materials team. You treat patients only after the team has cleaned them."
+    },
+    {
+     "term": "Traffic",
+     "text": "The most common danger to EMS crews. Use the vehicle to shield where you work, leave the warning lights on, wear a high-visibility vest, and step out on the side away from moving cars."
+    },
+    {
+     "term": "Electricity",
+     "text": "Treat every fallen wire as live. Stay well back and wait for the power company to confirm it is off. People inside a car touching a wire should stay inside."
+    }
+   ],
+   "worked": [
+    {
+     "title": "A call that may be violent",
+     "problem": "Dispatch sends you to a man lying on the ground outside a bar. The caller mentioned a fight.",
+     "steps": [
+      "Scene safe? Unknown, and a fight was reported. Ask dispatch whether police are on scene. If not, stage a few streets away with lights off.",
+      "Police radio that the scene is secure. Now approach, still looking: crowd mood, anyone shouting, anything that could be a weapon, and where your exit is.",
+      "Precautions: a fight suggests blood. Gloves on, eye protection ready.",
+      "What happened? A blow or a fall on to concrete: think head and neck injury before you move him.",
+      "How many patients? Look around. A second person is holding a bleeding hand. Two patients.",
+      "More help? Yes: ask for a second ambulance now, before you start treating the first man."
+     ],
+     "takeaway": "All five parts took under a minute, and each one changed what you did next. Help you ask for early arrives sooner."
+    },
+    {
+     "title": "An overturned tanker",
+     "problem": "A tanker truck lies on its side on a country road. A cloud drifts from it and the driver is slumped in the cab.",
+     "steps": [
+      "Stop far back, on higher ground, with the wind at your back so the cloud blows away from you.",
+      "Do not walk in. Read the placard through binoculars and report its number to dispatch.",
+      "Ask for the fire department and a hazardous materials team. Keep other people out.",
+      "The driver comes to you only after the team has brought him out and washed him down."
+     ],
+     "takeaway": "The hardest part of scene safety is not going to a patient you can see. Entering would only add a second patient."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "In what order do you look after people's safety on a scene? Give the reason for the first one.",
+     "answer": "Yourself, your partner, the patient, bystanders. A rescuer who is hurt cannot help and becomes another patient.",
+     "hint": "It starts closest to you and moves outward."
+    },
+    {
+     "problem": "Name the five parts of the scene size-up.",
+     "answer": "Scene safety, precautions (PPE), what happened (mechanism of injury or nature of illness), number of patients, need for more help.",
+     "hint": "Safe? Protected? What? How many? Who else?"
+    },
+    {
+     "problem": "A car has hit a utility pole and a wire lies across its bonnet. The driver is awake and waving you over. What do you do?",
+     "answer": "Stay well back, shout to the driver to stay in the car and not touch anything, and call for the power company and fire department. Approach only once the power is confirmed off.",
+     "hint": "Assume the wire is live, and remember what the car is touching."
+    },
+    {
+     "problem": "You are treating a patient at home when a relative starts shouting, blocks the doorway and picks up a bottle. What do you do?",
+     "answer": "Leave with your partner by the safest way out, go somewhere safe, and call police. Leaving equipment behind is fine. Return when police say it is safe.",
+     "hint": "A scene that was safe can stop being safe."
+    }
+   ],
+   "application": {
+    "title": "A crash on the highway at night",
+    "setup": "You are the first crew to reach a three-car crash on a dark highway. Traffic is still passing at speed. One car is smoking and you smell petrol. You can see people in all three cars.",
+    "tasks": [
+     {
+      "problem": "Before anyone gets out of the ambulance: where does the ambulance go, what do you put on, and which side do you get out?",
+      "answer": "Park so the ambulance shields the crash from oncoming traffic, lights on. High-visibility vest plus gloves. Get out on the side away from traffic."
+     },
+     {
+      "problem": "Smoke and the smell of petrol. What does that add to your size-up?",
+      "answer": "A fire risk. Call for the fire department, keep bystanders back, allow no smoking or flares near the fuel, and be ready to move people away."
+     },
+     {
+      "problem": "You count five people across three cars. One ambulance carries one or two patients. What do you do, and when?",
+      "answer": "Tell dispatch the number of patients and ask for more ambulances now, before you begin treating anyone."
+     }
+    ],
+    "takeaway": "On a big scene the most useful thing the first crew does in the first minute is make it safe and call for enough help."
+   },
+   "coloring": {
+    "title": "Size up the scene",
+    "how": "Colour the rings from the centre outward in the order you protect people. Give each of the five questions its own colour. In the road scene, colour everything that keeps the crew safe in one colour and every hazard in another.",
+    "why": "Scene safety is a habit, not a fact, so it has to be automatic. The rings are the order of safety, the five bars are the order of your thoughts, and the road is what a good answer looks like. On the practical exam the first words out of your mouth are these five questions.",
+    "parts": [
+     {
+      "name": "The rings",
+      "does": "Whose safety comes first: you in the middle, then your partner, the patient, and bystanders. A hurt rescuer rescues nobody."
+     },
+     {
+      "name": "1 Safe?",
+      "does": "Look for traffic, fire, wires, chemicals and violence before you step in. If it is not safe, make it safe or wait."
+     },
+     {
+      "name": "2 Protected?",
+      "does": "Choose PPE for what you expect to touch or breathe."
+     },
+     {
+      "name": "3 What happened?",
+      "does": "The mechanism of injury or the nature of illness. It tells you which injuries to expect."
+     },
+     {
+      "name": "4 How many?",
+      "does": "Count patients before treating the first one."
+     },
+     {
+      "name": "5 More help?",
+      "does": "Ask early for extra ambulances, fire, police or paramedics. Help asked for early arrives sooner."
+     },
+     {
+      "name": "The ambulance and cones",
+      "does": "Parked across the lane between the traffic and the crash, so the vehicle takes a hit instead of the crew. Cones warn drivers early."
+     },
+     {
+      "name": "The placard and wind arrow",
+      "does": "A diamond sign means hazardous cargo. You stay where the wind blows from you toward the spill, on higher ground, and read the sign from a distance."
+     }
+    ],
+    "recall": "Cover this page. Write the five size-up questions in order, then the order of the rings.",
+    "size": [
+     700,
+     800
+    ],
+    "shapes": [
+     {
+      "circle": [
+       190,
+       205,
+       175
+      ]
+     },
+     {
+      "text": [
+       190,
+       62
+      ],
+      "say": "BYSTANDERS",
+      "size": 14
+     },
+     {
+      "circle": [
+       190,
+       205,
+       130
+      ]
+     },
+     {
+      "text": [
+       190,
+       107
+      ],
+      "say": "PATIENT",
+      "size": 14
+     },
+     {
+      "circle": [
+       190,
+       205,
+       85
+      ]
+     },
+     {
+      "text": [
+       190,
+       151
+      ],
+      "say": "PARTNER",
+      "size": 14
+     },
+     {
+      "circle": [
+       190,
+       205,
+       42
+      ]
+     },
+     {
+      "text": [
+       190,
+       212
+      ],
+      "say": "YOU",
+      "size": 20
+     },
+     {
+      "rect": [
+       395,
+       30,
+       290,
+       58
+      ],
+      "r": 12
+     },
+     {
+      "text": [
+       540,
+       68
+      ],
+      "say": "1 SAFE?",
+      "size": 19
+     },
+     {
+      "rect": [
+       395,
+       102,
+       290,
+       58
+      ],
+      "r": 12
+     },
+     {
+      "text": [
+       540,
+       140
+      ],
+      "say": "2 PROTECTED?",
+      "size": 19
+     },
+     {
+      "rect": [
+       395,
+       174,
+       290,
+       58
+      ],
+      "r": 12
+     },
+     {
+      "text": [
+       540,
+       212
+      ],
+      "say": "3 WHAT HAPPENED?",
+      "size": 19
+     },
+     {
+      "rect": [
+       395,
+       246,
+       290,
+       58
+      ],
+      "r": 12
+     },
+     {
+      "text": [
+       540,
+       284
+      ],
+      "say": "4 HOW MANY?",
+      "size": 19
+     },
+     {
+      "rect": [
+       395,
+       318,
+       290,
+       58
+      ],
+      "r": 12
+     },
+     {
+      "text": [
+       540,
+       356
+      ],
+      "say": "5 MORE HELP?",
+      "size": 19
+     },
+     {
+      "text": [
+       350,
+       420
+      ],
+      "say": "a safe highway scene",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "rect": [
+       20,
+       440,
+       660,
+       220
+      ],
+      "r": 6
+     },
+     {
+      "line": [
+       20,
+       550,
+       680,
+       550
+      ],
+      "dashed": true
+     },
+     {
+      "line": [
+       60,
+       500,
+       150,
+       500
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       105,
+       485
+      ],
+      "say": "TRAFFIC",
+      "size": 14
+     },
+     {
+      "path": "M215,470 L330,500 L318,546 L203,516 Z"
+     },
+     {
+      "text": [
+       266,
+       516
+      ],
+      "say": "AMB",
+      "size": 15
+     },
+     {
+      "rect": [
+       430,
+       462,
+       92,
+       44
+      ],
+      "r": 12
+     },
+     {
+      "path": "M560,470 L640,492 L630,530 L550,508 Z"
+     },
+     {
+      "path": "M180,532 L189,506 L198,532 Z"
+     },
+     {
+      "path": "M165,478 L174,452 L183,478 Z"
+     },
+     {
+      "path": "M360,540 L369,514 L378,540 Z"
+     },
+     {
+      "path": "M400,540 L409,514 L418,540 Z"
+     },
+     {
+      "circle": [
+       470,
+       530,
+       9
+      ]
+     },
+     {
+      "circle": [
+       600,
+       545,
+       9
+      ]
+     },
+     {
+      "circle": [
+       520,
+       525,
+       9
+      ]
+     },
+     {
+      "path": "M80,690 L130,740 L80,790 L30,740 Z"
+     },
+     {
+      "text": [
+       80,
+       748
+      ],
+      "say": "?",
+      "size": 26
+     },
+     {
+      "line": [
+       330,
+       740,
+       180,
+       740
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       255,
+       728
+      ],
+      "say": "WIND",
+      "size": 15
+     },
+     {
+      "text": [
+       380,
+       747
+      ],
+      "say": "YOU: UPHILL + UPWIND",
+      "size": 19,
+      "anchor": "start"
+     },
+     {
+      "circle": [
+       352,
+       740,
+       12
+      ]
+     },
+     {
+      "line": [
+       60,
+       610,
+       640,
+       610
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       350,
+       640
+      ],
+      "say": "the open lane keeps moving",
+      "size": 13,
+      "hollow": false
+     }
+    ]
+   }
+  },
+  {
+   "key": "consent-and-refusal",
+   "title": "Consent and the right to refuse",
+   "source": "National EMS Education Standards: Preparatory, medical, legal and ethics",
+   "why": {
+    "headline": "You need permission before you touch a patient, and there are four ways to have it",
+    "text": "An adult who can think clearly decides what happens to their own body, even when the decision is a bad one. Touching a patient without permission can be a crime, and walking away from a patient who could not really decide can be one too. So before you treat anyone you need to know which kind of consent you have, and when someone says no you need to know whether they are able to say it. This comes up on almost every shift.",
+    "examples": [
+     "every patient contact",
+     "unconscious patients",
+     "children",
+     "patients who say no"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Consent",
+     "text": "Permission to assess and treat. Without it, treating someone can be battery (touching a person without permission). Threatening to do so can be assault."
+    },
+    {
+     "term": "Expressed consent",
+     "text": "The patient agrees, in words or by an action such as nodding or holding out an arm. To count, it must be informed: you have said who you are, what you want to do and why, in words they understand."
+    },
+    {
+     "term": "Implied consent",
+     "text": "The patient cannot answer (unconscious, or too confused to decide) and the problem is serious. The law assumes a reasonable person would want help, so you treat."
+    },
+    {
+     "term": "Minors",
+     "text": "A child cannot legally consent. A parent or guardian does. If no parent can be reached and the problem is serious, implied consent applies and you treat. The exact rules for teenagers who live independently differ by state."
+    },
+    {
+     "term": "Involuntary consent",
+     "text": "A court, or police acting under the law, orders that a person be treated or taken to hospital: for example someone held because they are a danger to themselves. Police handle the legal side, you handle the care."
+    },
+    {
+     "term": "Decision-making capacity",
+     "text": "The ability to make this decision right now. The patient is awake, knows who and where they are, understands what is wrong and what could happen, and is not clouded by alcohol, drugs, a head injury, low blood sugar or lack of oxygen."
+    },
+    {
+     "term": "Refusal",
+     "text": "An adult with capacity may refuse any care, or stop care that has started. Your job is to make sure the refusal is informed, try to change their mind, and document it."
+    }
+   ],
+   "worked": [
+    {
+     "title": "A patient who says no",
+     "problem": "A 54-year-old man has had chest pain for an hour. His wife called 911. He is awake and says: I am fine, I am not going to any hospital.",
+     "steps": [
+      "Check capacity before anything else. He knows his name, where he is and the date, he has not been drinking, and he can repeat back what you tell him. He has capacity.",
+      "Inform him plainly: this could be a heart attack, the hospital can treat it, and without treatment he could die. Ask him to say it back so you know he understood.",
+      "Find the real reason. Cost? Fear? Someone to look after? Solve what you can.",
+      "Get help persuading: his wife, and online medical direction. Patients often listen to a doctor on the phone.",
+      "He still refuses. He has the right. Have him sign the refusal form with a witness, and write down what you told him and what he said.",
+      "Tell him to call 911 again at any time, and tell his wife what to watch for."
+     ],
+     "takeaway": "The order matters: capacity, inform, persuade, document, leave the door open. You never trick or force a patient who has capacity."
+    },
+    {
+     "title": "The same man an hour later",
+     "problem": "His wife calls again. He is now on the floor, unconscious.",
+     "steps": [
+      "He can no longer make or express a decision, and the problem is life-threatening.",
+      "Implied consent now applies. Treat and transport.",
+      "His earlier refusal does not stop you: it was a refusal for the situation he was in then, not a formal medical order."
+     ],
+     "takeaway": "Consent can change during a call. Ask yourself which kind you have each time the patient's condition changes."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "A woman is pulled unconscious from a crashed car. No family is present. Which kind of consent lets you treat her?",
+     "answer": "Implied consent: she cannot answer and the problem is serious.",
+     "hint": "What would a reasonable person want?"
+    },
+    {
+     "problem": "A 9-year-old has a severe allergic reaction and is struggling to breathe. Nobody can reach her parents. Do you treat?",
+     "answer": "Yes. A serious emergency with no parent reachable falls under implied consent. Keep trying the parents.",
+     "hint": "Is this problem serious enough that waiting would harm her?"
+    },
+    {
+     "problem": "A man with a bleeding head wound smells of alcohol, slurs, does not know what day it is and tells you to go away. Can he refuse?",
+     "answer": "No. He lacks capacity, so the refusal is not valid. Treat under implied consent, with police help if needed.",
+     "hint": "Run through the capacity checklist."
+    },
+    {
+     "problem": "You say: I would like to check your blood pressure. She says nothing but holds out her arm. Consent? Which kind?",
+     "answer": "Yes, expressed consent. It can be given by an action as well as in words.",
+     "hint": "She understood and responded."
+    }
+   ],
+   "application": {
+    "title": "Three doors on one shift",
+    "setup": "Three calls, three different answers to the same question: do I have permission?",
+    "tasks": [
+     {
+      "problem": "A 30-year-old woman with diabetes is confused, does not know where she is, and pushes your hands away. Her blood sugar is very low. Do you treat?",
+      "answer": "Yes. Low blood sugar has taken away her capacity, so pushing you away is not a valid refusal. Treat under implied consent."
+     },
+     {
+      "problem": "An 82-year-old man fell but is alert, knows exactly what happened and what could go wrong, and refuses hospital. His daughter orders you to take him anyway. Who decides?",
+      "answer": "He does. A relative cannot overrule an adult with capacity. Inform, try to persuade, involve medical direction, document the refusal."
+     },
+     {
+      "problem": "You are bandaging an alert patient's arm when he says: stop, I have changed my mind. What now?",
+      "answer": "Stop. Consent can be withdrawn at any time. Explain the risks and handle it as a refusal. Carrying on would be battery."
+     }
+    ],
+    "takeaway": "Age and how sick someone looks do not settle it. Capacity does. Clear mind: their choice. Clouded mind and a serious problem: treat."
+   },
+   "coloring": {
+    "title": "Do I have permission?",
+    "how": "Colour the three consent boxes three different colours. Colour both TREAT circles green and the STOP circle red. Then colour the word IMPLIED the same colour everywhere it appears.",
+    "why": "Consent feels like a list of legal terms until you see that it is one question with three exits. Everything starts at the diamond: can this person decide right now? Colouring IMPLIED the same colour in two places shows that a seriously ill child without a parent and an unconscious adult are the same case in law.",
+    "parts": [
+     {
+      "name": "The diamond",
+      "does": "The capacity check: awake, knows who and where they are, understands the problem and the risks, not clouded by alcohol, drugs, injury or illness."
+     },
+     {
+      "name": "Expressed consent",
+      "does": "A person with capacity agrees, in words or by action, after you have explained what you want to do. You treat."
+     },
+     {
+      "name": "Refusal",
+      "does": "A person with capacity says no. You stop, tell them the risks, try to persuade, and document. You never force."
+     },
+     {
+      "name": "Implied consent",
+      "does": "The person cannot decide and the problem is serious. The law assumes they would want help. You treat."
+     },
+     {
+      "name": "Child",
+      "does": "A parent or guardian gives consent. If none can be reached and the problem is serious, it becomes implied consent."
+     },
+     {
+      "name": "Court or police",
+      "does": "Involuntary consent: the law orders care or transport, for example for someone who is a danger to themselves."
+     }
+    ],
+    "recall": "Cover this page. Draw the diamond and its three exits from memory.",
+    "size": [
+     700,
+     725
+    ],
+    "shapes": [
+     {
+      "path": "M350,15 L500,90 L350,165 L200,90 Z"
+     },
+     {
+      "text": [
+       350,
+       84
+      ],
+      "say": "CAN THEY",
+      "size": 18
+     },
+     {
+      "text": [
+       350,
+       108
+      ],
+      "say": "DECIDE?",
+      "size": 18
+     },
+     {
+      "path": "M200,90 L120,90 L120,196",
+      "open": true
+     },
+     {
+      "line": [
+       120,
+       190,
+       120,
+       208
+      ],
+      "arrow": true
+     },
+     {
+      "line": [
+       350,
+       165,
+       350,
+       208
+      ],
+      "arrow": true
+     },
+     {
+      "path": "M500,90 L580,90 L580,196",
+      "open": true
+     },
+     {
+      "line": [
+       580,
+       190,
+       580,
+       208
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       150,
+       78
+      ],
+      "say": "yes, and agrees",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "text": [
+       358,
+       186
+      ],
+      "say": "yes, but refuses",
+      "size": 13,
+      "hollow": false,
+      "anchor": "start"
+     },
+     {
+      "text": [
+       560,
+       78
+      ],
+      "say": "no, and it is serious",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "rect": [
+       20,
+       210,
+       210,
+       100
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       125,
+       255
+      ],
+      "say": "EXPRESSED",
+      "size": 21
+     },
+     {
+      "text": [
+       125,
+       285
+      ],
+      "say": "CONSENT",
+      "size": 21
+     },
+     {
+      "line": [
+       125,
+       312,
+       125,
+       346
+      ],
+      "arrow": true
+     },
+     {
+      "circle": [
+       125,
+       405,
+       56
+      ]
+     },
+     {
+      "text": [
+       125,
+       413
+      ],
+      "say": "TREAT",
+      "size": 22
+     },
+     {
+      "rect": [
+       245,
+       210,
+       210,
+       100
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       350,
+       268
+      ],
+      "say": "REFUSAL",
+      "size": 21
+     },
+     {
+      "line": [
+       350,
+       312,
+       350,
+       346
+      ],
+      "arrow": true
+     },
+     {
+      "circle": [
+       350,
+       405,
+       56
+      ]
+     },
+     {
+      "text": [
+       350,
+       413
+      ],
+      "say": "STOP",
+      "size": 22
+     },
+     {
+      "rect": [
+       470,
+       210,
+       210,
+       100
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       575,
+       255
+      ],
+      "say": "IMPLIED",
+      "size": 21
+     },
+     {
+      "text": [
+       575,
+       285
+      ],
+      "say": "CONSENT",
+      "size": 21
+     },
+     {
+      "line": [
+       575,
+       312,
+       575,
+       346
+      ],
+      "arrow": true
+     },
+     {
+      "circle": [
+       575,
+       405,
+       56
+      ]
+     },
+     {
+      "text": [
+       575,
+       413
+      ],
+      "say": "TREAT",
+      "size": 22
+     },
+     {
+      "text": [
+       350,
+       488
+      ],
+      "say": "inform · persuade · document",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "text": [
+       350,
+       540
+      ],
+      "say": "TWO SPECIAL DOORS",
+      "size": 20
+     },
+     {
+      "rect": [
+       20,
+       560,
+       320,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       180,
+       600
+      ],
+      "say": "CHILD",
+      "size": 22
+     },
+     {
+      "text": [
+       180,
+       632
+      ],
+      "say": "a parent decides",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "text": [
+       180,
+       656
+      ],
+      "say": "no parent + serious =",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "text": [
+       180,
+       690
+      ],
+      "say": "IMPLIED",
+      "size": 20
+     },
+     {
+      "rect": [
+       360,
+       560,
+       320,
+       150
+      ],
+      "r": 14
+     },
+     {
+      "text": [
+       520,
+       600
+      ],
+      "say": "COURT OR POLICE",
+      "size": 20
+     },
+     {
+      "text": [
+       520,
+       632
+      ],
+      "say": "the law decides",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "text": [
+       520,
+       690
+      ],
+      "say": "INVOLUNTARY",
+      "size": 20
+     }
+    ]
+   }
+  },
+  {
+   "key": "negligence-and-confidentiality",
+   "title": "Your legal duties: negligence, abandonment and confidentiality",
+   "source": "National EMS Education Standards: Preparatory, medical, legal and ethics",
+   "why": {
+    "headline": "Three promises you make to every patient: care properly, do not leave, do not tell",
+    "text": "The law expects three things of an EMT. Give the care a trained EMT should give. Stay with the patient until someone at least as qualified takes over. Keep what you learn private. Each has a name and a precise meaning, and knowing them tells you how to act when a call gets awkward. These rules protect patients first, and they protect you.",
+    "examples": [
+     "hospital handoffs",
+     "report writing",
+     "social media",
+     "end-of-life calls"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Duty to act",
+     "text": "A legal obligation to give care. You have it when on duty and sent to a call. Off duty, most states do not require you to stop, but once you start you must not stop until you hand over."
+    },
+    {
+     "term": "Standard of care",
+     "text": "What a reasonable EMT with the same training would do in the same situation, as defined by training, protocols and the law."
+    },
+    {
+     "term": "Negligence",
+     "text": "Harm caused by care below the standard. It needs all four: a duty to act, a breach of that duty (not doing what you should, or doing what you should not), damage (real harm to the patient), and causation (the breach caused the harm)."
+    },
+    {
+     "term": "Abandonment",
+     "text": "Ending care the patient still needs, without their agreement and without handing over, with a report, to someone of equal or higher training."
+    },
+    {
+     "term": "Confidentiality",
+     "text": "What you learn about a patient is private. In the United States the HIPAA law protects it. Share it only with people caring for the patient, for billing, or when the law requires."
+    },
+    {
+     "term": "Mandatory reporting",
+     "text": "Things the law makes you report even though they are private: suspected abuse of a child or an older person everywhere, and others, such as certain crimes, depending on the state."
+    },
+    {
+     "term": "DNR order",
+     "text": "Do not resuscitate: a written order, signed by a physician, that the patient does not want CPR. You must see a valid one. If you cannot, or are in doubt, begin CPR and call medical direction."
+    }
+   ],
+   "worked": [
+    {
+     "title": "Testing a case against the four parts",
+     "problem": "An on-duty crew is sent to a man with diabetes who seems confused. Protocol says to check blood sugar. They do not, decide he is just tired, and leave. An hour later he has a seizure from low blood sugar and breaks his arm in the fall. Was this negligence?",
+     "steps": [
+      "Duty: they were on duty and sent to him. Yes.",
+      "Breach: the protocol required a blood sugar check and they skipped it. Yes.",
+      "Damage: he had a seizure and broke an arm. Yes.",
+      "Causation: the check would have found the low sugar, and treating it would have prevented the seizure. Yes.",
+      "All four are present, so this is negligence.",
+      "Change one fact: he sleeps it off and is fine. There is no damage, so there is no negligence case. It was still poor care and could still cost them their jobs."
+     ],
+     "takeaway": "Check the four parts one at a time. If any one is missing, it is not negligence in law. Following protocol and writing down what you did is what protects you."
+    },
+    {
+     "title": "Handing over properly",
+     "problem": "You bring a patient into a crowded emergency department. Every nurse is busy.",
+     "steps": [
+      "The patient is still yours until someone of equal or higher training accepts them.",
+      "Stay with the patient and keep giving care while you wait.",
+      "Give your report to a nurse or doctor directly, and make sure they have taken over. Then you may leave."
+     ],
+     "takeaway": "Putting a patient on a bed and walking out is abandonment, even inside a hospital."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "Name the four things that must all be present for negligence.",
+     "answer": "Duty to act, breach of duty, damage, causation.",
+     "hint": "Did you have to help, did you fall short, was there harm, did one lead to the other?"
+    },
+    {
+     "problem": "A crew wheels a patient into the emergency department, leaves her on a bed in the hallway, and goes to the next call without speaking to staff. What is this called, and what was missing?",
+     "answer": "Abandonment. They never handed over to someone of equal or higher training with a report.",
+     "hint": "Who knew the patient was there?"
+    },
+    {
+     "problem": "A neighbour stops you: was that Mrs Lee you took away last night? Is she all right? What do you say?",
+     "answer": "That you cannot talk about any patient. Even confirming who it was breaks confidentiality.",
+     "hint": "Is the neighbour involved in her care?"
+    },
+    {
+     "problem": "A man's heart has stopped. His family says he has a DNR order but cannot find the paper. What do you do?",
+     "answer": "Begin CPR and contact medical direction. Without a valid order in front of you, you resuscitate.",
+     "hint": "Which mistake can be undone later, and which cannot?"
+    }
+   ],
+   "application": {
+    "title": "Three awkward moments",
+    "setup": "None of these is about medicine. Each is about what you owe the patient.",
+    "tasks": [
+     {
+      "problem": "Off duty, in your own car, you pass a crash. Must you stop? If you do stop and start helping, when may you leave?",
+      "answer": "In most states there is no legal duty off duty. Once you start, you must stay until someone of equal or higher training takes over."
+     },
+     {
+      "problem": "After a dramatic crash a crewmate posts a photo online. No names, but a number plate and a patient's face are visible. What is wrong?",
+      "answer": "The patient can be identified, so it breaks confidentiality. Patient photos are never posted. It can cost a job and a licence."
+     },
+     {
+      "problem": "A 4-year-old has bruises of several different ages and the adult's story does not fit them. Confidentiality or reporting? What do you do on scene?",
+      "answer": "Reporting: suspected child abuse must be reported. Treat the child, do not accuse anyone, tell the hospital staff, report as the law requires, and write down only what you saw and heard."
+     }
+    ],
+    "takeaway": "Care properly, do not leave, do not tell, except where the law says you must speak."
+   },
+   "coloring": {
+    "title": "Four links and three promises",
+    "how": "Colour the four chain links four different colours. Give each shield its own colour. In the handover at the bottom, colour the report the same colour as the DO NOT LEAVE shield.",
+    "why": "The chain shows why negligence needs all four parts: take any link away and the chain falls apart. The shields are the three duties from the lesson. The handover picture shows the only way to stop caring for a patient without abandoning them, which is why its report shares a colour with the middle shield.",
+    "parts": [
+     {
+      "name": "Duty",
+      "does": "You were obliged to help: on duty and sent to the call, or you had already started."
+     },
+     {
+      "name": "Breach",
+      "does": "You did not do what a reasonable EMT would have done, or did something one would not."
+     },
+     {
+      "name": "Damage",
+      "does": "The patient was really harmed, in body or mind."
+     },
+     {
+      "name": "Cause",
+      "does": "The harm happened because of the breach, not for some other reason."
+     },
+     {
+      "name": "Care properly",
+      "does": "Meet the standard of care: follow your training and protocols, and write down what you did."
+     },
+     {
+      "name": "Do not leave",
+      "does": "Stay until someone with equal or higher training has heard your report and taken over."
+     },
+     {
+      "name": "Do not tell",
+      "does": "Share patient information only with those caring for the patient, for billing, or when the law requires a report."
+     },
+     {
+      "name": "The report",
+      "does": "The spoken handover. Without it the next person does not know the patient is theirs, and you have not really handed over."
+     }
+    ],
+    "recall": "Cover this page. Name the four links, then the broken promise that goes with each shield.",
+    "size": [
+     700,
+     810
+    ],
+    "shapes": [
+     {
+      "text": [
+       350,
+       36
+      ],
+      "say": "ALL FOUR LINKS, OR IT IS NOT NEGLIGENCE",
+      "size": 19
+     },
+     {
+      "ellipse": [
+       110,
+       120,
+       98,
+       58
+      ]
+     },
+     {
+      "text": [
+       110,
+       128
+      ],
+      "say": "DUTY",
+      "size": 20
+     },
+     {
+      "ellipse": [
+       270,
+       120,
+       98,
+       58
+      ]
+     },
+     {
+      "text": [
+       270,
+       128
+      ],
+      "say": "BREACH",
+      "size": 20
+     },
+     {
+      "ellipse": [
+       430,
+       120,
+       98,
+       58
+      ]
+     },
+     {
+      "text": [
+       430,
+       128
+      ],
+      "say": "DAMAGE",
+      "size": 20
+     },
+     {
+      "ellipse": [
+       590,
+       120,
+       98,
+       58
+      ]
+     },
+     {
+      "text": [
+       590,
+       128
+      ],
+      "say": "CAUSE",
+      "size": 20
+     },
+     {
+      "text": [
+       350,
+       235
+      ],
+      "say": "THREE PROMISES",
+      "size": 22
+     },
+     {
+      "path": "M30,260 L220,260 L220,380 Q220,465 125,500 Q30,465 30,380 Z"
+     },
+     {
+      "text": [
+       125,
+       345
+      ],
+      "say": "CARE",
+      "size": 22
+     },
+     {
+      "text": [
+       125,
+       380
+      ],
+      "say": "PROPERLY",
+      "size": 22
+     },
+     {
+      "text": [
+       125,
+       528
+      ],
+      "say": "break it: negligence",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "path": "M255,260 L445,260 L445,380 Q445,465 350,500 Q255,465 255,380 Z"
+     },
+     {
+      "text": [
+       350,
+       345
+      ],
+      "say": "DO NOT",
+      "size": 22
+     },
+     {
+      "text": [
+       350,
+       380
+      ],
+      "say": "LEAVE",
+      "size": 22
+     },
+     {
+      "text": [
+       350,
+       528
+      ],
+      "say": "break it: abandonment",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "path": "M480,260 L670,260 L670,380 Q670,465 575,500 Q480,465 480,380 Z"
+     },
+     {
+      "text": [
+       575,
+       345
+      ],
+      "say": "DO NOT",
+      "size": 22
+     },
+     {
+      "text": [
+       575,
+       380
+      ],
+      "say": "TELL",
+      "size": 22
+     },
+     {
+      "text": [
+       575,
+       528
+      ],
+      "say": "break it: a breach of confidentiality",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "text": [
+       350,
+       600
+      ],
+      "say": "A PROPER HANDOVER",
+      "size": 20
+     },
+     {
+      "circle": [
+       150,
+       660,
+       26
+      ]
+     },
+     {
+      "rect": [
+       115,
+       690,
+       70,
+       80
+      ],
+      "r": 20
+     },
+     {
+      "circle": [
+       550,
+       660,
+       26
+      ]
+     },
+     {
+      "rect": [
+       515,
+       690,
+       70,
+       80
+      ],
+      "r": 20
+     },
+     {
+      "line": [
+       200,
+       715,
+       500,
+       715
+      ],
+      "arrow": true
+     },
+     {
+      "rect": [
+       270,
+       640,
+       160,
+       56
+      ],
+      "r": 10
+     },
+     {
+      "text": [
+       350,
+       676
+      ],
+      "say": "REPORT",
+      "size": 20
+     },
+     {
+      "text": [
+       150,
+       795
+      ],
+      "say": "you",
+      "size": 14,
+      "hollow": false
+     },
+     {
+      "text": [
+       550,
+       795
+      ],
+      "say": "equal or higher training",
+      "size": 14,
+      "hollow": false
+     }
+    ]
+   }
+  },
+  {
+   "key": "word-building",
+   "title": "Medical words: how to take them apart",
+   "source": "National EMS Education Standards: Medical terminology",
+   "why": {
+    "headline": "A few dozen word parts unlock thousands of medical words",
+    "text": "Medicine has a huge vocabulary, and nobody memorises it word by word. Almost every term is built from small reusable parts, mostly Greek and Latin, snapped together. Learn the parts and you can read a word you have never seen, and say exactly what you mean in a radio report. This lesson covers the method and the first set of parts. Later lessons add more parts as each body system comes up.",
+    "examples": [
+     "radio reports",
+     "patient records",
+     "textbooks",
+     "talking with nurses and doctors"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Root",
+     "text": "The core of the word, usually a body part. {t:root,cardi,pneum or pulmon,gastr,hepat,neur,hem or hemat;means,heart,lung or air,stomach,liver,nerve,blood}"
+    },
+    {
+     "term": "Prefix",
+     "text": "Goes in front and tells you how much, how fast or where. {t:prefix,tachy-,brady-,hyper-,hypo-,a- or an-,dys-;means,fast,slow,high or too much,low or too little,without,difficult or painful}"
+    },
+    {
+     "term": "Suffix",
+     "text": "Goes at the end and tells you what is happening. {t:suffix,-pnea,-itis,-emia,-algia,-ology,-rrhage;means,breathing,inflammation,in the blood,pain,study of,bursting out}"
+    },
+    {
+     "term": "Combining vowel",
+     "text": "A vowel, usually o, slipped between parts so the word can be said: cardi + o + logy gives cardiology. It has no meaning."
+    },
+    {
+     "term": "How to read a word",
+     "text": "Cut it into parts. Read the suffix first, then the prefix, then the root. Hepat-itis: inflammation, of the liver."
+    },
+    {
+     "term": "Hyper and hypo",
+     "text": "The pair most often confused, because they sound alike and mean opposite things. Say them clearly and write them clearly. Hyper is high, like hyperactive. Hypo is low, like a hypodermic needle going under the skin."
+    }
+   ],
+   "worked": [
+    {
+     "title": "Taking words apart",
+     "problem": "Work out the meaning of tachycardia, dyspnea and hypoglycemia. (One new root: glyc means sugar.)",
+     "steps": [
+      "Tachycardia. Cut: tachy + card + ia. The ending -ia just means a condition. Tachy is fast. Card is heart. A fast heart rate.",
+      "Dyspnea. Cut: dys + pnea. Suffix: breathing. Prefix: difficult. Difficult breathing, or shortness of breath.",
+      "Hypoglycemia. Cut: hypo + glyc + emia. Suffix: in the blood. Prefix: low. Root: sugar. Low sugar in the blood."
+     ],
+     "takeaway": "Same three moves every time: cut, read the end, then the front, then the middle."
+    },
+    {
+     "title": "Building words",
+     "problem": "Make the medical word for: slow breathing, no breathing, and inflammation of the stomach.",
+     "steps": [
+      "Slow breathing. Slow is brady, breathing is pnea: bradypnea.",
+      "No breathing. Without is a, breathing is pnea: apnea.",
+      "Inflammation of the stomach. Stomach is gastr, inflammation is itis: gastritis."
+     ],
+     "takeaway": "If you can build a word from its parts, you understand it. That lasts longer than memorising a definition."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "Take apart and define: (a) bradycardia, (b) tachypnea, (c) neuralgia.",
+     "answer": "(a) brady + card + ia: slow heart rate. (b) tachy + pnea: fast breathing. (c) neur + algia: nerve pain.",
+     "hint": "Cut first. Read the ending, then the front."
+    },
+    {
+     "problem": "Build the word for: (a) high sugar in the blood, (b) study of the heart, (c) blood bursting out.",
+     "answer": "(a) hyperglycemia. (b) cardiology. (c) hemorrhage.",
+     "hint": "Sugar is glyc. A combining o helps two of these."
+    },
+    {
+     "problem": "A report says a patient is apneic. Another says a patient is dyspneic. Which is the more urgent, and why?",
+     "answer": "Apneic: not breathing at all. Dyspneic means breathing with difficulty, which is serious but the patient is still moving air.",
+     "hint": "Compare the two prefixes."
+    },
+    {
+     "problem": "Tension means pressure, as in blood pressure. What are hypertension and hypotension? Which would you expect after heavy blood loss?",
+     "answer": "Hypertension is high blood pressure, hypotension is low. Heavy blood loss leads to hypotension: less blood, less pressure.",
+     "hint": "Hyper is high, hypo is low."
+    }
+   ],
+   "application": {
+    "title": "Decoding a radio report",
+    "setup": "You hear another crew call the hospital: 'We have a 67-year-old man with dyspnea. He is tachypneic and tachycardic. History of hepatitis and hypertension.'",
+    "tasks": [
+     {
+      "problem": "Rewrite the report in plain words a family member would understand.",
+      "answer": "A 67-year-old man who is short of breath. He is breathing fast and his heart is beating fast. He has had liver inflammation and high blood pressure."
+     },
+     {
+      "problem": "Give the opposite of each: tachycardia, tachypnea, hypertension, hyperglycemia.",
+      "answer": "Bradycardia, bradypnea, hypotension, hypoglycemia."
+     },
+     {
+      "problem": "Over a crackling radio, hypoglycemia is heard as hyperglycemia. Why does that matter?",
+      "answer": "They are opposites. Low blood sugar is treated by giving sugar. If the hospital hears 'high', it prepares for the wrong problem."
+     }
+    ],
+    "takeaway": "Medical words are for being exact and brief with other professionals. With patients and families, turn them back into plain words."
+   },
+   "coloring": {
+    "title": "Word parts",
+    "how": "Choose three colours: one for prefixes, one for roots, one for suffixes. Colour the three labels at the top, then every block in its column's colour. Then write each word's meaning on its line, reading suffix, prefix, root.",
+    "why": "Once every prefix is one colour and every suffix another, a long word stops looking like one long word. You see the same few blocks used again and again: PNEA three times, ITIS twice. That is the whole trick of medical language, and it is why a few dozen parts are enough to read thousands of terms.",
+    "parts": [
+     {
+      "name": "Prefix column",
+      "does": "How fast, how much, or whether at all: tachy fast, brady slow, hypo low, hyper high, dys difficult, a without."
+     },
+     {
+      "name": "Root column",
+      "does": "The body part or substance: card heart, glyc sugar, tens pressure, hepat liver, gastr stomach, neur nerve."
+     },
+     {
+      "name": "Suffix column",
+      "does": "What is happening: pnea breathing, itis inflammation, emia in the blood, algia pain. The endings ia and ion just mean a condition."
+     },
+     {
+      "name": "Empty spaces",
+      "does": "Not every word has all three parts. Dyspnea is a prefix and a suffix. Hepatitis is a root and a suffix."
+     },
+     {
+      "name": "The answers",
+      "does": "Fast heart rate. Slow breathing. Low blood sugar. High blood pressure. Difficult breathing. Liver inflammation. Stomach inflammation. No breathing. Nerve pain."
+     }
+    ],
+    "recall": "Cover this page. Build three words of your own from the blocks and say what each would mean.",
+    "size": [
+     700,
+     745
+    ],
+    "shapes": [
+     {
+      "rect": [
+       30,
+       15,
+       150,
+       52
+      ],
+      "r": 26
+     },
+     {
+      "text": [
+       105,
+       49
+      ],
+      "say": "PREFIX",
+      "size": 19
+     },
+     {
+      "rect": [
+       190,
+       15,
+       150,
+       52
+      ],
+      "r": 26
+     },
+     {
+      "text": [
+       265,
+       49
+      ],
+      "say": "ROOT",
+      "size": 19
+     },
+     {
+      "rect": [
+       350,
+       15,
+       150,
+       52
+      ],
+      "r": 26
+     },
+     {
+      "text": [
+       425,
+       49
+      ],
+      "say": "SUFFIX",
+      "size": 19
+     },
+     {
+      "text": [
+       600,
+       40
+      ],
+      "say": "write the meaning",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "rect": [
+       30,
+       92,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       129
+      ],
+      "say": "TACHY",
+      "size": 21
+     },
+     {
+      "rect": [
+       190,
+       92,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       129
+      ],
+      "say": "CARD",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       92,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       129
+      ],
+      "say": "IA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       142,
+       685,
+       142
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       30,
+       164,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       201
+      ],
+      "say": "BRADY",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       164,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       201
+      ],
+      "say": "PNEA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       214,
+       685,
+       214
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       30,
+       236,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       273
+      ],
+      "say": "HYPO",
+      "size": 21
+     },
+     {
+      "rect": [
+       190,
+       236,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       273
+      ],
+      "say": "GLYC",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       236,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       273
+      ],
+      "say": "EMIA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       286,
+       685,
+       286
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       30,
+       308,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       345
+      ],
+      "say": "HYPER",
+      "size": 21
+     },
+     {
+      "rect": [
+       190,
+       308,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       345
+      ],
+      "say": "TENS",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       308,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       345
+      ],
+      "say": "ION",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       358,
+       685,
+       358
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       30,
+       380,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       417
+      ],
+      "say": "DYS",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       380,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       417
+      ],
+      "say": "PNEA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       430,
+       685,
+       430
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       190,
+       452,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       489
+      ],
+      "say": "HEPAT",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       452,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       489
+      ],
+      "say": "ITIS",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       502,
+       685,
+       502
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       190,
+       524,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       561
+      ],
+      "say": "GASTR",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       524,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       561
+      ],
+      "say": "ITIS",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       574,
+       685,
+       574
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       30,
+       596,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       108,
+       633
+      ],
+      "say": "A",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       596,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       633
+      ],
+      "say": "PNEA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       646,
+       685,
+       646
+      ],
+      "dashed": true
+     },
+     {
+      "rect": [
+       190,
+       668,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       268,
+       705
+      ],
+      "say": "NEUR",
+      "size": 21
+     },
+     {
+      "rect": [
+       350,
+       668,
+       156,
+       56
+      ],
+      "r": 6
+     },
+     {
+      "text": [
+       428,
+       705
+      ],
+      "say": "ALGIA",
+      "size": 21
+     },
+     {
+      "line": [
+       525,
+       718,
+       685,
+       718
+      ],
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "key": "directions-and-positions",
+   "title": "Directions on the body and patient positions",
+   "source": "National EMS Education Standards: Medical terminology; Anatomy and physiology",
+   "why": {
+    "headline": "A shared map, so 'where does it hurt' has one answer no matter how the patient is lying",
+    "text": "'The cut is on top of his arm' means something different if he is standing, lying down or hanging upside down in a car. Medicine fixes this with one agreed body pose and a small set of direction words that are always read from that pose. With them, a hospital can picture an injury from your radio report before the patient arrives. The same lesson covers the standard positions patients are placed in, because how you position someone is itself a treatment.",
+    "examples": [
+     "radio reports",
+     "written reports",
+     "describing injuries",
+     "positioning a patient"
+    ]
+   },
+   "refresher": [
+    {
+     "term": "Anatomical position",
+     "text": "The agreed pose: standing, facing you, arms at the sides, palms facing forward. Every direction word assumes the patient is in this pose, whatever position they are really in."
+    },
+    {
+     "term": "Left and right",
+     "text": "Always the patient's left and right, never yours."
+    },
+    {
+     "term": "Front and back",
+     "text": "Anterior is the front of the body, posterior is the back. The kneecap is anterior, the shoulder blades are posterior."
+    },
+    {
+     "term": "Up and down",
+     "text": "Superior means nearer the head, inferior means nearer the feet. The chest is superior to the abdomen."
+    },
+    {
+     "term": "Middle and side",
+     "text": "The midline is an imaginary line down the centre of the body, through the nose and navel. Medial means nearer the midline, lateral means farther from it. The nose is medial to the ears."
+    },
+    {
+     "term": "Along a limb",
+     "text": "Proximal means nearer where the limb joins the body, distal means farther along it. The elbow is proximal to the wrist, the fingers are distal to the wrist."
+    },
+    {
+     "term": "Patient positions",
+     "text": "{t:position,supine,prone,lateral recumbent,Fowler's;how,flat on the back,flat on the front,on one side,sitting up with the back raised} Lateral recumbent is also called the recovery position. Semi-Fowler's is half-sitting, with the back raised less than 45 degrees."
+    }
+   ],
+   "worked": [
+    {
+     "title": "From plain words to exact words",
+     "problem": "A patient has a cut on the front of his left forearm, close to the wrist. He also has a bruise on the outer side of his right thigh, just below the hip. Describe both exactly.",
+     "steps": [
+      "Picture him in anatomical position, palms forward. Left means his left.",
+      "The cut: front is anterior. On the forearm, close to the wrist is the far end of the limb: distal. A cut on the distal anterior left forearm.",
+      "The bruise: the outer side is away from the midline: lateral. Just below the hip is the near end of the limb: proximal.",
+      "A bruise on the proximal lateral right thigh."
+     ],
+     "takeaway": "Build the description in a fixed order: how far along, which surface, which side, which body part."
+    },
+    {
+     "title": "From exact words back to the body",
+     "problem": "A report says: pain in the posterior neck, and swelling medial to the right ankle bone. Where do you look?",
+     "steps": [
+      "Posterior neck: the back of the neck.",
+      "Medial to the right ankle: on the inner side of his right ankle, the side facing the other leg."
+     ],
+     "takeaway": "Check yourself by pointing to the spot on your own body. Remember that right means the patient's right."
+    }
+   ],
+   "practice": [
+    {
+     "problem": "Fill in the direction word: (a) the knee is ___ to the ankle, (b) the ears are ___ to the nose, (c) the navel is on the ___ surface, (d) the head is ___ to the chest.",
+     "answer": "(a) proximal, (b) lateral, (c) anterior, (d) superior.",
+     "hint": "Stand in anatomical position and find each pair on yourself."
+    },
+    {
+     "problem": "You are facing a patient. The injured arm is on the side nearest your right hand. Which arm do you report?",
+     "answer": "The left arm. Left and right are always the patient's.",
+     "hint": "Imagine standing in the patient's shoes."
+    },
+    {
+     "problem": "Name the position: (a) flat on the back, (b) face down, (c) sitting up with the back raised, (d) lying on one side.",
+     "answer": "(a) supine, (b) prone, (c) Fowler's, (d) lateral recumbent, also called the recovery position.",
+     "hint": "Supine has 'up' in it: face up."
+    },
+    {
+     "problem": "Describe exactly: a burn on the back of the right hand, and a scrape on the inner side of the left knee.",
+     "answer": "A burn on the posterior right hand. A scrape on the medial left knee.",
+     "hint": "Back is posterior. Inner means toward the midline."
+    }
+   ],
+   "application": {
+    "title": "The right position for the patient",
+    "setup": "Position is a treatment. For each patient, choose a position and give the reason. None of these patients has a suspected spine injury.",
+    "tasks": [
+     {
+      "problem": "An awake woman is very short of breath and keeps trying to sit forward.",
+      "answer": "Fowler's, sitting up. Sitting lets the chest expand more easily. Never force a breathless patient to lie flat."
+     },
+     {
+      "problem": "A man is unresponsive but breathing well on his own, and has been vomiting.",
+      "answer": "Lateral recumbent (recovery position). On his side, vomit and saliva drain out of the mouth instead of into the airway."
+     },
+     {
+      "problem": "A man's heart has stopped and he needs CPR.",
+      "answer": "Supine on a firm, flat surface. Chest compressions only work when the back is against something hard."
+     },
+     {
+      "problem": "Write the radio line for: a deep cut on the outer side of the left lower leg, near the knee.",
+      "answer": "A deep laceration to the proximal lateral left lower leg."
+     }
+    ],
+    "takeaway": "Direction words say where the problem is. Position words say how the patient is placed. A report needs both."
+   },
+   "coloring": {
+    "title": "The body's map",
+    "how": "Colour each pair of opposite direction words in two contrasting colours, and colour the body part each arrow runs along to match. Colour the word RIGHT and the patient's right arm and leg the same colour. Then colour the four positions.",
+    "why": "The figure is standing in anatomical position, facing you, palms forward. That is why RIGHT is on your left: it is the patient's right. Every report you ever give uses these words, and colouring the pairs as opposites is how to stop mixing them up. The four positions along the bottom are the ones you will place patients in most often.",
+    "parts": [
+     {
+      "name": "Right and left",
+      "does": "Always the patient's own. Facing a patient, their right is on your left."
+     },
+     {
+      "name": "Midline",
+      "does": "The imaginary line down the centre of the body. Medial and lateral are measured from it."
+     },
+     {
+      "name": "Superior and inferior",
+      "does": "Toward the head and toward the feet."
+     },
+     {
+      "name": "Proximal and distal",
+      "does": "Used on arms and legs: nearer to where the limb joins the body, and farther along it."
+     },
+     {
+      "name": "Medial and lateral",
+      "does": "Toward the midline and away from it."
+     },
+     {
+      "name": "Anterior and posterior",
+      "does": "The front surface, which is the side drawn here, and the back surface."
+     },
+     {
+      "name": "Supine and prone",
+      "does": "Flat on the back, face up, used for CPR. Flat on the front, face down."
+     },
+     {
+      "name": "Lateral",
+      "does": "Lying on one side, the recovery position. Fluid drains out of the mouth instead of into the airway."
+     },
+     {
+      "name": "Fowler's",
+      "does": "Sitting up with the back raised. Easier breathing for an awake, breathless patient."
+     }
+    ],
+    "recall": "Cover this page. Point to places on your own body and name them: distal anterior left forearm, proximal lateral right thigh.",
+    "size": [
+     700,
+     790
+    ],
+    "shapes": [
+     {
+      "circle": [
+       230,
+       62,
+       38
+      ]
+     },
+     {
+      "rect": [
+       217,
+       96,
+       26,
+       26
+      ],
+      "r": 4
+     },
+     {
+      "rect": [
+       168,
+       116,
+       124,
+       200
+      ],
+      "r": 34
+     },
+     {
+      "rect": [
+       124,
+       124,
+       38,
+       196
+      ],
+      "r": 19
+     },
+     {
+      "rect": [
+       298,
+       124,
+       38,
+       196
+      ],
+      "r": 19
+     },
+     {
+      "circle": [
+       143,
+       338,
+       21
+      ]
+     },
+     {
+      "circle": [
+       317,
+       338,
+       21
+      ]
+     },
+     {
+      "rect": [
+       174,
+       300,
+       52,
+       270
+      ],
+      "r": 24
+     },
+     {
+      "rect": [
+       234,
+       300,
+       52,
+       270
+      ],
+      "r": 24
+     },
+     {
+      "ellipse": [
+       196,
+       578,
+       32,
+       14
+      ]
+     },
+     {
+      "ellipse": [
+       264,
+       578,
+       32,
+       14
+      ]
+     },
+     {
+      "circle": [
+       216,
+       56,
+       4
+      ]
+     },
+     {
+      "circle": [
+       244,
+       56,
+       4
+      ]
+     },
+     {
+      "path": "M216,76 Q230,86 244,76",
+      "open": true
+     },
+     {
+      "line": [
+       230,
+       8,
+       230,
+       610
+      ],
+      "dashed": true
+     },
+     {
+      "text": [
+       230,
+       632
+      ],
+      "say": "midline",
+      "size": 13,
+      "hollow": false
+     },
+     {
+      "text": [
+       60,
+       40
+      ],
+      "say": "RIGHT",
+      "size": 22
+     },
+     {
+      "text": [
+       400,
+       40
+      ],
+      "say": "LEFT",
+      "size": 22
+     },
+     {
+      "line": [
+       70,
+       225,
+       70,
+       150
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       70,
+       138
+      ],
+      "say": "PROXIMAL",
+      "size": 16
+     },
+     {
+      "line": [
+       70,
+       255,
+       70,
+       330
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       70,
+       352
+      ],
+      "say": "DISTAL",
+      "size": 16
+     },
+     {
+      "line": [
+       420,
+       225,
+       420,
+       150
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       450,
+       138
+      ],
+      "say": "SUPERIOR",
+      "size": 16
+     },
+     {
+      "line": [
+       420,
+       255,
+       420,
+       330
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       450,
+       352
+      ],
+      "say": "INFERIOR",
+      "size": 16
+     },
+     {
+      "line": [
+       350,
+       440,
+       430,
+       440
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       500,
+       446
+      ],
+      "say": "LATERAL",
+      "size": 16
+     },
+     {
+      "line": [
+       430,
+       500,
+       350,
+       500
+      ],
+      "arrow": true
+     },
+     {
+      "text": [
+       500,
+       506
+      ],
+      "say": "MEDIAL",
+      "size": 16
+     },
+     {
+      "rect": [
+       545,
+       80,
+       140,
+       60
+      ],
+      "r": 10
+     },
+     {
+      "text": [
+       615,
+       118
+      ],
+      "say": "ANTERIOR",
+      "size": 16
+     },
+     {
+      "text": [
+       615,
+       160
+      ],
+      "say": "the side you see",
+      "size": 12,
+      "hollow": false
+     },
+     {
+      "rect": [
+       545,
+       190,
+       140,
+       60
+      ],
+      "r": 10
+     },
+     {
+      "text": [
+       615,
+       228
+      ],
+      "say": "POSTERIOR",
+      "size": 16
+     },
+     {
+      "text": [
+       615,
+       270
+      ],
+      "say": "the back",
+      "size": 12,
+      "hollow": false
+     },
+     {
+      "line": [
+       20,
+       740,
+       170,
+       740
+      ]
+     },
+     {
+      "text": [
+       95,
+       772
+      ],
+      "say": "SUPINE",
+      "size": 16
+     },
+     {
+      "line": [
+       190,
+       740,
+       340,
+       740
+      ]
+     },
+     {
+      "text": [
+       265,
+       772
+      ],
+      "say": "PRONE",
+      "size": 16
+     },
+     {
+      "line": [
+       360,
+       740,
+       510,
+       740
+      ]
+     },
+     {
+      "text": [
+       435,
+       772
+      ],
+      "say": "LATERAL",
+      "size": 16
+     },
+     {
+      "line": [
+       530,
+       740,
+       680,
+       740
+      ]
+     },
+     {
+      "text": [
+       605,
+       772
+      ],
+      "say": "FOWLER'S",
+      "size": 16
+     },
+     {
+      "circle": [
+       42,
+       722,
+       16
+      ]
+     },
+     {
+      "rect": [
+       60,
+       708,
+       105,
+       30
+      ],
+      "r": 14
+     },
+     {
+      "circle": [
+       48,
+       702,
+       4
+      ]
+     },
+     {
+      "circle": [
+       212,
+       722,
+       16
+      ]
+     },
+     {
+      "rect": [
+       230,
+       708,
+       105,
+       30
+      ],
+      "r": 14
+     },
+     {
+      "circle": [
+       206,
+       742,
+       4
+      ]
+     },
+     {
+      "circle": [
+       382,
+       716,
+       16
+      ]
+     },
+     {
+      "rect": [
+       400,
+       696,
+       100,
+       42
+      ],
+      "r": 16
+     },
+     {
+      "circle": [
+       372,
+       716,
+       4
+      ]
+     },
+     {
+      "rect": [
+       440,
+       722,
+       62,
+       16
+      ],
+      "r": 8
+     },
+     {
+      "path": "M585,738 L630,672 L652,686 L618,738 Z"
+     },
+     {
+      "circle": [
+       650,
+       662,
+       16
+      ]
+     },
+     {
+      "rect": [
+       545,
+       722,
+       70,
+       16
+      ],
+      "r": 8
+     }
+    ]
+   }
+  }
+ ]
+}
