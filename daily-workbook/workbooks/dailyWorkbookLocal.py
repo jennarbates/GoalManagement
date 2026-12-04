@@ -90,6 +90,10 @@ except ImportError:
     local_llm = story_writer = None
 import print_ready
 import coloring
+try:
+    import critters
+except ImportError:
+    critters = None
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -126,7 +130,6 @@ MODEL_STORIES = os.environ.get("WORKBOOK_MODEL_STORIES", "0") == "1"
 DATA_DIR        = Path(__file__).resolve().parent.parent
 OUTPUT_DIR      = Path(__file__).resolve().parent
 PROGRESS_FILE   = DATA_DIR / "hsk1_progress.json"
-PARKING_LOT_FILE = Path(__file__).resolve().parent.parent / "parking_lot.txt"  # daily-workbook/parking_lot.txt
 
 MAX_TOKENS      = 1800
 MAX_JSON_RETRIES = 1
@@ -828,20 +831,8 @@ def generate_chores_page(ctx: dict) -> dict:
     }
 
 
-def _load_parking_lot() -> list[str]:
-    """Read parking lot ideas from parking_lot.txt, one idea per line."""
-    try:
-        lines = PARKING_LOT_FILE.read_text(encoding="utf-8").splitlines()
-        items = [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
-        if items:
-            return items
-    except FileNotFoundError:
-        pass
-    return ["Add ideas to parking_lot.txt — one per line"]
-
-
-def generate_admin_parking(ctx: dict) -> dict:
-    """One life admin task (they take turns) + parking lot for ideas."""
+def generate_admin_task(ctx: dict) -> dict:
+    """One life admin task; they take turns."""
 
     admin_tasks = [
         "Reply to any unread emails that have been sitting more than 3 days",
@@ -852,12 +843,7 @@ def generate_admin_parking(ctx: dict) -> dict:
         "Pick one CS311 lecture to rewatch or review during your online time",
     ]
 
-    parking_items = _load_parking_lot()
-
-    return {
-        "admin_task": rotate(admin_tasks),
-        "parking_items": random.sample(parking_items, min(2, len(parking_items))),
-    }
+    return {"admin_task": rotate(admin_tasks)}
 
 
 def _recent_story_picks(progress: dict, day_num: int, days: int = 3) -> tuple[list, list]:
@@ -1136,7 +1122,7 @@ def generate_workbook_content() -> dict:
     wb["_italian"]   = italian.daily_set(ctx["day_num"]) if italian else {}
     wb["_reading"]    = generate_reading_page(ctx)
     wb["chores_page"] = generate_chores_page(ctx)
-    wb["_admin_parking"] = generate_admin_parking(ctx)
+    wb["_admin"] = generate_admin_task(ctx)
     wb["_offline"] = offline_plan.general_summary() if offline_plan else {}
     wb.update(build_chinese_pages(ctx))
     wb.update(generate_reflection_and_back(ctx))
@@ -1433,7 +1419,6 @@ STYLES = """
   .exercise-card { border:2px dashed #A8C4D8; border-radius:16px; background:#EFF7FF; padding:12px 14px; margin-bottom:10px; }
   .dinner-card { border:2px dashed #F4C87A; border-radius:16px; background:#FFFBF0; padding:12px 14px; margin-bottom:10px; }
   .admin-card { border:2px dashed #90C0B0; border-radius:16px; background:#F0FFF8; padding:12px 14px; margin-bottom:10px; }
-  .parking-card { border:2px dashed #C8C8C8; border-radius:16px; background:#F9F9F9; padding:12px 14px; margin-bottom:10px; }
   .article-title { font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:700; line-height:1.25; color:#2b2b2b; margin:4px 0 6px; }
   .article-byline { font-family:Menlo,Monaco,monospace; font-size:10.5px; color:#8a7a6a; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; }
   .article-body { font-family:Georgia,'Times New Roman',serif; font-size:12.5px; line-height:1.6; color:#2f2f2f; }
@@ -1622,7 +1607,7 @@ STYLES = """
     .cycle-card, .cycle-block, .cycle-alert, .cycle-emotional,
     .dog-block, .morning-checklist, .one-thing-box, .brain-dump-box,
     .stretch-card, .exercise-card, .dinner-card,
-    .admin-card, .parking-card, .offline-card, .algo-card, .algo-intro, .walk-step, .prompt-card, .lc-card, .hz-card, .evening-dog,
+    .admin-card, .offline-card, .algo-card, .algo-intro, .walk-step, .prompt-card, .lc-card, .hz-card, .evening-dog,
     .vocab-card, .check-card, .dialogue-card, .gloss-card, .wa-row, .rad-row, .phrase-row,
     .doodle-cloud, .sticker-slot {
       page-break-inside: avoid !important;
@@ -1751,16 +1736,24 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
             print(f"⚠ Lesson drawing skipped: {e}")
             return ""
 
+    def teacher(seed):
+        """Which little guy teaches this bit: fixed by the text, so a rebuild picks the same one."""
+        return critters.NAMES[sum(map(ord, seed)) % len(critters.NAMES)] if critters else ""
+
     def problem_card(pr, label, lines, extra="", hint=True, ticks=False):
+        guy = teacher(label + pr.get("problem", ""))
+        face = critters.critter(guy, 36) if guy else ""
+        asks = f"{guy.title()} asks · " if guy else ""
+        hint_label = f"{guy.title()}'s hint, only if you're stuck" if guy else "Hint (only if you're stuck)"
         return f"""
   <div class="card algo-card algo-own">
-    <div class="algo-num">{esc(label)}</div>{extra}
+    <div class="algo-num kg-ask">{face}{esc(asks + label)}</div>{extra}
     <div class="algo-problem">{m(pr.get("problem", ""))}</div>
     {visual(pr.get("visual"))}
     {blank_lines(pr.get("lines") or lines)}
     {TICK_BOXES if ticks else ""}
     {upside("Answer (after you've written yours)", pr.get("answer"))}
-    {upside("Hint (only if you're stuck)", pr.get("hint")) if hint else ""}
+    {upside(hint_label, pr.get("hint")) if hint else ""}
   </div>"""
 
     def side_by_side(cards):
@@ -1799,13 +1792,29 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
         steps = "".join(f"<li>{m(s)}</li>" for s in w.get("steps", []))
         code = "\n".join(esc(line) for line in w.get("code") or [])
         code = f'<div class="la-code"><pre>{code}</pre></div>' if code else ""
-        return f"""
+        guy = teacher(w.get("problem", "") + title)
+        if not guy:
+            return f"""
   <div class="card algo-card la-worked">
     <div class="mini-title">{esc(title)}</div>
     <div class="algo-problem">{m(w.get("problem", ""))}</div>
     {plot(w.get("plot"))}{visual(w.get("visual"))}{code}
     <ol class="la-steps">{steps}</ol>
     <div class="algo-why"><b>Notice.</b> {m(w.get("takeaway", ""))}</div>
+  </div>"""
+        face = critters.critter(guy, 36)
+        said = "".join(f'<div class="kg-step"><span class="kg-face">{face}</span>'
+                       f'<div class="kg-step-say"><b>Step {i}.</b> {m(st)}</div></div>'
+                       for i, st in enumerate(w.get("steps", []), 1))
+        return f"""
+  <div class="card algo-card la-worked">
+    <div class="kg-teach">{critters.scene(guy, "pencil", 72)}<div>
+      <div class="kg-teach-who">{esc(guy.title())} shows you how, one step at a time</div>
+      <div class="mini-title">{esc(title)}</div></div></div>
+    <div class="algo-problem">{m(w.get("problem", ""))}</div>
+    {plot(w.get("plot"))}{visual(w.get("visual"))}{code}
+    <div class="kg-steps">{said}</div>
+    <div class="kg-notice">{critters.scene(guy, "lightbulb", 60)}<div class="kg-notice-say"><b>Notice!</b> {m(w.get("takeaway", ""))}</div></div>
   </div>"""
 
     reviews = la.get("review") or []
@@ -1832,11 +1841,43 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
 
     title = lesson.get("title", "Linear algebra")
     stamp = f'lesson {la.get("lesson_number", "")}/{la.get("lesson_count", "")}'
+
+    def panel(pn, i):
+        """One picture-book idea: a little guy doing something, saying it simply, then a tiny check."""
+        art = critters.scene(pn["guy"], pn.get("prop"), 100) if critters else ""
+        board = "".join(f"<div>{m(line)}</div>" for line in (pn.get("board") or "").splitlines()) if pn.get("board") else ""
+        board = f'<div class="kg-board">{board}</div>' if board else ""
+        tr = pn.get("try")
+        who = pn["guy"].title()
+        check = f"""
+    <div class="kg-try"><div class="kg-try-head">{critters.critter(pn["guy"], 32) if critters else ""} {esc(who)} asks: your turn!</div>
+      <div class="kg-try-q">{m(tr["q"])}</div>{blank_lines(tr.get("lines", 1))}
+      {upside("Check", tr["a"])}</div>""" if tr else ""
+        head = f'<div class="kg-title">{esc(pn["title"])}</div>' if pn.get("title") else ""
+        pic = plot(pn.get("plot")) + visual(pn.get("visual"))
+        lower = (f'<div class="kg-pair"><div class="kg-left">{board}{check}</div><div class="kg-right">{pic}</div></div>'
+                 if pic else f"{board}{check}")
+        return f"""
+  <div class="card kg-panel">
+    <div class="kg-row"><div class="kg-art">{art}<div class="kg-num">{i}</div></div>
+      <div class="kg-bubble">{head}<div class="kg-says">{m(pn["says"])}</div></div></div>
+    {lower}
+  </div>"""
+
+    story_pages = []
+    if lesson.get("story"):
+        panels = "".join(panel(pn, i) for i, pn in enumerate(lesson["story"], 1))
+        story_pages.append(page(f"{subject} · story time", title, stamp,
+                                "One tiny idea at a time. Read what each little guy says, then try the little question under it. "
+                                "The check is upside down.", panels))
     why = lesson.get("why") or {}
     uses = "".join(chip(x, "#EFFFF7", "#9DD9D2", "#2B665E") for x in why.get("examples", []))
-    terms = "".join(f'<div class="la-term"><b>{esc(t.get("term", ""))}.</b> {m(t.get("text", ""))}</div>'
-                    for t in lesson.get("refresher", []))
-    pages = [page(f"{subject} · why and the ideas", title, stamp, la.get("intro_note", ""), f"""
+    faces = critters.NAMES if critters else []
+    terms = "".join(f'<div class="la-term kg-term">'
+                    + (f'<span class="kg-face">{critters.critter(faces[i % len(faces)], 36)}</span>' if faces else "")
+                    + f'<div><b>{esc(t.get("term", ""))}.</b> {m(t.get("text", ""))}</div></div>'
+                    for i, t in enumerate(lesson.get("refresher", [])))
+    pages = story_pages + [page(f"{subject} · why and the ideas", title, stamp, la.get("intro_note", ""), f"""
   <div class="card algo-intro la-why">
     <div class="algo-bigidea"><span class="algo-kicker">Why you're learning this</span>{esc(why.get("headline", ""))}</div>
     <div class="la-text">{m(why.get("text", ""))}</div>
@@ -1850,7 +1891,7 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
   <div class="card algo-card split-ok">
     <div class="mini-title">{esc(la.get("ideas_title", "Refresher"))}</div>
     <div class="la-text">{terms}</div>
-  </div>""")]
+  </div>""", first=not story_pages)]
 
     worked = "".join(worked_card(w, w.get("title", "")) for w in lesson.get("worked", []))
     pages.append(page(f"{subject} · worked examples", title, stamp,
@@ -1919,7 +1960,7 @@ def build_html(wb: dict) -> str:
     reflection     = wb["reflection_page"]
     back           = wb["back_page"]
     morning        = wb.get("_morning", {})
-    admin_parking  = wb.get("_admin_parking", {})
+    admin          = wb.get("_admin", {})
     day_num        = wb.get("day_num", 1)
 
     # ── Helper lambdas ────────────────────────────────────────────────────────
@@ -1980,16 +2021,11 @@ def build_html(wb: dict) -> str:
     gratitude_chips = "".join(chip(g,"#FFF8E7","#F5D38B","#7D5B21") for g in reflection["gratitude_prompts"])
     tiny_rewards = "".join(chip(r,"#F7F4FF","#C8B6FF","#5D4D85") for r in back["tiny_rewards"])
 
-    # Admin + parking
-    admin_task = admin_parking.get("admin_task")
-    parking_items = admin_parking.get("parking_items", [])
+    # Life admin
+    admin_task = admin.get("admin_task")
     admin_html = ""
     if admin_task:
         admin_html = f'<div class="admin-card"><div class="mini-title">📬 Life admin</div>{checkbox_item(admin_task, "Quick one — get it off the list.", "#90C0B0","#F0FFF8")}</div>'
-    parking_html = ""
-    if parking_items:
-        items_html = "".join(f'<div class="footer-note" style="margin-bottom:6px;">💡 {esc(p)}</div>' for p in parking_items)
-        parking_html = f'<div class="parking-card"><div class="mini-title">🅿️ Parking lot — ideas only, not tasks</div><div class="footer-note" style="color:#aaa;margin-bottom:8px;">These aren\'t on your plate yet. Just keeping them warm.</div>{items_html}</div>'
 
     # Stretch + exercise + dinner
     stretch_name = morning.get("stretch_name","Morning stretch")
@@ -2384,7 +2420,7 @@ def build_html(wb: dict) -> str:
 """)
 
     parts.append("<!--SECTION:body-->")
-    # ── PAGE 4: Body + Parking ────────────────────────────────────────────────
+    # ── PAGE 4: Body ────────────────────────────────────────────────
     parts.append(f"""
 <div class="page"><div class="frame">
   {section_title("body", "Move + Fuel", "exercise & dinner")}
@@ -2403,7 +2439,6 @@ def build_html(wb: dict) -> str:
   </div>
 
   {admin_html}
-  {parking_html}
   <div style="flex:1"></div>
 </div></div>
 """)
@@ -2958,8 +2993,10 @@ def _sections(parts: list[str]) -> tuple[list[str], dict[str, list[str]], list[s
 def _split_books(parts: list[str], day_num: int) -> dict[str, str]:
     """One HTML document per topic book in coloring.BOOKS, in SECTION_ORDER within each.
 
-    Each book opens with its colouring cover, and its mascot sits at the top of
-    every section. A book with nothing in it this time is left out. A section
+    Each book opens with its colouring cover, and its mascot (coloured in) and a
+    star to colour sit at the top of every section. A "done!" page with little
+    guys to colour sits between sections, and every page gets a strip of them
+    at the bottom. A book with nothing in it this time is left out. A section
     no book claims goes in the last book, so nothing is lost.
     """
     head, sections, tail = _sections(parts)
@@ -2973,11 +3010,17 @@ def _split_books(parts: list[str], day_num: int) -> dict[str, str]:
                        key=lambda s: SECTION_ORDER.index(s) if s in SECTION_ORDER else len(SECTION_ORDER))
         if not names:
             continue
-        badge = '<div class="section-head">' + coloring.mascot(bk["key"], 58)
-        body = [x.replace('<div class="section-head">', badge) for s in names for x in sections[s]]
+        badge = '<div class="section-head">' + coloring.section_badge(bk)
+        body = []
+        for k, s in enumerate(names):
+            body += [x.replace('<div class="section-head">', badge) for x in sections[s]]
+            if k < len(names) - 1:
+                body.append(coloring.break_page(bk, coloring.SECTION_NAMES.get(s, s),
+                                                coloring.SECTION_NAMES.get(names[k + 1], ""), day_num * 7 + k))
         doc_head = [h if h != "</head><body>" else
                     (f"<title>{esc(workbook_label())} · {esc(bk['title'])}</title>"
-                     + page_number_style(bk["title"]) + coloring.CSS + coloring.SCRIPT + h) for h in head]
+                     + page_number_style(bk["title"]) + coloring.css(bk) + coloring.EXTRA_CSS
+                     + h) for h in head]
         books[bk["key"]] = "\n".join(doc_head + [coloring.cover(bk, day_num, names)] + body + tail)
     return books
 
@@ -3158,6 +3201,10 @@ def main():
         if pdf_path.exists() and pdf_path.stat().st_size > 0:
             print(f"✓ PDF saved: {pdf_path}")
             made.append(pdf_path)
+            try:
+                print(f"✓ Little guys on {coloring.stamp_strips(pdf_path)} sheets")
+            except Exception as e:
+                print(f"⚠ Little guys skipped ({e})")
             # Pages pre-rendered on this PC, for printing from a USB stick: the
             # printer then has nothing left to work out but the pictures.
             try:

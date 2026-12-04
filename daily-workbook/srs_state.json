@@ -36,14 +36,14 @@
         "it:2.2.14#0",
         "it:2.0.22#0",
         "it:2.0.38#0",
-        "algorithms:stable-matching-by-hand#0",
-        "algorithms:stable-matching-by-hand#1",
-        "algorithms:stable-matching-by-hand#2",
-        "algorithms:stable-matching-by-hand#3",
         "kernels:map#0",
         "kernels:map#1",
         "kernels:map#2",
-        "kernels:map#3"
+        "kernels:map#3",
+        "algorithms:bfs-dfs-graph-facts#0",
+        "algorithms:bfs-dfs-graph-facts#1",
+        "algorithms:bfs-dfs-graph-facts#2",
+        "algorithms:bfs-dfs-graph-facts#3"
       ],
       "grades": {}
     }

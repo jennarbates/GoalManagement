@@ -1934,7 +1934,693 @@
      ]
     },
     "takeaway": "Answer distance questions with BFS layers, structure questions with DFS, and counting questions with n − 1 edges per tree. Then check the low-degree nodes: they are where graphs break."
-   }
+   },
+   "story": [
+    {
+     "guy": "frog",
+     "prop": "network_graph",
+     "title": "A graph is dots and lines",
+     "says": "Hi! I'm Frog. A graph is just some dots with lines between them. That's it! The dots are called nodes. The lines are called edges. An edge is a two-way street: you can walk it either way.",
+     "board": "dot = node      line = edge\nn = how many nodes\nm = how many edges",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5
+       },
+       {
+        "id": "b",
+        "x": 0.3,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.3,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.65,
+        "y": 0.5
+       },
+       {
+        "id": "e",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "c"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "d",
+        "to": "e"
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "Count them! In Frog's graph, what are n and m?",
+      "a": "n = 5 nodes (a, b, c, d, e) and m = 5 edges."
+     }
+    },
+    {
+     "guy": "bunny",
+     "prop": "signpost",
+     "title": "Neighbours and degree",
+     "says": "Two nodes joined by an edge are neighbours, like houses on the same street. The degree of a node is how many neighbours it has. Just count the lines touching it!",
+     "board": "neighbours of a: b, c\ndegree of a = 2",
+     "try": {
+      "q": "In Frog's graph, who are c's neighbours? What is c's degree?",
+      "a": "c touches a, b and d, so its neighbours are a, b, d and its degree is 3."
+     }
+    },
+    {
+     "guy": "snail",
+     "prop": "map",
+     "title": "Paths and distance",
+     "says": "A path is a walk along edges that never visits the same node twice. Its length is how many edges you step on. The distance from s to t is the length of the SHORTEST path. I'm slow, so I always want the shortest one!",
+     "board": "path a-b-c-d-e has length 4\npath a-c-d-e has length 3\ndistance from a to e = 3",
+     "try": {
+      "q": "In Frog's graph, what is the distance from b to d?",
+      "a": "2: b-c-d. There is no edge b-d, so 1 is impossible."
+     }
+    },
+    {
+     "guy": "cat",
+     "prop": "puzzle",
+     "title": "Connected, or in pieces?",
+     "says": "A graph is connected if you can get from every node to every other node. If not, it falls into pieces. Each piece is called a connected component. A node all by itself is a piece too!",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "p",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "q",
+        "x": 0.2,
+        "y": 1
+       },
+       {
+        "id": "r",
+        "x": 0.4,
+        "y": 0
+       },
+       {
+        "id": "s",
+        "x": 0.65,
+        "y": 0
+       },
+       {
+        "id": "t",
+        "x": 0.8,
+        "y": 1
+       },
+       {
+        "id": "u",
+        "x": 1,
+        "y": 0.3
+       }
+      ],
+      "edges": [
+       {
+        "from": "p",
+        "to": "q"
+       },
+       {
+        "from": "q",
+        "to": "r"
+       },
+       {
+        "from": "s",
+        "to": "t"
+       }
+      ],
+      "width": 300,
+      "height": 90
+     },
+     "try": {
+      "q": "How many connected components does Cat's graph have?",
+      "a": "3: the piece p-q-r, the piece s-t, and u on its own."
+     }
+    },
+    {
+     "guy": "sun",
+     "prop": "megaphone",
+     "title": "BFS: ripples in a pond",
+     "says": "Breadth-first search, BFS for short, starts at one node s and spreads out in rings, like ripples when you drop a pebble. Ring 0 is just s. Ring 1 is s's neighbours. Ring 2 is the NEW neighbours of ring 1. And so on. The rings are called layers.",
+     "board": "L0 = [s]\nL1 = neighbours of s\nL2 = new neighbours of L1 nodes\nL3 = new neighbours of L2 nodes ...",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow",
+        "note": "L0",
+        "note_pos": "above"
+       },
+       {
+        "id": "b",
+        "x": 0.3,
+        "y": 0,
+        "color": "pink",
+        "note": "L1",
+        "note_pos": "above"
+       },
+       {
+        "id": "c",
+        "x": 0.3,
+        "y": 1,
+        "color": "pink",
+        "note": "L1",
+        "note_pos": "below"
+       },
+       {
+        "id": "d",
+        "x": 0.65,
+        "y": 0.5,
+        "color": "blue",
+        "note": "L2",
+        "note_pos": "above"
+       },
+       {
+        "id": "e",
+        "x": 1,
+        "y": 0.5,
+        "color": "teal",
+        "note": "L3",
+        "note_pos": "above"
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "c"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "d",
+        "to": "e"
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "Do BFS on Frog's graph starting from e instead. Write the layers.",
+      "a": "L0 = [e], L1 = [d], L2 = [c], L3 = [a, b]."
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "clipboard",
+     "title": "BFS by hand, the careful way",
+     "says": "Here's my checklist. Take the current layer. Look at its nodes left to right. For each one, look at its neighbours in alphabetical order, and write down each node you have NEVER seen before. Those new nodes are the next layer. Stop when nothing new turns up.",
+     "board": "1. scan the layer, left to right\n2. neighbours in ABC order\n3. write only NEW nodes, once each\n4. new nodes = next layer",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow"
+       },
+       {
+        "id": "b",
+        "x": 0.33,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.33,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.67,
+        "y": 0
+       },
+       {
+        "id": "e",
+        "x": 0.67,
+        "y": 1
+       },
+       {
+        "id": "f",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "e"
+       },
+       {
+        "from": "d",
+        "to": "f"
+       },
+       {
+        "from": "e",
+        "to": "f"
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "This is Bee's graph. Run BFS from a with the checklist. Write every layer.",
+      "a": "L0 = [a]. Scan a: L1 = [b, c]. Scan b: d is new. Scan c: d is old, e is new. So L2 = [d, e]. Scan d: f is new, so L3 = [f].",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "fish",
+     "prop": "ruler",
+     "title": "The layer number IS the distance",
+     "says": "Here's the magic part. If a node lands in layer 3, its distance from s is exactly 3. BFS finds every node at distance 1 first, then every node at distance 2, and so on, so it can never find a node late.",
+     "board": "node in layer Li  <=>  distance from s is i",
+     "try": {
+      "q": "In Bee's graph, what is the distance from a to e? And from a to f?",
+      "a": "e is in L2, so the distance is 2. f is in L3, so the distance is 3."
+     }
+    },
+    {
+     "guy": "bird",
+     "prop": "tree_diagram",
+     "title": "The BFS tree, and the extra edges",
+     "says": "Every node except s was first found along one edge. Colour those edges in: they make the BFS tree. Every other edge is a non-tree edge. Tweet! A non-tree edge in BFS only ever joins nodes in the SAME layer or in NEXT-DOOR layers. It can never skip a layer.",
+     "board": "tree edge = the edge that first found a node\nnon-tree edge: same layer or next-door layers",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow",
+        "note": "L0",
+        "note_pos": "above"
+       },
+       {
+        "id": "b",
+        "x": 0.3,
+        "y": 0,
+        "color": "pink",
+        "note": "L1",
+        "note_pos": "above"
+       },
+       {
+        "id": "c",
+        "x": 0.3,
+        "y": 1,
+        "color": "pink",
+        "note": "L1",
+        "note_pos": "below"
+       },
+       {
+        "id": "d",
+        "x": 0.65,
+        "y": 0.5,
+        "color": "blue",
+        "note": "L2",
+        "note_pos": "above"
+       },
+       {
+        "id": "e",
+        "x": 1,
+        "y": 0.5,
+        "color": "teal",
+        "note": "L3",
+        "note_pos": "above"
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b",
+        "highlight": true
+       },
+       {
+        "from": "a",
+        "to": "c",
+        "highlight": true
+       },
+       {
+        "from": "b",
+        "to": "c",
+        "dashed": true
+       },
+       {
+        "from": "c",
+        "to": "d",
+        "highlight": true
+       },
+       {
+        "from": "d",
+        "to": "e",
+        "highlight": true
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "In Bee's graph (BFS from a), which edges are non-tree edges, and which layers do their ends sit in?",
+      "a": "The tree is a-b, a-c, b-d, c-e, d-f. Non-tree: c-d joins L1 and L2, and e-f joins L2 and L3. Next-door layers both times.",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "lightbulb",
+     "title": "Why can't an extra edge skip a layer?",
+     "says": "Say u is in layer 1 and v is its neighbour. When BFS scans layer 1, it looks at u's neighbours, so v gets written down then, in layer 2, unless v was already found earlier. So v is in layer 0, 1 or 2. Never layer 3 or later!",
+     "board": "u in Li, v next to u  =>  v in L(i-1), Li or L(i+1)",
+     "try": {
+      "q": "True or false: in BFS, an edge can join a node in L1 to a node in L3.",
+      "a": "False. When L1 is scanned, that neighbour would be put in L2 at the latest."
+     }
+    },
+    {
+     "guy": "ladybug",
+     "prop": "flashlight",
+     "title": "DFS: exploring a cave",
+     "says": "Depth-first search, DFS, is like exploring a cave with a flashlight. Always go deeper: step to the first neighbour you haven't visited yet. Stuck, with nothing new? Back up one step and try the next way from there.",
+     "board": "1. visit the node\n2. go to its first UNVISITED neighbour (ABC order)\n3. stuck? back up one step, try again",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow"
+       },
+       {
+        "id": "b",
+        "x": 0.3,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.3,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.65,
+        "y": 0.5
+       },
+       {
+        "id": "e",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b",
+        "highlight": true
+       },
+       {
+        "from": "a",
+        "to": "c",
+        "dashed": true
+       },
+       {
+        "from": "b",
+        "to": "c",
+        "highlight": true
+       },
+       {
+        "from": "c",
+        "to": "d",
+        "highlight": true
+       },
+       {
+        "from": "d",
+        "to": "e",
+        "highlight": true
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "In Frog's graph, DFS from a goes a, b, ... Finish the order.",
+      "a": "a, b, c, d, e. From b, a is visited so go to c. From c, d is the first unvisited one. Then e."
+     }
+    },
+    {
+     "guy": "mushroom",
+     "prop": "rope",
+     "title": "DFS on Bee's graph",
+     "says": "Let's do a longer one, slowly. I hold the rope so we can always climb back! Each time, say where you are and list its neighbours in ABC order. Skip any already visited.",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow"
+       },
+       {
+        "id": "b",
+        "x": 0.33,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.33,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.67,
+        "y": 0
+       },
+       {
+        "id": "e",
+        "x": 0.67,
+        "y": 1
+       },
+       {
+        "id": "f",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "e"
+       },
+       {
+        "from": "d",
+        "to": "f"
+       },
+       {
+        "from": "e",
+        "to": "f"
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "Run DFS from a on Bee's graph. Write the order the nodes are visited in.",
+      "a": "a, b, d, c, e, f. a to b. b's neighbours a, d: go d. d's neighbours b, c, f: go c. c's neighbours a, d, e: go e. e's neighbours c, f: go f. f has nothing new, so back up all the way.",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "bird",
+     "prop": "ladder",
+     "title": "DFS extra edges join family",
+     "says": "The edges DFS stepped along make the DFS tree. Think of it as a family tree hanging down from s. A non-tree edge in DFS always joins a node to its own ancestor (a parent, grandparent, great-grandparent...). It never joins two cousins on different branches.",
+     "board": "DFS non-tree edge: ancestor <-> descendant\nnever across two branches",
+     "try": {
+      "q": "In Bee's graph, the DFS tree is a-b, b-d, d-c, c-e, e-f. Name the two non-tree edges. Does each join an ancestor and a descendant?",
+      "a": "a-c: c's path up is c-d-b-a, so a is c's ancestor. d-f: f's path up is f-e-c-d, so d is f's ancestor. Yes, both.",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "flower",
+     "prop": "scissors",
+     "title": "Snip it down to a tree",
+     "says": "A tree is a connected graph with no loops (no cycles). A tree with n nodes always has exactly n - 1 edges. So to turn a connected graph into a tree, snip off m - n + 1 edges. Those are exactly the non-tree edges!",
+     "board": "tree on n nodes: n - 1 edges\nedges to remove = m - (n - 1) = m - n + 1",
+     "try": {
+      "q": "Bee's graph has n = 6 and m = 7. How many edges must go to make a tree? A connected graph with n = 10 and m = 15?",
+      "a": "7 - 6 + 1 = 2 (the two non-tree edges). 15 - 10 + 1 = 6."
+     }
+    },
+    {
+     "guy": "cloud",
+     "prop": "bridge",
+     "title": "Weak spots: cut vertices and bridges",
+     "says": "A cut vertex is a node that, if you remove it (and its edges), breaks the graph into pieces. A bridge is one edge that, if you remove it, breaks the graph. Easy test: an edge is a bridge exactly when it is on no cycle.",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5
+       },
+       {
+        "id": "b",
+        "x": 0.3,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.3,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.65,
+        "y": 0.5
+       },
+       {
+        "id": "e",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "c"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "d",
+        "to": "e"
+       }
+      ],
+      "width": 300,
+      "height": 130
+     },
+     "try": {
+      "q": "In Frog's graph, which nodes are cut vertices, and which edges are bridges?",
+      "a": "Cut vertices: c (removing it splits a-b from d-e) and d (it cuts off e). Bridges: c-d and d-e. The edges a-b, a-c, b-c are on the cycle a-b-c.",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "cat",
+     "prop": "chain",
+     "title": "How many snips to break it?",
+     "says": "The edge connectivity is the smallest number of edges you must cut to split the graph. It's never more than the smallest degree, because cutting all the edges of one node leaves it alone. If there's a bridge, the answer is 1.",
+     "board": "edge connectivity <= smallest degree\na bridge  =>  edge connectivity = 1",
+     "try": {
+      "q": "What is the edge connectivity of Frog's graph? Of Bee's graph?",
+      "a": "Frog's: 1, since d-e is a bridge. Bee's: every edge is on a cycle, so no bridge and it is at least 2. The smallest degree is 2, so it is exactly 2.",
+      "lines": 2
+     }
+    },
+    {
+     "guy": "sun",
+     "prop": "stopwatch",
+     "title": "How fast are BFS and DFS?",
+     "says": "Each node keeps a list of its neighbours. BFS and DFS visit each node once, and look at each edge twice, once from each end. So the work is about n + 2m steps. We write that as O(m + n).",
+     "board": "time = O(m + n)",
+     "try": {
+      "q": "A graph has n = 1000 nodes and m = 5000 edges. About how many looks does BFS take?",
+      "a": "About 1000 + 2 x 5000 = 11000, which is O(m + n)."
+     }
+    },
+    {
+     "guy": "frog",
+     "prop": "trophy",
+     "title": "You did it!",
+     "says": "Look at everything you know now! You're ready for the worked examples on the next pages. They use exactly these steps.",
+     "board": "BFS = rings, layer = distance\nBFS extra edges: same or next-door layers\nDFS = go deep, back up when stuck\nDFS extra edges: ancestor-descendant\nremove m - n + 1 edges to get a tree\nbridge = edge on no cycle\nBFS, DFS take O(m + n)"
+    }
+   ]
   },
   {
    "key": "bipartite-modelling",
