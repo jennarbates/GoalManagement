@@ -17,15 +17,6 @@
         "emt:ems-system#1",
         "emt:ems-system#2",
         "emt:ems-system#3",
-        "cs311:greedy#2",
-        "cs311:greedy#3",
-        "cs311:greedy#4",
-        "cs311:greedy#5",
-        "cs311:greedy#6",
-        "cs311:greedy#7",
-        "cs311:graphs#1",
-        "cs311:analysis#4",
-        "cs311:analysis#2",
         "lc:longest-common-prefix#0",
         "lc:two-sum#0",
         "lc:contains-duplicate#0",
@@ -44,7 +35,15 @@
         "it:2.0.59#0",
         "it:2.2.14#0",
         "it:2.0.22#0",
-        "it:2.0.38#0"
+        "it:2.0.38#0",
+        "algorithms:stable-matching-by-hand#0",
+        "algorithms:stable-matching-by-hand#1",
+        "algorithms:stable-matching-by-hand#2",
+        "algorithms:stable-matching-by-hand#3",
+        "kernels:map#0",
+        "kernels:map#1",
+        "kernels:map#2",
+        "kernels:map#3"
       ],
       "grades": {}
     }

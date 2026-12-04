@@ -1,0 +1,1998 @@
+{
+  "pace": "One idea per workbook. Lessons 1 to 14 follow Sasha Rush's GPU-Puzzles (MIT licence) for the order of ideas, with one extra lesson on atomics, with the real Numba-CUDA API alongside. Until lesson 5 the code cards let Python play the GPU; from lesson 5 on the worked examples run on the RTX 2060. After the puzzles comes Simon Boehm's matrix-multiply worklog, then spatial accelerators through MLIR-AIR.",
+  "upcoming": [
+    "Timing kernels honestly: events, warm-up and GFLOPS",
+    "Warps and memory coalescing (Boehm kernel 2)",
+    "Shared-memory cache blocking (Boehm kernel 3)",
+    "Arithmetic intensity and the roofline",
+    "Occupancy: registers, shared memory and threads per SM",
+    "1D and 2D block tiling: more results per thread (Boehm kernels 4 and 5)",
+    "Vectorised loads and bank conflicts (Boehm kernel 6)",
+    "Autotuning a kernel's tile sizes (Boehm kernel 9)",
+    "Warp tiling (Boehm kernel 10)",
+    "Beyond GPUs: spatial accelerators and the AIR dialect (launch, segment, herd)",
+    "Explicit data movement: L3, L2, L1, DMA channels and async tokens",
+    "Stationary dataflow: keeping one matrix resident (mlir-air PR 2117)",
+    "Hiding latency in vector kernels (mlir-air PRs 2006 and 2007)",
+    "Compiler passes as performance tools (mlir-air PR 2039)"
+  ],
+  "lessons": [
+    {
+      "key": "map",
+      "title": "What a kernel is: one small function, thousands of threads",
+      "source": "GPU-Puzzles 1, Map (Sasha Rush, MIT licence); Numba-CUDA docs, Writing CUDA kernels",
+      "why": {
+        "headline": "A GPU is fast because it does one small job thousands of times at once",
+        "text": "Your i9-9900K has 8 strong cores, each quick on its own and good at decisions. Your RTX 2060 has 1920 small CUDA cores, each slow alone, but together they do far more arithmetic per second. To use them you write a kernel: a function written for one worker, which the GPU runs as thousands of copies at the same time. Every layer of every neural network, every attention step, every image filter runs as kernels. Knowing how to write them is knowing why a model runs fast or slow.",
+        "examples": [
+          "every layer of a neural network",
+          "local model runners",
+          "image filters",
+          "the RTX 2060 in your PC"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Core",
+          "text": "A unit that carries out instructions. A CPU has a few big ones (8 in your i9-9900K). A GPU has many small ones (1920 in your RTX 2060)."
+        },
+        {
+          "term": "Kernel",
+          "text": "A function meant to be run by many threads at once. You write it as if for a single thread; the GPU runs one copy per thread."
+        },
+        {
+          "term": "Thread",
+          "text": "One running copy of the kernel. Each thread gets its own number, and uses that number to pick which piece of the data is its job."
+        },
+        {
+          "term": "Map",
+          "text": "The simplest pattern: out[i] = f(a[i]). Thread i reads one input and writes one output, and never needs anything another thread did."
+        },
+        {
+          "term": "Host and device",
+          "text": "The host is the CPU and its RAM. The device is the GPU and its own memory (6 GB on the RTX 2060). Data has to be copied across before a kernel can use it."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Who does what",
+          "problem": "A kernel adds 10 to every element: out[i] = a[i] + 10. The input is a = [5, 0, 7, 2] and 4 threads run it. Which thread writes what?",
+          "steps": [
+            "Each thread gets its number i: 0, 1, 2 and 3.",
+            "Thread 0 reads a[0] = 5 and writes out[0] = 15.",
+            "Thread 1 writes out[1] = 10, thread 2 writes out[2] = 17, thread 3 writes out[3] = 12. {t:thread,0,1,2,3;reads,a[0],a[1],a[2],a[3];writes,15,10,17,12}",
+            "No thread reads anything another thread wrote, so the order they run in does not matter. That is exactly what lets the GPU run them all at once.",
+            "In Numba the thread's number is cuda.threadIdx.x, as in the code below. You never write the loop; the GPU is the loop."
+          ],
+          "code": [
+            "from numba import cuda",
+            "",
+            "@cuda.jit",
+            "def add_ten(a, out):",
+            "    i = cuda.threadIdx.x    # this thread's number",
+            "    out[i] = a[i] + 10"
+          ],
+          "takeaway": "Write the kernel for one thread, using its number i to pick its data. The GPU supplies every i."
+        },
+        {
+          "title": "Counting the work",
+          "problem": "A photo is 1920 × 1080 pixels and a kernel brightens it with one thread per pixel. How many threads? If each of the 1920 cores handled one thread at a time, how many rounds would that take?",
+          "steps": [
+            "Threads: 1920 × 1080 = 2,073,600.",
+            "Rounds: 2,073,600 ÷ 1920 = 1080.",
+            "So there are far more threads than cores, and that is normal. The GPU keeps cycling through them. (The real scheduling happens in groups of 32 threads called warps; lesson 3.)"
+          ],
+          "takeaway": "GPU work is counted in threads, not cores. Millions of threads is an ordinary launch."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "Kernel: out[i] = a[i] * 2, with a = [3, 1, 4, 1] and 4 threads. What does thread 2 write, and where?",
+          "answer": "Thread 2 reads a[2] = 4 and writes out[2] = 8.",
+          "hint": "Thread i only touches index i.",
+          "variants": [
+            {
+              "problem": "Kernel: out[i] = a[i] * 2, with a = [2, 7, 1, 8] and 4 threads. What does thread 1 write, and where?",
+              "answer": "Thread 1 reads a[1] = 7 and writes out[1] = 14.",
+              "hint": "Thread i only touches index i."
+            }
+          ]
+        },
+        {
+          "problem": "Is out[i] = a[i] + a[i + 1] a map? Is it still safe for all threads to run at once?",
+          "answer": "Not a map: thread i reads two inputs, its own and its neighbour's. It is still safe to run at once, because no thread writes to a. Patterns that read neighbours are called stencils; lesson 8 (pooling) is one.",
+          "hint": "In a map, thread i reads only a[i]."
+        },
+        {
+          "problem": "Host or device? (a) a list you build in Python, (b) the GPU's 6 GB, (c) where the kernel's out array must be while the kernel runs.",
+          "answer": "(a) host, (b) device, (c) device.",
+          "hint": "Host means the CPU side, device the GPU side."
+        },
+        {
+          "problem": "A kernel squares 10,000 numbers with one thread per number. How many threads run, and how many times do you write the kernel's code?",
+          "answer": "10,000 threads, but the code is written once. Every thread runs the same code on its own number.",
+          "hint": "A kernel is one function, run many times."
+        }
+      ],
+      "application": {
+        "title": "Playing the GPU",
+        "setup": "You will not need the real GPU until lesson 5. Until then, Python plays the GPU: it calls the kernel once for every thread number. That is what the GPU does, only one call after another instead of all at once.",
+        "tasks": [
+          {
+            "problem": "Write a one-line kernel body that makes out[i] the square of a[i].",
+            "answer": "out[i] = a[i] * a[i]"
+          },
+          {
+            "problem": "With a = [1, 2, 3, 4], run your kernel by hand for every thread. What is out?",
+            "answer": "[1, 4, 9, 16]"
+          },
+          {
+            "problem": "Would out change if thread 3 ran before thread 0? Why?",
+            "answer": "No. Each thread reads and writes only its own index, so no thread depends on another. Work that does not care about order is what a GPU needs."
+          }
+        ],
+        "code": {
+          "intro": "The loop plays the GPU. Change the kernel to square instead.",
+          "lines": [
+            "def kernel(i, a, out):",
+            "    out[i] = a[i] + 10",
+            "",
+            "a = [5, 0, 7, 2]",
+            "out = [0] * 4",
+            "# a GPU makes these four calls at once",
+            "for i in range(4):",
+            "    kernel(i, a, out)",
+            "print(out)"
+          ],
+          "output": [
+            "[15, 10, 17, 12]"
+          ]
+        },
+        "takeaway": "A kernel is the body of a loop with the loop taken away. The GPU provides the loop, in parallel. Next: two inputs, and how a launch says how many threads to start."
+      }
+    },
+    {
+      "key": "zip-launch",
+      "title": "Zip, and launching a kernel",
+      "source": "GPU-Puzzles 2, Zip (Sasha Rush, MIT licence); Numba-CUDA docs, Kernel invocation",
+      "why": {
+        "headline": "A launch is where you tell the GPU how many threads to start",
+        "text": "In lesson 1 the threads simply existed. In real code you choose how many, when you launch the kernel. Lining up two inputs position by position and starting the right number of threads is the bread and butter of every elementwise step in machine learning: adding a bias, a residual connection, applying a mask.",
+        "examples": [
+          "residual connections",
+          "adding a bias",
+          "applying a mask",
+          "NumPy's a + b"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Zip",
+          "text": "Two inputs, one output, matched by position: out[i] = a[i] + b[i]. Thread i reads a[i] and b[i] and writes out[i]."
+        },
+        {
+          "term": "Launch",
+          "text": "Starting a kernel. In Numba you write kernel[blocks, threads](arguments): the square brackets say how many threads, the round ones pass the data."
+        },
+        {
+          "term": "Block",
+          "text": "Threads are started in groups called blocks. For now use one block, so add[1, 4](a, b, out) starts 4 threads."
+        },
+        {
+          "term": "threadIdx.x",
+          "text": "In Numba, cuda.threadIdx.x is a thread's number inside its block, counting from 0. The .x is there because threads can also be laid out in 2D (lesson 6)."
+        },
+        {
+          "term": "Elementwise",
+          "text": "Any operation that works on each position on its own, like map and zip. They are the easiest kernels, and their speed is set by memory, not by arithmetic."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Adding two lists",
+          "problem": "a = [1, 2, 3] and b = [10, 20, 30]. Write the zip kernel and a launch that starts one thread per element.",
+          "steps": [
+            "One output per position, so one thread per position: 3 threads.",
+            "The body: i = cuda.threadIdx.x, then out[i] = a[i] + b[i].",
+            "The launch: add[1, 3](a, b, out). One block of three threads.",
+            "Thread 0 writes 11, thread 1 writes 22, thread 2 writes 33. out = [11, 22, 33]."
+          ],
+          "code": [
+            "@cuda.jit",
+            "def add(a, b, out):",
+            "    i = cuda.threadIdx.x",
+            "    out[i] = a[i] + b[i]",
+            "",
+            "add[1, 3](a, b, out)    # 1 block of 3 threads"
+          ],
+          "takeaway": "The launch numbers are part of the program. Too few threads leaves outputs unwritten; lesson 3 deals with too many."
+        },
+        {
+          "title": "Reading a launch",
+          "problem": "a has 8 elements. What does scale[1, 8](a, out) start, and which outputs get written? What about scale[1, 5](a, out)?",
+          "steps": [
+            "scale[1, 8]: one block of 8 threads, numbered 0 to 7. Each writes its own out[i], so all 8 outputs are written.",
+            "scale[1, 5]: threads 0 to 4 only. out[0] to out[4] are written.",
+            "out[5], out[6] and out[7] keep whatever was in memory before. Nothing warns you."
+          ],
+          "takeaway": "A thread that is never started never writes. The GPU will not tell you the launch was too small."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "a = [4, 0, 6] and b = [1, 9, 2]. The kernel is out[i] = a[i] * b[i]. What is out?",
+          "answer": "[4, 0, 12]",
+          "hint": "Multiply position by position.",
+          "variants": [
+            {
+              "problem": "a = [2, 3, 5] and b = [7, 0, 1]. The kernel is out[i] = a[i] * b[i]. What is out?",
+              "answer": "[14, 0, 5]",
+              "hint": "Multiply position by position."
+            }
+          ]
+        },
+        {
+          "problem": "Write the Numba launch for a zip kernel called add over 6 elements, using one block.",
+          "answer": "add[1, 6](a, b, out)",
+          "hint": "kernel[blocks, threads](arguments)."
+        },
+        {
+          "problem": "A zip kernel over 5 elements is launched as add[1, 3](a, b, out). Which outputs are wrong?",
+          "answer": "out[3] and out[4]: no thread was started for them, so they keep whatever was there before.",
+          "hint": "Which thread numbers exist?"
+        },
+        {
+          "problem": "Kernel: out[i] = a[i] - b[i] with a = [5, 5, 5] and b = [1, 2, 3]. What does thread 1 read and write?",
+          "answer": "It reads a[1] = 5 and b[1] = 2 and writes out[1] = 3.",
+          "hint": "Thread 1 only touches index 1."
+        }
+      ],
+      "application": {
+        "title": "Adding a bias to a layer's output",
+        "setup": "A neural network layer produces some numbers, then adds a learned bias to each one: out[i] = x[i] + bias[i]. That is a zip, and on a GPU it is its own small kernel (or part of a bigger one).",
+        "tasks": [
+          {
+            "problem": "x = [0.5, -1, 2] and bias = [0.1, 0.1, -0.5]. What is out?",
+            "answer": "[0.6, -0.9, 1.5]"
+          },
+          {
+            "problem": "Write the launch with one block.",
+            "answer": "add[1, 3](x, bias, out)"
+          },
+          {
+            "problem": "ReLU sets negative numbers to 0: out[i] = max(x[i], 0). Map or zip?",
+            "answer": "A map: there is only one input array. The 0 is a constant, not a second array."
+          }
+        ],
+        "code": {
+          "intro": "Python plays add[1, 3]. Try a fourth element.",
+          "lines": [
+            "def add(i, x, b, out):",
+            "    out[i] = x[i] + b[i]",
+            "",
+            "x = [0.5, -1, 2]",
+            "b = [0.1, 0.1, -0.5]",
+            "out = [0] * 3",
+            "for i in range(3):    # add[1, 3]",
+            "    add(i, x, b, out)",
+            "print([round(v, 2) for v in out])"
+          ],
+          "output": [
+            "[0.6, -0.9, 1.5]"
+          ]
+        },
+        "takeaway": "Elementwise kernels are one line of maths and a launch. The thinking goes into the launch: how many threads, and what each one touches."
+      }
+    },
+    {
+      "key": "guards",
+      "title": "Guards: when there are more threads than data",
+      "source": "GPU-Puzzles 3, Guards (Sasha Rush, MIT licence); Numba-CUDA docs, Choosing the block size",
+      "why": {
+        "headline": "Threads come in fixed-size groups, so there are almost always too many",
+        "text": "The GPU runs threads in groups of 32, so real launches use round block sizes like 128 or 256. Data almost never comes in a round size. The spare threads must do nothing, or they read and write past the end of the array: at best a crash, at worst silently wrong numbers in some other array. Nearly every kernel you will ever read starts with this one check.",
+        "examples": [
+          "nearly every real kernel",
+          "out-of-bounds bugs",
+          "warps of 32 threads",
+          "PyTorch's elementwise operations"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Guard",
+          "text": "An if at the top of the kernel, such as if i < size. Threads with no element to work on skip the body."
+        },
+        {
+          "term": "Out of bounds",
+          "text": "Reading or writing past the end of an array. Python raises IndexError; a GPU usually does not check, so you get an illegal-memory-access error if you are lucky and wrong numbers if you are not."
+        },
+        {
+          "term": "Warp",
+          "text": "32 threads that the GPU runs together, one instruction at a time. Block sizes are multiples of 32 so that no warp is left part-empty for no reason."
+        },
+        {
+          "term": "Size argument",
+          "text": "GPU-Puzzles passes the length in as its own argument, size, because it forbids a.shape inside the kernel. Real Numba kernels may use a.size or a.shape[0]."
+        },
+        {
+          "term": "Idle thread",
+          "text": "A thread that fails the guard. It still takes a place in its warp, so a few idle threads at the end are cheap but not free."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Four elements, eight threads",
+          "problem": "a = [3, 1, 4, 1] and the launch starts 8 threads. The kernel is: if i < size, then out[i] = a[i] + 10. What does each thread do?",
+          "steps": [
+            "size = 4. Threads 0 to 3 pass the guard and write out = [13, 11, 14, 11].",
+            "Threads 4 to 7 fail i < 4 and do nothing.",
+            "Without the guard, thread 5 would read a[5], which does not exist: it would get whatever happens to sit in memory after a, and write to whatever sits after out."
+          ],
+          "code": [
+            "@cuda.jit",
+            "def add_ten(a, out, size):",
+            "    i = cuda.threadIdx.x",
+            "    if i < size:            # the guard",
+            "        out[i] = a[i] + 10",
+            "",
+            "add_ten[1, 8](a, out, 4)"
+          ],
+          "takeaway": "Guard first, then work. The check costs one comparison per thread."
+        },
+        {
+          "title": "Rounding up to whole warps",
+          "problem": "1000 elements, one block, and the block size must be a multiple of 32. What is the smallest block, and how many threads sit idle?",
+          "steps": [
+            "1000 ÷ 32 = 31.25, so 31 warps are not enough. Round up to 32 warps.",
+            "32 × 32 = 1024 threads.",
+            "Idle: 1024 − 1000 = 24 threads, all in the last warp."
+          ],
+          "takeaway": "Round up to whole warps, guard the rest. The waste is at most 31 threads."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "size = 5 and the launch starts 8 threads. Which threads do any work?",
+          "answer": "Threads 0 to 4. Threads 5, 6 and 7 fail the guard.",
+          "hint": "The guard is i < size.",
+          "variants": [
+            {
+              "problem": "size = 3 and the launch starts 32 threads. Which threads do any work, and how many are idle?",
+              "answer": "Threads 0, 1 and 2 work; 29 are idle.",
+              "hint": "The guard is i < size."
+            }
+          ]
+        },
+        {
+          "problem": "Someone writes the guard as if i <= size. What goes wrong?",
+          "answer": "Thread i = size passes and touches a[size], one past the end. The guard must be i < size.",
+          "hint": "The last valid index is size − 1."
+        },
+        {
+          "problem": "700 elements in one block whose size is a multiple of 32. Smallest block size, and idle threads?",
+          "answer": "700 ÷ 32 = 21.875, so 22 warps: 704 threads, 4 idle.",
+          "hint": "Divide by 32 and round up."
+        },
+        {
+          "problem": "Why might a missing guard give no error at all?",
+          "answer": "The GPU usually does not check array bounds. A read past the end returns whatever is in memory next to the array, and a write overwrites it, so the program carries on with wrong numbers.",
+          "hint": "Who would check the index?"
+        }
+      ],
+      "application": {
+        "title": "Guards in the wild",
+        "setup": "A model works on rows of 37 numbers. The GPU schedules threads in warps of 32, so a launch covers 37 with whole warps and guards off the rest.",
+        "tasks": [
+          {
+            "problem": "What is the smallest multiple of 32 that covers 37, and how many threads are idle?",
+            "answer": "64 threads (2 warps), 27 idle."
+          },
+          {
+            "problem": "Would launching exactly 37 threads save anything?",
+            "answer": "No. 37 threads still fill 2 warps, the second one mostly idle. The GPU spends the same slots either way."
+          },
+          {
+            "problem": "Write the guard for an output with n elements and thread number i.",
+            "answer": "if i < n:"
+          }
+        ],
+        "code": {
+          "intro": "Then delete the if line and run it again: Python stops with IndexError. A GPU would not.",
+          "lines": [
+            "def kernel(i, a, out, size):",
+            "    if i < size:",
+            "        out[i] = a[i] + 10",
+            "",
+            "a = [3, 1, 4, 1]",
+            "out = [0] * 4",
+            "for i in range(8):    # 8 threads",
+            "    kernel(i, a, out, 4)",
+            "print(out)"
+          ],
+          "output": [
+            "[13, 11, 14, 11]"
+          ]
+        },
+        "takeaway": "Launch a round number of threads, then guard. It is the first line of almost every kernel."
+      }
+    },
+    {
+      "key": "blocks",
+      "title": "Blocks: launching more than one group of threads",
+      "source": "GPU-Puzzles 6, Blocks (Sasha Rush, MIT licence); Numba-CUDA docs, Thread positioning and cuda.grid",
+      "why": {
+        "headline": "One block holds at most 1024 threads, and real data has millions of elements",
+        "text": "To cover a big array you launch many blocks: a grid. Each thread then works out which element is its job from two numbers, its block and its place inside the block. Every kernel that touches real data uses this formula, and the blocks are what spread the work over every part of the GPU.",
+        "examples": [
+          "any array over 1024 elements",
+          "cuda.grid(1)",
+          "launch configurations",
+          "rounding up with ceil division"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Block limit",
+          "text": "A block can hold at most 1024 threads. All threads of one block run on the same streaming multiprocessor, which is what lets them cooperate later (lesson 7)."
+        },
+        {
+          "term": "Grid",
+          "text": "All the blocks of one launch. kernel[blocks, threads] starts blocks × threads threads in total."
+        },
+        {
+          "term": "blockIdx.x and blockDim.x",
+          "text": "Which block this thread is in (counting from 0), and how many threads every block has."
+        },
+        {
+          "term": "Global index",
+          "text": "i = blockIdx.x × blockDim.x + threadIdx.x. Block 2 with blocks of 4, thread 1: 2 × 4 + 1 = 9. Numba's cuda.grid(1) works out exactly this."
+        },
+        {
+          "term": "Ceil division",
+          "text": "blocks = (n + threads − 1) // threads: how many blocks cover n elements, rounding up. The last block may be part-empty, so the guard is still needed."
+        },
+        {
+          "term": "Streaming multiprocessor (SM)",
+          "text": "The GPU's real building block. Your RTX 2060 has 30 of them, each with 64 CUDA cores. Blocks are handed out to SMs; far more blocks than SMs is normal and keeps every SM busy."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Finding a thread's element",
+          "problem": "kernel[3, 4] runs over 10 elements. Which element does block 2, thread 1 handle? Which threads are idle?",
+          "steps": [
+            "3 blocks of 4 threads: 12 threads in all.",
+            "Block 2, thread 1: i = 2 × 4 + 1 = 9, the last element.",
+            "{t:block,0,0,0,0,1,1,1,1,2,2,2,2;thread,0,1,2,3,0,1,2,3,0,1,2,3;i,0,1,2,3,4,5,6,7,8,9,10,11}",
+            "Block 2's threads 2 and 3 get i = 10 and 11. The guard i < 10 stops them."
+          ],
+          "code": [
+            "@cuda.jit",
+            "def add_ten(a, out, size):",
+            "    i = cuda.blockIdx.x * cuda.blockDim.x + cuda.threadIdx.x",
+            "    # the same thing, shorter: i = cuda.grid(1)",
+            "    if i < size:",
+            "        out[i] = a[i] + 10",
+            "",
+            "add_ten[3, 4](a, out, 10)"
+          ],
+          "takeaway": "Block number times block size, plus the place in the block. Every thread in the grid gets a different i."
+        },
+        {
+          "title": "Sizing a launch",
+          "problem": "One million elements and 256 threads per block. How many blocks, and how many idle threads?",
+          "steps": [
+            "blocks = (1,000,000 + 255) // 256 = 3907. (1,000,000 ÷ 256 = 3906.25, rounded up.)",
+            "Threads started: 3907 × 256 = 1,000,192.",
+            "Idle: 192, all in the last block."
+          ],
+          "takeaway": "Pick a block size (256 is a common start), then ceil-divide to get the number of blocks."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "kernel[4, 8]: what is the global index of block 3, thread 5?",
+          "answer": "3 × 8 + 5 = 29",
+          "hint": "blockIdx × blockDim + threadIdx.",
+          "variants": [
+            {
+              "problem": "kernel[2, 32]: what is the global index of block 1, thread 7?",
+              "answer": "1 × 32 + 7 = 39",
+              "hint": "blockIdx × blockDim + threadIdx."
+            }
+          ]
+        },
+        {
+          "problem": "n = 100 and 32 threads per block. How many blocks, and how many idle threads?",
+          "answer": "(100 + 31) // 32 = 4 blocks, 128 threads, 28 idle.",
+          "hint": "Ceil division."
+        },
+        {
+          "problem": "With blocks of 32, which block and which thread handle element 70?",
+          "answer": "Block 70 // 32 = 2, thread 70 % 32 = 6. Check: 2 × 32 + 6 = 70.",
+          "hint": "Divide, and keep the remainder."
+        },
+        {
+          "problem": "A bug: i = cuda.blockIdx.x + cuda.threadIdx.x, launched as kernel[2, 4] over 8 elements. Which elements are handled twice, and which never?",
+          "answer": "Block 0 gives 0, 1, 2, 3; block 1 gives 1, 2, 3, 4. Elements 1, 2 and 3 are handled twice; 5, 6 and 7 never. The block number must be multiplied by the block size.",
+          "hint": "List the i of all 8 threads."
+        }
+      ],
+      "application": {
+        "title": "Sizing launches for your RTX 2060",
+        "setup": "Your GPU has 30 SMs. A launch hands its blocks out to them, a few at a time, until the grid is done.",
+        "tasks": [
+          {
+            "problem": "A 1920 × 1080 image is flattened into one list. With 256 threads per block, how many blocks, and how many idle threads?",
+            "answer": "2,073,600 ÷ 256 = 8100 exactly, so 8100 blocks and no idle threads."
+          },
+          {
+            "problem": "8100 blocks over 30 SMs: about how many blocks does each SM work through?",
+            "answer": "8100 ÷ 30 = 270."
+          },
+          {
+            "problem": "Why not one giant block of 2 million threads?",
+            "answer": "A block holds at most 1024 threads, and a whole block must fit on one SM. Many blocks spread the work over all 30 SMs."
+          }
+        ],
+        "code": {
+          "intro": "Check that a launch covers every element exactly once.",
+          "lines": [
+            "n, threads = 10, 4",
+            "blocks = (n + threads - 1) // threads",
+            "seen = []",
+            "for b in range(blocks):",
+            "    for t in range(threads):",
+            "        i = b * threads + t",
+            "        if i < n:",
+            "            seen.append(i)",
+            "print(blocks, seen == list(range(n)))"
+          ],
+          "output": [
+            "3 True"
+          ]
+        },
+        "takeaway": "Global index and ceil division: two lines you will write in every kernel from now on."
+      }
+    },
+    {
+      "key": "real-gpu",
+      "title": "Running on your real GPU: memory on two sides",
+      "source": "NVIDIA numba-cuda README and docs (installation, kernels, memory management, simulator), checked 2026-12-03",
+      "why": {
+        "headline": "Until now Python played the GPU. Today the real one runs your kernel",
+        "text": "Your RTX 2060 is a Turing GPU (compute capability 7.5) with 6 GB of its own memory. NVIDIA's numba-cuda package compiles Python kernels for it. The first thing every GPU programmer learns the hard way: the GPU cannot see your Python data. It has to be copied over to the device and the results copied back, and those copies are often slower than the kernel itself.",
+        "examples": [
+          "numba-cuda",
+          "moving a model to the GPU in PyTorch",
+          "nvidia-smi",
+          "PCIe copies"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "numba-cuda",
+          "text": "NVIDIA's package that compiles a Python function marked @cuda.jit into GPU code. You install numba-cuda and still write from numba import cuda. The CUDA support built into Numba itself is deprecated. NVIDIA's newer numba-cuda-mlir runs the same kernels with a changed import, but needs Python 3.11 or newer."
+        },
+        {
+          "term": "Compute capability",
+          "text": "A GPU's feature level. Yours is 7.5 (Turing). CUDA 13 supports 7.5 and newer, so the RTX 2060 is still covered."
+        },
+        {
+          "term": "Device array",
+          "text": "An array that lives in GPU memory. cuda.to_device(a) copies a there; d.copy_to_host() copies it back; cuda.device_array_like(d) makes an empty one of the same shape without copying anything."
+        },
+        {
+          "term": "Asynchronous launch",
+          "text": "kernel[blocks, threads](...) returns straight away, before the GPU has finished. cuda.synchronize() waits for it. Copying a result back also waits."
+        },
+        {
+          "term": "First call compiles",
+          "text": "The first launch of a kernel compiles it, which takes a moment. Later launches reuse the compiled code, so time the second call, not the first."
+        },
+        {
+          "term": "Simulator",
+          "text": "Set the environment variable NUMBA_ENABLE_CUDASIM=1 before importing Numba and kernels run on the CPU, one thread at a time. It is slow and lacks warp operations, but the Python debugger works inside the kernel."
+        }
+      ],
+      "worked": [
+        {
+          "title": "The whole program",
+          "problem": "Add 10 to a million numbers on the RTX 2060.",
+          "code": [
+            "import numpy as np",
+            "from numba import cuda",
+            "",
+            "@cuda.jit",
+            "def add_ten(a, out):",
+            "    i = cuda.grid(1)",
+            "    if i < a.size:",
+            "        out[i] = a[i] + 10",
+            "",
+            "a = np.arange(1_000_000, dtype=np.float32)",
+            "d_a = cuda.to_device(a)                # host to device",
+            "d_out = cuda.device_array_like(d_a)    # empty, on device",
+            "threads = 256",
+            "blocks = (a.size + threads - 1) // threads",
+            "add_ten[blocks, threads](d_a, d_out)",
+            "out = d_out.copy_to_host()             # device to host",
+            "print(out[:3])                         # [10. 11. 12.]"
+          ],
+          "steps": [
+            "The numbers go in a NumPy array of float32. Kernels take NumPy arrays, not lists, and 32-bit floats are what GPUs are fastest at.",
+            "cuda.to_device copies a over the PCIe bus into the GPU's memory.",
+            "device_array_like makes an empty array of the same shape on the GPU, so nothing is copied for out.",
+            "3907 blocks of 256 threads. The guard switches off the last 192.",
+            "copy_to_host waits for the kernel to finish, then brings the result back."
+          ],
+          "takeaway": "Copy in, launch, copy out. Keep data on the device between kernels so you pay for the copies once."
+        },
+        {
+          "title": "Is the GPU worth it here?",
+          "problem": "Your PC's PCIe 3.0 link moves about 12 GB/s in practice. The RTX 2060's own memory moves 336 GB/s. A million float32 values is 4 MB. Compare the time for the two copies with the time for the kernel, which reads 4 MB and writes 4 MB in GPU memory.",
+          "steps": [
+            "Copies: 4 MB in and 4 MB out is 8 MB at 12 GB/s: 8 ÷ 12,000 s ≈ 0.67 ms.",
+            "Kernel: 8 MB at 336 GB/s: 8 ÷ 336,000 s ≈ 0.024 ms.",
+            "The copies take about 28 times as long as the kernel."
+          ],
+          "takeaway": "For one cheap operation the copies cost far more than the work. GPUs win when data stays on the device through many kernels, which is why frameworks keep a model's weights on the GPU."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "d = cuda.to_device(x); f[b, t](d); y = d.copy_to_host(). Which statement copies to the GPU, and which copies back?",
+          "answer": "cuda.to_device(x) copies to the GPU; d.copy_to_host() copies back. The launch in between copies nothing, because d already lives on the device.",
+          "hint": "Host is the CPU side."
+        },
+        {
+          "problem": "You time f[b, t](d) alone and get 0.01 ms, though the kernel should take 5 ms. What went wrong?",
+          "answer": "The launch is asynchronous: it returned before the GPU finished. Call cuda.synchronize() before stopping the clock, and time a second call, because the first one also compiles.",
+          "hint": "When does a launch return?"
+        },
+        {
+          "problem": "A float32 takes 4 bytes. How many MB is an array of 2,000,000 float32 values, and roughly how long does copying it to the GPU take at 12 GB/s?",
+          "answer": "8 MB. 8 ÷ 12,000 s ≈ 0.67 ms.",
+          "hint": "1 GB/s is 1000 MB per second."
+        },
+        {
+          "problem": "Give two reasons to run a kernel with NUMBA_ENABLE_CUDASIM=1.",
+          "answer": "To debug it in Python, thread by thread, and to test it on a computer without an NVIDIA GPU. The price: it is much slower, and warp-level operations are missing.",
+          "hint": "Where does the simulated kernel run?"
+        }
+      ],
+      "application": {
+        "title": "Setting up your RTX 2060",
+        "setup": "At the computer, in PowerShell. CUDA 13 needs NVIDIA driver 580 or newer. Use Python 3.13 (py -3.13), which the newer numba-cuda-mlir also accepts. This step needs the internet once, to download the packages.",
+        "tasks": [
+          {
+            "problem": "Run nvidia-smi. Write down the GPU's name, the driver version and the memory size.",
+            "answer": "NVIDIA GeForce RTX 2060, a driver of 580 or newer, and about 6 GB (shown as 6144 MiB)."
+          },
+          {
+            "problem": "Run py -3.13 -m pip install numpy \"numba-cuda[cu13]\", then py -3.13 -c \"from numba import cuda; cuda.detect()\". What should the second command report?",
+            "answer": "One device, the GeForce RTX 2060, with compute capability 7.5, marked as supported. If it finds no device, check the driver with nvidia-smi."
+          },
+          {
+            "problem": "Type in the worked example and run it. What does it print?",
+            "answer": "[10. 11. 12.] (NumPy prints float32 values with a dot)."
+          }
+        ],
+        "code": {
+          "intro": "The copy-versus-kernel sum from worked example 2.",
+          "lines": [
+            "mb = 1_000_000 * 4 / 1e6     # 4 MB",
+            "pcie, vram = 12_000, 336_000  # MB/s",
+            "copies = 2 * mb / pcie * 1000  # ms",
+            "kernel = 2 * mb / vram * 1000",
+            "print(round(copies, 3), round(kernel, 3))",
+            "print(round(copies / kernel))"
+          ],
+          "output": [
+            "0.667 0.024",
+            "28"
+          ]
+        },
+        "takeaway": "The GPU is fast at arithmetic and at its own memory; the trip across is the slow part. Much of kernel programming is the art of moving data less."
+      }
+    },
+    {
+      "key": "grid-2d",
+      "title": "Threads in 2D: images, matrices and broadcasting",
+      "source": "GPU-Puzzles 4, 5 and 7: Map 2D, Broadcast, Blocks 2D (Sasha Rush, MIT licence); Numba-CUDA docs, Multi-dimensional blocks and grids",
+      "why": {
+        "headline": "Images and matrices are 2D, so number the threads in 2D too",
+        "text": "With a 2D launch, thread (column, row) owns out[row, column], and there is no flattening arithmetic to get wrong. Attention scores, images and weight matrices are all 2D, and broadcasting (combining a column of numbers with a row) is how a single bias or scale is applied across a whole matrix.",
+        "examples": [
+          "images",
+          "matrices and attention scores",
+          "broadcasting in NumPy and PyTorch",
+          "cuda.grid(2)"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "2D block",
+          "text": "Threads laid out as a rectangle, for example (16, 16) = 256 threads. Each has cuda.threadIdx.x and cuda.threadIdx.y."
+        },
+        {
+          "term": "x is the column",
+          "text": "In these lessons x runs along a row (the column number) and y runs down (the row number): col, row = cuda.grid(2). Numba's own examples sometimes do the opposite; either works if you are consistent, but this way neighbouring threads touch neighbouring memory, which matters later for speed."
+        },
+        {
+          "term": "2D global index",
+          "text": "col = blockIdx.x × blockDim.x + threadIdx.x and row = blockIdx.y × blockDim.y + threadIdx.y. cuda.grid(2) returns both, x first."
+        },
+        {
+          "term": "Guard in 2D",
+          "text": "Both directions: if row < rows and col < cols."
+        },
+        {
+          "term": "Broadcast",
+          "text": "out[r, c] = a[r] + b[c]: a column and a row combined into a whole matrix. Each input value is reused across a full row or column of the output."
+        },
+        {
+          "term": "Row-major",
+          "text": "A 2D array is stored one row after another. In a matrix with C columns, element (r, c) sits at position r × C + c."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Broadcast by hand",
+          "problem": "a = [0, 10] is a column and b = [1, 2, 3] is a row. out[r, c] = a[r] + b[c]. Fill in out, and say what the thread with x = 2, y = 1 does.",
+          "steps": [
+            "out has 2 rows (one per a) and 3 columns (one per b).",
+            "Row 0 adds 0 to each of b: 1, 2, 3. Row 1 adds 10: 11, 12, 13. {m:1,2,3;11,12,13}",
+            "Thread x = 2, y = 1 is column 2, row 1: it writes out[1, 2] = a[1] + b[2] = 10 + 3 = 13.",
+            "Launched as one 4 × 4 block, 16 threads run and only 6 pass the guard."
+          ],
+          "code": [
+            "@cuda.jit",
+            "def broadcast_add(a, b, out):",
+            "    col, row = cuda.grid(2)",
+            "    if row < out.shape[0] and col < out.shape[1]:",
+            "        out[row, col] = a[row] + b[col]",
+            "",
+            "broadcast_add[(1, 1), (4, 4)](a, b, out)"
+          ],
+          "takeaway": "In 2D, each thread finds its (column, row), checks both against the shape, then does one element."
+        },
+        {
+          "title": "Sizing a 2D launch",
+          "problem": "An image is 1920 pixels wide and 1080 tall. With 16 × 16 blocks, how many blocks are needed in each direction, and how many threads sit idle?",
+          "steps": [
+            "Across (x): 1920 ÷ 16 = 120 blocks exactly.",
+            "Down (y): 1080 ÷ 16 = 67.5, so 68 blocks, covering 68 × 16 = 1088 rows.",
+            "The launch is kernel[(120, 68), (16, 16)].",
+            "Idle: 8 extra rows of 1920 threads = 15,360 threads, all in the bottom row of blocks."
+          ],
+          "takeaway": "Ceil-divide each direction on its own. The guard trims the edge."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "How many threads are in a block of (16, 16)?",
+          "answer": "256",
+          "hint": "Multiply the two sides.",
+          "variants": [
+            {
+              "problem": "How many threads are in a block of (32, 32)? Is that allowed?",
+              "answer": "1024. Allowed, but it is the maximum for one block.",
+              "hint": "Multiply the two sides."
+            }
+          ]
+        },
+        {
+          "problem": "A matrix has 8 columns and is stored row-major. At what position in memory is the element in row 3, column 5?",
+          "answer": "3 × 8 + 5 = 29",
+          "hint": "Whole rows first, then the column."
+        },
+        {
+          "problem": "a = [1, 2] is a column and b = [10, 20] is a row. out[r, c] = a[r] × b[c]. What is out?",
+          "answer": "{m:10,20;20,40}",
+          "hint": "Row r multiplies all of b by a[r]."
+        },
+        {
+          "problem": "A matrix has 100 rows and 50 columns. With 16 × 16 blocks and x along the columns, write the launch.",
+          "answer": "x: (50 + 15) // 16 = 4 blocks; y: (100 + 15) // 16 = 7 blocks. kernel[(4, 7), (16, 16)].",
+          "hint": "Columns go with x."
+        }
+      ],
+      "application": {
+        "title": "Brightening a photo",
+        "setup": "A greyscale image is a 2D array of brightness values from 0 to 255. Brightening adds 40 to every pixel, but no value may go above 255.",
+        "tasks": [
+          {
+            "problem": "Write the kernel body for the pixel at (row, col).",
+            "answer": "out[row, col] = min(img[row, col] + 40, 255)"
+          },
+          {
+            "problem": "The image is 640 wide and 480 tall. Write the launch with 16 × 16 blocks.",
+            "answer": "kernel[(40, 30), (16, 16)]: 640 ÷ 16 = 40 across, 480 ÷ 16 = 30 down, no idle threads."
+          },
+          {
+            "problem": "If the image were 650 wide, which part of the guard would do any work?",
+            "answer": "col < 650. 41 blocks across cover 656 columns, so the last 6 columns of threads are switched off."
+          }
+        ],
+        "code": {
+          "intro": "Python plays one 4 × 4 block over a 2 × 3 output.",
+          "lines": [
+            "a, b = [0, 10], [1, 2, 3]",
+            "out = [[0] * 3 for _ in range(2)]",
+            "for y in range(4):",
+            "    for x in range(4):",
+            "        col, row = x, y",
+            "        if row < 2 and col < 3:",
+            "            out[row][col] = a[row] + b[col]",
+            "print(out)"
+          ],
+          "output": [
+            "[[1, 2, 3], [11, 12, 13]]"
+          ]
+        },
+        "takeaway": "2D launches are 1D launches twice: one index, one ceil division and one guard per direction."
+      }
+    },
+    {
+      "key": "shared-memory",
+      "title": "Shared memory and the barrier",
+      "source": "GPU-Puzzles 8, Shared (Sasha Rush, MIT licence); Numba-CUDA docs, Shared memory and thread synchronization",
+      "why": {
+        "headline": "The GPU's big memory is far away; each block gets a small, fast scratchpad",
+        "text": "Every read from the 6 GB of global memory takes hundreds of clock cycles. Each SM also has a small on-chip memory that the threads of one block share, reached in tens of cycles. Almost every fast kernel (matrix multiply, FlashAttention, layer norm) works the same way: load a tile into shared memory once, then read it many times.",
+        "examples": [
+          "FlashAttention",
+          "tiled matrix multiply",
+          "reductions",
+          "cuda.shared.array"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Global memory",
+          "text": "The GPU's main memory (6 GB on yours). Every thread can reach it, but each access takes hundreds of clock cycles."
+        },
+        {
+          "term": "Shared memory",
+          "text": "A small memory on each SM, reached in tens of cycles. A block can use up to 48 KB by default on your GPU. Every thread of the block sees the same shared array; other blocks have their own."
+        },
+        {
+          "term": "cuda.shared.array",
+          "text": "cuda.shared.array(shape, dtype) declares a shared array. The shape must be a constant, fixed when the kernel is compiled, not a number passed in at launch."
+        },
+        {
+          "term": "cuda.syncthreads()",
+          "text": "A barrier: no thread of the block goes past it until every thread of the block has reached it. Put one between writing shared memory and reading what other threads wrote."
+        },
+        {
+          "term": "Race condition",
+          "text": "Two threads touching the same memory with nothing fixing their order, so the result depends on timing. Reading another thread's shared slot before it has written is the classic one."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Stage, wait, use",
+          "problem": "Each thread copies a[i] into shared memory, waits at the barrier, then writes shared[t] + 10. Walk through it, and say where the barrier must go.",
+          "code": [
+            "import numba",
+            "from numba import cuda",
+            "TPB = 4    # threads per block: a constant",
+            "",
+            "@cuda.jit",
+            "def add_ten_shared(a, out, size):",
+            "    shared = cuda.shared.array(TPB, numba.float32)",
+            "    i = cuda.grid(1)",
+            "    t = cuda.threadIdx.x",
+            "    if i < size:",
+            "        shared[t] = a[i]",
+            "    cuda.syncthreads()      # outside the if",
+            "    if i < size:",
+            "        out[i] = shared[t] + 10"
+          ],
+          "steps": [
+            "Thread t of the block writes its element into shared[t]. That is its one global read.",
+            "cuda.syncthreads(): every thread waits until all of the block's threads have written.",
+            "Then thread t reads shared[t] and writes out[i].",
+            "The barrier sits outside the if: every thread of the block must reach it, idle ones included, or the block can hang.",
+            "Here each thread reads only its own slot, so the barrier is good habit. Once thread t reads shared[t + 1], written by its neighbour, the barrier is essential."
+          ],
+          "takeaway": "Load into shared, barrier, then read. The barrier goes where every thread will reach it."
+        },
+        {
+          "title": "Counting reads",
+          "problem": "4 threads each need the sum a[0] + a[1] + a[2] + a[3]. How many global reads without shared memory? How many with it?",
+          "steps": [
+            "Without: each of 4 threads reads 4 values from global memory: 16 global reads.",
+            "With: each thread loads one value into shared memory (4 global reads), barrier, then each reads all 4 from shared (16 shared reads).",
+            "Global reads drop from 16 to 4. The 16 shared reads are cheap."
+          ],
+          "takeaway": "Shared memory turns repeated global reads into one global read plus cheap shared ones. That ratio is the whole game in matrix multiply."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "A launch has two blocks of 128 threads, and the kernel declares cuda.shared.array(128, float32). How many shared arrays exist, and can block 0 read block 1's?",
+          "answer": "Two, one per block. No: shared memory is private to its block.",
+          "hint": "Shared memory lives on the SM, per block."
+        },
+        {
+          "problem": "What exactly does cuda.syncthreads() promise?",
+          "answer": "No thread of the block passes it until all threads of the block have reached it, so everything written to shared memory before it can be read after it.",
+          "hint": "It is a barrier for one block."
+        },
+        {
+          "problem": "Why can't you write cuda.shared.array(n, float32) with n passed in as an argument?",
+          "answer": "The size has to be known when the kernel is compiled, so the GPU can reserve it for each block; n is only known at launch. (Numba has a separate launch option for dynamic shared memory.)",
+          "hint": "When is the kernel compiled?"
+        },
+        {
+          "problem": "A bug: the cuda.syncthreads() is inside if i < size. With size 6 and a block of 8, what can go wrong?",
+          "answer": "Threads 6 and 7 skip the barrier while threads 0 to 5 wait at it. A barrier that not every thread reaches is undefined: the block may hang or give wrong results. Keep barriers outside any if.",
+          "hint": "Which threads reach the barrier?"
+        }
+      ],
+      "application": {
+        "title": "Sharing a lookup table",
+        "setup": "Each of a block's 256 threads converts one pixel using all 16 entries of a colour table stored in global memory.",
+        "tasks": [
+          {
+            "problem": "If every thread reads all 16 entries straight from global memory, how many global reads of the table does one block make?",
+            "answer": "256 × 16 = 4096."
+          },
+          {
+            "problem": "Instead, threads 0 to 15 each copy one entry into shared memory first. How many global reads of the table per block now?",
+            "answer": "16."
+          },
+          {
+            "problem": "Where does cuda.syncthreads() go?",
+            "answer": "After the 16 copies and before any thread reads the table, outside any if so all 256 threads reach it."
+          }
+        ],
+        "code": {
+          "intro": "Python runs threads one at a time, so it splits the kernel at the barrier: every thread finishes part 1 before any starts part 2.",
+          "lines": [
+            "a = [3, 1, 4, 1]",
+            "shared = [0] * 4",
+            "for t in range(4):    # part 1: write",
+            "    shared[t] = a[t]",
+            "# cuda.syncthreads(): all writes are done",
+            "out = [0] * 4",
+            "for t in range(4):    # part 2: read",
+            "    nxt = shared[(t + 1) % 4]",
+            "    out[t] = shared[t] + nxt",
+            "print(out)"
+          ],
+          "output": [
+            "[4, 5, 5, 4]"
+          ]
+        },
+        "takeaway": "Shared memory is how threads of a block cooperate, and the barrier is how they agree that the data is ready."
+      }
+    },
+    {
+      "key": "pooling",
+      "title": "Pooling: sliding windows and counting global reads",
+      "source": "GPU-Puzzles 9, Pooling (Sasha Rush, MIT licence)",
+      "why": {
+        "headline": "When neighbouring outputs need the same inputs, read each input once",
+        "text": "Many outputs need a few neighbouring inputs: blurs, moving averages, the convolutions in vision models, windows over text. Neighbouring threads then want the same inputs. Read straight from global memory, each input is fetched several times; staged in shared memory, it is fetched once. GPU-Puzzles grades this by counting the global reads each thread makes, and so will you.",
+        "examples": [
+          "moving averages",
+          "blur filters",
+          "convolution layers",
+          "the halo trick"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Window",
+          "text": "Here out[i] = a[i − 2] + a[i − 1] + a[i], the last three values, using only the ones that exist. So out[0] = a[0] and out[1] = a[0] + a[1]."
+        },
+        {
+          "term": "Reuse",
+          "text": "With a window of 3, most inputs are wanted by 3 different threads. Fetched from global memory each time, that is 3 global reads per input."
+        },
+        {
+          "term": "Read budget",
+          "text": "GPU-Puzzles scores a solution by the most global reads and writes any single thread makes. Pooling allows 1 global read and 1 global write per thread."
+        },
+        {
+          "term": "Load, barrier, compute",
+          "text": "Each thread loads its own a[i] into shared memory, all wait at the barrier, then each adds up its window from shared memory."
+        },
+        {
+          "term": "Halo",
+          "text": "With many blocks, thread 0's window reaches back into elements the previous block loaded. Real kernels make each block also load those few extra elements, the halo. In this puzzle one block covers the whole array, so no halo is needed."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Pooling by hand",
+          "problem": "a = [0, 1, 2, 3, 4, 5, 6, 7]. Find out, where out[i] is the sum of the last three values that exist.",
+          "steps": [
+            "out[0] = 0 and out[1] = 0 + 1 = 1: their windows reach past the start.",
+            "out[2] = 0 + 1 + 2 = 3, out[3] = 1 + 2 + 3 = 6, out[4] = 9.",
+            "Each step drops one value and adds one, so the rest go up by 3: 12, 15, 18.",
+            "out = [0, 1, 3, 6, 9, 12, 15, 18]."
+          ],
+          "takeaway": "Write the window out for the first few outputs; the edges are where mistakes hide."
+        },
+        {
+          "title": "Counting global reads",
+          "problem": "8 threads. Version A reads each window straight from global memory. Version B (below) loads one element per thread into shared memory first. Compare the global reads.",
+          "code": [
+            "TPB = 8",
+            "",
+            "@cuda.jit",
+            "def pool(a, out, size):",
+            "    shared = cuda.shared.array(TPB, numba.float32)",
+            "    i = cuda.threadIdx.x",
+            "    if i < size:",
+            "        shared[i] = a[i]      # the only global read",
+            "    cuda.syncthreads()",
+            "    if i < size:",
+            "        total = shared[i]",
+            "        if i >= 1:",
+            "            total += shared[i - 1]",
+            "        if i >= 2:",
+            "            total += shared[i - 2]",
+            "        out[i] = total        # the only global write"
+          ],
+          "steps": [
+            "Version A: out[0] reads 1 value, out[1] reads 2, the other six read 3 each. Total 1 + 2 + 18 = 21 global reads, up to 3 per thread.",
+            "Version B: each thread reads exactly 1 value from global memory. Total 8.",
+            "The window sums now come from shared memory, which is the cheap part."
+          ],
+          "takeaway": "Count reads per thread and in total. Fewer global reads is almost always faster."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "a = [2, 2, 2, 2, 2] and the window is the last 3 values. What is out?",
+          "answer": "[2, 4, 6, 6, 6]",
+          "hint": "The first two windows are short.",
+          "variants": [
+            {
+              "problem": "a = [1, 0, 1, 0, 1] and the window is the last 3 values. What is out?",
+              "answer": "[1, 1, 2, 1, 2]",
+              "hint": "The first two windows are short."
+            }
+          ]
+        },
+        {
+          "problem": "The window is the last 2 values and a = [1, 2, 3, 4]. What is out?",
+          "answer": "[1, 3, 5, 7]",
+          "hint": "out[i] = a[i − 1] + a[i] where a[i − 1] exists."
+        },
+        {
+          "problem": "100 elements and a window of 3. How many global reads in total straight from global memory, and how many with shared memory?",
+          "answer": "Direct: 1 + 2 + 3 × 98 = 297. With shared memory: 100.",
+          "hint": "The first two outputs have short windows."
+        },
+        {
+          "problem": "Why is the barrier essential here, when in lesson 7's first example it was only good habit?",
+          "answer": "Thread i now reads shared[i − 1] and shared[i − 2], which other threads write. Without the barrier it might read them before they are written.",
+          "hint": "Whose slots does thread i read?"
+        }
+      ],
+      "application": {
+        "title": "A moving average of daily steps",
+        "setup": "Smooth step counts with a 3-day trailing average: out[i] is the mean of the last 3 days that exist.",
+        "tasks": [
+          {
+            "problem": "steps = [4000, 8000, 6000, 10000]. What are the window sums?",
+            "answer": "[4000, 12000, 18000, 24000]"
+          },
+          {
+            "problem": "Divide each sum by the number of days in its window. What are the averages?",
+            "answer": "[4000, 6000, 6000, 8000]"
+          },
+          {
+            "problem": "With the shared-memory version, how many global reads do the 4 threads make in total?",
+            "answer": "4, one per thread."
+          }
+        ],
+        "code": {
+          "intro": "Part 1 loads, part 2 averages each window.",
+          "lines": [
+            "a = [4000, 8000, 6000, 10000]",
+            "shared = list(a)    # part 1: load",
+            "out = []",
+            "for i in range(len(a)):    # part 2",
+            "    lo = max(0, i - 2)",
+            "    window = shared[lo:i + 1]",
+            "    out.append(sum(window) // len(window))",
+            "print(out)"
+          ],
+          "output": [
+            "[4000, 6000, 6000, 8000]"
+          ]
+        },
+        "takeaway": "Load once, barrier, reuse from shared memory. Next: the dot product, where all the threads have to combine their results into a single number."
+      }
+    },
+    {
+      "key": "dot",
+      "title": "Dot product: many threads, one answer",
+      "source": "GPU-Puzzles 10, Dot Product (Sasha Rush, MIT licence); Numba-CUDA docs, Shared memory and thread synchronization",
+      "why": {
+        "headline": "Every layer of a neural network is built from dot products",
+        "text": "A dot product multiplies two lists element by element and adds up the results. Every neuron computes one, every attention score is one, and a matrix multiply is a grid of them. The multiplications are independent, which suits threads perfectly. The adding up is the new problem: every thread's result has to meet in a single number. Combining many values into one is called a reduction, and the next five lessons are about doing it well.",
+        "examples": [
+          "neurons",
+          "attention scores",
+          "cosine similarity",
+          "reductions"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Dot product",
+          "text": "a · b = a[0]·b[0] + a[1]·b[1] + … For a = [1, 2, 3] and b = [4, 5, 6] it is 4 + 10 + 18 = 32."
+        },
+        {
+          "term": "Reduction",
+          "text": "Combining many values into one: a sum, a maximum, a count. The opposite of a map, where every output has its own thread."
+        },
+        {
+          "term": "Read-add-write",
+          "text": "out[0] += p looks like one step but is three: read out[0], add p, write out[0] back. Another thread can slip in between."
+        },
+        {
+          "term": "Idle slots",
+          "text": "Shared memory is not cleared before a launch. A slot no thread writes holds whatever was left there, so threads without an element must write 0."
+        },
+        {
+          "term": "Read budget",
+          "text": "Puzzle 10 allows each thread 2 global reads (a[i] and b[i]) and at most 1 global write. Only one thread writes the answer."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Gather in shared memory, finish in one thread",
+          "problem": "a = [1, 2, 3, 4], b = [2, 2, 2, 2] and one block of 8 threads. Walk through the kernel below.",
+          "code": [
+            "TPB = 8",
+            "",
+            "@cuda.jit",
+            "def dot(a, b, out, size):",
+            "    shared = cuda.shared.array(TPB, numba.float32)",
+            "    i = cuda.grid(1)",
+            "    t = cuda.threadIdx.x",
+            "    if i < size:",
+            "        shared[t] = a[i] * b[i]",
+            "    else:",
+            "        shared[t] = 0.0     # idle threads add nothing",
+            "    cuda.syncthreads()",
+            "    if t == 0:",
+            "        total = 0.0",
+            "        for k in range(TPB):",
+            "            total += shared[k]",
+            "        out[0] = total"
+          ],
+          "steps": [
+            "Threads 0 to 3 write their products: shared starts [2, 4, 6, 8].",
+            "Threads 4 to 7 have no element, so they write 0 into slots 4 to 7. Left alone, those slots could hold old values and spoil the sum.",
+            "The barrier: every product is now in shared memory.",
+            "Thread 0 alone adds the 8 slots, 2 + 4 + 6 + 8 + 0 + 0 + 0 + 0 = 20, and writes out[0] = 20. The other threads have nothing left to do."
+          ],
+          "takeaway": "Spread the multiplications over the threads, gather the results in shared memory, let one thread finish. Lesson 11 makes the finish parallel too."
+        },
+        {
+          "title": "Why not let every thread add to out[0]?",
+          "problem": "Two threads both run out[0] += p, one with p = 5 and one with p = 7, and out[0] starts at 0. Show how the answer can come out wrong.",
+          "steps": [
+            "Each thread really does three things: read out[0], add, write out[0].",
+            "Thread A reads 0. Before A writes, thread B also reads 0.",
+            "A writes 0 + 5 = 5. Then B writes 0 + 7 = 7 over it.",
+            "out[0] ends at 7, not 12. With thousands of threads, most of the additions vanish, and the result changes from run to run."
+          ],
+          "takeaway": "Read-add-write on one place by many threads is a race. Gather into separate slots first, then let one thread write."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "a = [1, 2, 3] and b = [4, 5, 6]. What is a · b?",
+          "answer": "32",
+          "hint": "1·4 + 2·5 + 3·6",
+          "variants": [
+            {
+              "problem": "a = [2, 0, 1] and b = [3, 9, 4]. What is a · b?",
+              "answer": "10",
+              "hint": "2·3 + 0·9 + 1·4"
+            }
+          ]
+        },
+        {
+          "problem": "In the worked kernel with size 8, how many global reads and writes does thread 0 make, and how many does thread 5 make?",
+          "answer": "Thread 0: 2 reads (a[0] and b[0]) and 1 write (out[0]). Thread 5: 2 reads and no writes.",
+          "hint": "Only thread 0 writes out."
+        },
+        {
+          "problem": "Why must threads with no element write 0 into their shared slot?",
+          "answer": "Shared memory is not cleared before a launch, and thread 0 adds every slot. An unwritten slot would add whatever value was left there.",
+          "hint": "Which slots does thread 0's loop read?"
+        },
+        {
+          "problem": "A dot product of length 1000 runs in one block of 1024 threads. How many multiplications happen side by side, and how many additions does thread 0 make in its loop?",
+          "answer": "1000 multiplications at once, one per thread with an element. Thread 0 makes 1024 additions one after another, 24 of them adding zeros. That long loop is what lesson 11 removes.",
+          "hint": "Thread 0's loop runs over every slot."
+        }
+      ],
+      "application": {
+        "title": "Which songs are alike?",
+        "setup": "A music app scores each song from 0 to 3 on energy, tempo, mood and vocals. A bigger dot product between two songs' scores means they are more alike.",
+        "tasks": [
+          {
+            "problem": "Song A = [3, 1, 2, 0] and song B = [2, 1, 3, 1]. What is A · B?",
+            "answer": "6 + 1 + 6 + 0 = 13."
+          },
+          {
+            "problem": "Song C = [0, 3, 0, 3]. What is A · C, and is B or C more like A?",
+            "answer": "0 + 3 + 0 + 0 = 3. B is more like A."
+          },
+          {
+            "problem": "One block of 4 threads computes A · B. How many global reads does it make in total?",
+            "answer": "8: two per thread."
+          }
+        ],
+        "code": {
+          "intro": "Part 1 is every thread's multiply; part 2 is thread 0's sum after the barrier.",
+          "lines": [
+            "a = [3, 1, 2, 0]",
+            "b = [2, 1, 3, 1]",
+            "shared = [0] * 4",
+            "for t in range(4):    # part 1: all threads",
+            "    shared[t] = a[t] * b[t]",
+            "# cuda.syncthreads()",
+            "total = 0             # part 2: thread 0",
+            "for k in range(4):",
+            "    total += shared[k]",
+            "print(shared, total)"
+          ],
+          "output": [
+            "[6, 1, 6, 0] 13"
+          ]
+        },
+        "takeaway": "A reduction needs a meeting point, and shared memory is it. Next: 1D convolution, where each block's windows reach into its neighbour's elements."
+      }
+    },
+    {
+      "key": "conv1d",
+      "title": "1D convolution and the halo",
+      "source": "GPU-Puzzles 11, 1D Convolution (Sasha Rush, MIT licence)",
+      "why": {
+        "headline": "Convolution slides a short pattern along a long signal",
+        "text": "A convolution slides a short list of weights, the filter, along a long list, and at every position takes a dot product. Audio filters, image blurs, edge detectors and the convolution layers of vision and speech models all work this way. With many blocks there is a catch: the windows at the end of a block reach into elements that belong to the next block. So each block loads a few extra elements, the halo from lesson 8, now for real.",
+        "examples": [
+          "audio filters",
+          "image blurs",
+          "CNN layers",
+          "the halo"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Convolution (this lesson's kind)",
+          "text": "out[i] = a[i]·b[0] + a[i + 1]·b[1] + a[i + 2]·b[2] + … for a filter b, counting any position past the end of a as 0."
+        },
+        {
+          "term": "Filter",
+          "text": "The short list of weights b. Machine learning also calls it a kernel; in these lessons kernel keeps meaning the GPU function."
+        },
+        {
+          "term": "Zero padding",
+          "text": "Treating positions past the end as 0, so the last few windows come out short instead of reading out of bounds."
+        },
+        {
+          "term": "Tile",
+          "text": "The piece of the input a block copies into shared memory: its own elements plus the halo."
+        },
+        {
+          "term": "Halo",
+          "text": "The extra elements past a block's own that its last windows need. With a filter of length 3, each block needs 2 more after its last element."
+        }
+      ],
+      "worked": [
+        {
+          "title": "A convolution by hand",
+          "problem": "a = [0, 1, 2, 3, 4, 5] and the filter is b = [1, 2, 1]. Find out.",
+          "steps": [
+            "out[0] = 0·1 + 1·2 + 2·1 = 4.",
+            "out[1] = 1·1 + 2·2 + 3·1 = 8, out[2] = 12, out[3] = 16.",
+            "out[4] = 4·1 + 5·2 + 0·1 = 14: the window runs one past the end, which counts as 0.",
+            "out[5] = 5·1 + 0 + 0 = 5.",
+            "out = [4, 8, 12, 16, 14, 5]."
+          ],
+          "takeaway": "Each output is a dot product of the filter with the window starting at i. Check the last windows, where the padding is."
+        },
+        {
+          "title": "Loading the halo",
+          "problem": "Blocks of 8 threads, a filter of length 3 and an array of 16. Which elements does block 1 put in its tile, and which threads load the halo?",
+          "code": [
+            "TPB = 8",
+            "CONV = 3                    # filter length",
+            "TILE = TPB + CONV - 1       # own elements + halo",
+            "@cuda.jit",
+            "def conv(a, b, out, size):",
+            "    sa = cuda.shared.array(TILE, numba.float32)",
+            "    i = cuda.grid(1)",
+            "    t = cuda.threadIdx.x",
+            "    sa[t] = a[i] if i < size else 0.0",
+            "    if t < CONV - 1:                    # halo loaders",
+            "        j = i + TPB",
+            "        sa[TPB + t] = a[j] if j < size else 0.0",
+            "    cuda.syncthreads()",
+            "    if i < size:",
+            "        total = 0.0",
+            "        for k in range(CONV):",
+            "            total += sa[t + k] * b[k]",
+            "        out[i] = total"
+          ],
+          "steps": [
+            "Block 1's threads have i = 8 to 15. Each loads its own a[i] into sa[0] to sa[7].",
+            "Its last output, out[15], needs a[15], a[16] and a[17]. So the tile is a[8] to a[17]: 8 own elements and a halo of 2.",
+            "Threads 0 and 1 do double duty: they also load a[16] and a[17] into sa[8] and sa[9]. Both are past the end of a 16-element array, so they load 0.",
+            "After the barrier, thread t adds sa[t]·b[0] + sa[t + 1]·b[1] + sa[t + 2]·b[2], all from shared memory.",
+            "b is only 3 numbers that every thread reads, so it is read straight from global memory; the GPU's cache serves repeats of it quickly."
+          ],
+          "takeaway": "Tile = own elements + halo, and a few threads load the halo. The barrier comes after every load, halo included."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "a = [1, 2, 3, 4] and the filter is b = [1, 1]. Counting past the end as 0, what is out?",
+          "answer": "[3, 5, 7, 4]",
+          "hint": "out[i] = a[i] + a[i + 1].",
+          "variants": [
+            {
+              "problem": "a = [2, 0, 2, 0] and the filter is b = [1, 3]. Counting past the end as 0, what is out?",
+              "answer": "[2, 6, 2, 0]",
+              "hint": "out[i] = a[i]·1 + a[i + 1]·3."
+            }
+          ]
+        },
+        {
+          "problem": "Blocks of 256 threads and a filter of length 5. How long is each block's tile, and how many threads load a halo element?",
+          "answer": "260, and 4 threads.",
+          "hint": "The halo is one shorter than the filter."
+        },
+        {
+          "problem": "In the worked example, block 0's halo is a[8] and a[9]. Who else loads them, and why is loading them twice acceptable?",
+          "answer": "Block 1 loads them as its own first two elements. That is 2 extra global reads per block of 8; without the tile, each output would read 3 values from global memory.",
+          "hint": "Which block owns elements 8 to 15?"
+        },
+        {
+          "problem": "Why must the barrier come after the halo loads rather than between the own-element loads and the halo loads?",
+          "answer": "Threads 6 and 7 read sa[8] and sa[9], which threads 0 and 1 write as halo. Every write to the tile has to happen before the barrier, or those reads may see old values.",
+          "hint": "Which threads read the halo slots?"
+        }
+      ],
+      "application": {
+        "title": "Blurring a row of pixels",
+        "setup": "A row of pixel brightnesses is blurred with the filter [1, 2, 1], then divided by 4. Past the end counts as 0.",
+        "tasks": [
+          {
+            "problem": "row = [0, 0, 8, 0, 0]. What are the sums before dividing?",
+            "answer": "[8, 16, 8, 0, 0]"
+          },
+          {
+            "problem": "Divide by 4. Which pixel is now brightest, and why did the bright spot move left?",
+            "answer": "[2, 4, 2, 0, 0], so pixel 1. Each window starts at i and looks forward. A real blur centres the window on i, using a[i − 1], a[i] and a[i + 1], with a halo on both sides."
+          },
+          {
+            "problem": "Run in blocks of 4 threads with this filter. How many halo elements does each block load?",
+            "answer": "2."
+          }
+        ],
+        "code": {
+          "intro": "Padding with zeros plays the part of the halo past the end.",
+          "lines": [
+            "row = [0, 0, 8, 0, 0]",
+            "b = [1, 2, 1]",
+            "pad = row + [0, 0]     # zeros past the end",
+            "out = []",
+            "for i in range(len(row)):    # one thread each",
+            "    window = pad[i:i + 3]",
+            "    s = sum(w * f for w, f in zip(window, b))",
+            "    out.append(s // 4)",
+            "print(out)"
+          ],
+          "output": [
+            "[2, 4, 2, 0, 0]"
+          ]
+        },
+        "takeaway": "Load the tile and its halo, barrier, then compute every window from shared memory. Next: summing a block's values as a tree, so thread 0 is not left doing all the adding."
+      }
+    },
+    {
+      "key": "tree-sum",
+      "title": "Tree sums in shared memory",
+      "source": "GPU-Puzzles 12, Prefix Sum (Sasha Rush, MIT licence); Numba-CUDA docs, Shared memory and thread synchronization",
+      "why": {
+        "headline": "Halve the work every round: 1024 numbers summed in 10 steps",
+        "text": "In lesson 9, thread 0 added every slot by itself while the rest of the block sat idle. A tree sum shares the adding out: each round, half of the remaining threads each add a pair of values. 8 values take 3 rounds and 1024 take 10. The same pattern finds the maximum and the sum inside softmax, the mean inside layer norm, and the total of every loss you will ever compute on a GPU.",
+        "examples": [
+          "softmax",
+          "layer norm",
+          "loss totals",
+          "log2 n rounds"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Tree reduction",
+          "text": "Pair the values up, add each pair, then repeat with the sums. Each round halves how many values are left."
+        },
+        {
+          "term": "Stride",
+          "text": "How far apart the two values added in a round are. It starts at half the block and halves every round: 4, 2, 1 for 8 threads."
+        },
+        {
+          "term": "log2 n",
+          "text": "How many times you halve n to reach 1: log2 8 = 3, log2 1024 = 10. A tree sum of n values takes log2 n rounds."
+        },
+        {
+          "term": "One total per block",
+          "text": "Puzzle 12 has each block write its total to out[block number]. A second small launch, the CPU, or lesson 13's atomics combines those totals."
+        },
+        {
+          "term": "A barrier every round",
+          "text": "Each round reads sums written in the round before, so every round ends with cuda.syncthreads(), reached by all the block's threads."
+        }
+      ],
+      "worked": [
+        {
+          "title": "A tree sum, round by round",
+          "problem": "One block of 8 threads, a = [3, 1, 4, 1, 5, 9, 2, 6]. Follow shared memory through the kernel below.",
+          "code": [
+            "TPB = 8",
+            "",
+            "@cuda.jit",
+            "def block_sum(a, out, size):",
+            "    shared = cuda.shared.array(TPB, numba.float32)",
+            "    i = cuda.grid(1)",
+            "    t = cuda.threadIdx.x",
+            "    shared[t] = a[i] if i < size else 0.0",
+            "    cuda.syncthreads()",
+            "    stride = TPB // 2",
+            "    while stride > 0:",
+            "        if t < stride:",
+            "            shared[t] += shared[t + stride]",
+            "        cuda.syncthreads()      # outside the if",
+            "        stride //= 2",
+            "    if t == 0:",
+            "        out[cuda.blockIdx.x] = shared[0]"
+          ],
+          "steps": [
+            "Load: shared = [3, 1, 4, 1, 5, 9, 2, 6].",
+            "Stride 4: threads 0 to 3 each add the slot 4 away. Slots 0 to 3 become [8, 10, 6, 7]; slots 4 to 7 are no longer needed.",
+            "Stride 2: threads 0 and 1 add the slot 2 away: [14, 17].",
+            "Stride 1: thread 0 adds slot 1: 31. Thread 0 writes out[0] = 31, and 3 + 1 + 4 + 1 + 5 + 9 + 2 + 6 = 31.",
+            "Every thread goes round the while loop the same number of times, so every thread reaches every barrier, even the ones with nothing to add."
+          ],
+          "takeaway": "Halve the stride, add, barrier, repeat: log2 n rounds."
+        },
+        {
+          "title": "Same work, fewer steps",
+          "problem": "Compare one thread summing 1024 values with a tree sum of them: how many additions, and how many steps one after another?",
+          "steps": [
+            "One thread: 1023 additions, each waiting for the last: 1023 steps.",
+            "Tree: 512 + 256 + … + 2 + 1 = 1023 additions as well.",
+            "But each round's additions happen side by side, so the tree takes only 10 steps."
+          ],
+          "takeaway": "A tree does not do less adding; it does the adding side by side. Parallel speed is about how many steps must happen in a row."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "Tree-sum [2, 7, 1, 8] with strides 2 then 1. What are the first slots after each round?",
+          "answer": "[3, 15], then [18].",
+          "hint": "Stride 2: slot 0 adds slot 2, slot 1 adds slot 3.",
+          "variants": [
+            {
+              "problem": "Tree-sum [4, 0, 3, 1, 2, 2, 1, 5] with strides 4, 2 and 1. What are the first slots after each round?",
+              "answer": "[6, 2, 4, 6], then [10, 8], then [18].",
+              "hint": "Stride 4: slot t adds slot t + 4."
+            }
+          ]
+        },
+        {
+          "problem": "A block of 256 threads tree-sums its values. How many rounds, and how many threads add in the first round?",
+          "answer": "8 rounds; 128 threads in the first.",
+          "hint": "Halve 256 until you reach 1."
+        },
+        {
+          "problem": "Someone moves cuda.syncthreads() inside if t < stride. What goes wrong?",
+          "answer": "Threads with t ≥ stride skip the barrier while the others wait at it. A barrier not every thread reaches is undefined: the block can hang or read sums that are not written yet.",
+          "hint": "Which threads reach the barrier now?"
+        },
+        {
+          "problem": "An array of 20 elements in blocks of 8. How many entries does out have, and what is the last one?",
+          "answer": "3. out[2] = a[16] + a[17] + a[18] + a[19], since threads past the end loaded 0.",
+          "hint": "Round 20 ÷ 8 up."
+        }
+      ],
+      "application": {
+        "title": "A week of spending",
+        "setup": "8 days of spending in dollars, [12, 0, 5, 30, 8, 8, 0, 17], summed by one block of 8 threads.",
+        "tasks": [
+          {
+            "problem": "After the stride-4 round, what are slots 0 to 3?",
+            "answer": "[20, 8, 5, 47]"
+          },
+          {
+            "problem": "After the stride-2 and stride-1 rounds, what is the total?",
+            "answer": "[25, 55], then 80."
+          },
+          {
+            "problem": "A year of 365 days in one block of 512 threads: how many rounds?",
+            "answer": "9, since 512 = 2 multiplied by itself 9 times."
+          }
+        ],
+        "code": {
+          "intro": "Within a round, a thread reads only slots no other thread is writing, so running the threads one by one gives the same answer.",
+          "lines": [
+            "s = [12, 0, 5, 30, 8, 8, 0, 17]",
+            "stride = len(s) // 2",
+            "while stride > 0:",
+            "    for t in range(stride):   # side by side",
+            "        s[t] += s[t + stride]",
+            "    # cuda.syncthreads()",
+            "    print(s[:stride])",
+            "    stride //= 2"
+          ],
+          "output": [
+            "[20, 8, 5, 47]",
+            "[25, 55]",
+            "[80]"
+          ]
+        },
+        "takeaway": "Tree sums turn n − 1 steps into log2 n. Next: summing many rows at once, one block per row."
+      }
+    },
+    {
+      "key": "axis-sum",
+      "title": "Summing along an axis: one block per row",
+      "source": "GPU-Puzzles 13, Axis Sum (Sasha Rush, MIT licence)",
+      "why": {
+        "headline": "Models work on batches: many rows, each reduced on its own",
+        "text": "Data on a GPU usually comes as a table: a batch of sentences, a batch of images, one row of scores per example. Softmax sums each row, layer norm averages each row, and a loss is computed per example before being averaged. The trick is to give every row its own block. The tree sum from lesson 11 then runs in all the blocks at once, and each block's number says which row it owns.",
+        "examples": [
+          "softmax over rows",
+          "layer norm",
+          "per-example loss",
+          "NumPy's sum(axis=1)"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Axis",
+          "text": "A direction in a 2D array. Axis 0 runs down the rows, axis 1 runs along a row. Summing along axis 1 gives one total per row."
+        },
+        {
+          "term": "Batch",
+          "text": "Several independent examples handled together. A batch of 4 rows of 6 values is a 4 × 6 array."
+        },
+        {
+          "term": "A grid of blocks, one per row",
+          "text": "Launch with blocks per grid (1, BATCH). Then cuda.blockIdx.y runs from 0 to BATCH − 1 and names the row, matching lesson 6's rule that y runs down."
+        },
+        {
+          "term": "Row-major order",
+          "text": "a[r, c] is stored at position r × width + c, so a row's elements sit next to each other in memory. Threads 0, 1, 2 of a block then read neighbouring addresses, which a later lesson shows is the fast way."
+        },
+        {
+          "term": "Block-stride loop",
+          "text": "When a row is longer than the block, thread t first adds elements t, t + blockDim, t + 2·blockDim and so on by itself, then the tree sums the partial sums."
+        }
+      ],
+      "worked": [
+        {
+          "title": "Four rows, four blocks",
+          "problem": "a is 4 × 6 holding 0 to 23 in order, so row 2 is [12, 13, 14, 15, 16, 17]. Launch 4 blocks of 8 threads. What does block 2 do?",
+          "code": [
+            "TPB = 8",
+            "",
+            "@cuda.jit",
+            "def axis_sum(a, out, size):",
+            "    shared = cuda.shared.array(TPB, numba.float32)",
+            "    row = cuda.blockIdx.y           # this block's row",
+            "    t = cuda.threadIdx.x",
+            "    shared[t] = a[row, t] if t < size else 0.0",
+            "    cuda.syncthreads()",
+            "    stride = TPB // 2",
+            "    while stride > 0:",
+            "        if t < stride:",
+            "            shared[t] += shared[t + stride]",
+            "        cuda.syncthreads()",
+            "        stride //= 2",
+            "    if t == 0:",
+            "        out[row, 0] = shared[0]",
+            "axis_sum[(1, 4), TPB](a, out, 6)    # 4 rows of 6"
+          ],
+          "steps": [
+            "cuda.blockIdx.y = 2, so the block owns row 2.",
+            "Threads 0 to 5 load 12 to 17; threads 6 and 7 load 0.",
+            "The tree from lesson 11 adds the 8 slots in 3 rounds: 87.",
+            "Thread 0 writes out[2, 0] = 87. Blocks 0, 1 and 3 do the same for their rows at the same time."
+          ],
+          "takeaway": "The block number picks the row, the thread number picks the element, and the tree does the rest."
+        },
+        {
+          "title": "When a row is longer than the block",
+          "problem": "A row of 1000 values and a block of 256 threads. How can 256 threads sum 1000 values?",
+          "steps": [
+            "Each thread first adds up a few values by itself, stepping by the block size: thread t takes elements t, t + 256, t + 512 and t + 768, as long as they are below 1000.",
+            "Threads 0 to 231 take 4 values each. Threads 232 to 255 take 3, because 232 + 768 = 1000 is past the end.",
+            "Each thread writes its partial sum to shared memory, and the tree sums the 256 partial sums in 8 rounds."
+          ],
+          "takeaway": "Loop first, then tree: one block size can reduce a row of any length."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "a has rows [1, 2, 3] and [4, 5, 6]. What is the sum along axis 1, and along axis 0?",
+          "answer": "Axis 1: [6, 15]. Axis 0: [5, 7, 9].",
+          "hint": "Axis 1 adds along each row.",
+          "variants": [
+            {
+              "problem": "a has rows [2, 0], [1, 1] and [3, 4]. What is the sum along axis 1, and along axis 0?",
+              "answer": "Axis 1: [2, 2, 7]. Axis 0: [6, 5].",
+              "hint": "Axis 0 adds down each column."
+            }
+          ]
+        },
+        {
+          "problem": "A batch of 64 rows of 200 values, one block of 256 threads per row. How many blocks, and how many threads per block load a 0?",
+          "answer": "64 blocks; 56 threads per block.",
+          "hint": "256 − 200."
+        },
+        {
+          "problem": "Why does the kernel take the row from cuda.blockIdx.y rather than from cuda.grid(2)?",
+          "answer": "Every thread of a block works on the same row, so the row is just the block's number. Inside the block, cuda.threadIdx.x picks the element.",
+          "hint": "Do two threads of one block ever work on different rows?"
+        },
+        {
+          "problem": "With 1000 values, 256 threads and the block-stride loop, which elements does thread 240 add before the tree?",
+          "answer": "240, 496 and 752: three of them, since 1008 is past the end.",
+          "hint": "Add 256 until you pass 999."
+        }
+      ],
+      "application": {
+        "title": "Average quiz score per student",
+        "setup": "3 students each took 4 quizzes scored out of 10, stored one row per student: [7, 9, 8, 10], [5, 6, 4, 9] and [10, 10, 9, 7].",
+        "tasks": [
+          {
+            "problem": "What are the row sums?",
+            "answer": "[34, 24, 36]"
+          },
+          {
+            "problem": "What is each student's average?",
+            "answer": "8.5, 6 and 9."
+          },
+          {
+            "problem": "Launching one block of 4 threads per student, what is blocks per grid, and which block gets student 1?",
+            "answer": "(1, 3). The block with cuda.blockIdx.y = 1."
+          }
+        ],
+        "code": {
+          "intro": "The outer loop plays the blocks, the inner one the tree in each block.",
+          "lines": [
+            "a = [[7, 9, 8, 10],",
+            "     [5, 6, 4, 9],",
+            "     [10, 10, 9, 7]]",
+            "for row in range(3):       # one block each",
+            "    s = list(a[row])       # load to shared",
+            "    stride = 2",
+            "    while stride > 0:      # tree sum",
+            "        for t in range(stride):",
+            "            s[t] += s[t + stride]",
+            "        stride //= 2",
+            "    print(row, s[0], s[0] / 4)"
+          ],
+          "output": [
+            "0 34 8.5",
+            "1 24 6.0",
+            "2 36 9.0"
+          ]
+        },
+        "takeaway": "One block per row turns one reduction into a whole batch of them. Next: atomics, for when threads in different blocks must add into the same place."
+      }
+    },
+    {
+      "key": "atomics",
+      "title": "Atomics: when threads must write to the same place",
+      "source": "Numba-CUDA docs, Supported atomic operations; GPU-Puzzles 10 for the race they fix",
+      "why": {
+        "headline": "Some answers cannot be split into private slots",
+        "text": "A histogram counts how many values fall into each bin, and thousands of threads may want the same bin at once. Lesson 9 showed that a plain bins[k] += 1 loses updates. An atomic add makes the read, the add and the write one step that nothing can interrupt, so no update is lost. GPUs use atomics to build histograms, count tokens, combine the totals of many blocks and hand out places in a shared list.",
+        "examples": [
+          "histograms",
+          "token counts",
+          "combining block totals",
+          "cuda.atomic.add"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Atomic operation",
+          "text": "A read-modify-write that the hardware does as one step: no other thread can touch that address in the middle of it."
+        },
+        {
+          "term": "cuda.atomic.add(arr, idx, val)",
+          "text": "Adds val to arr[idx] atomically and returns the value arr[idx] held just before. cuda.atomic.max and cuda.atomic.min work the same way."
+        },
+        {
+          "term": "Histogram",
+          "text": "A count per bin. For scores in bins of width 10, bin k counts the scores from 10k to 10k + 9, and a score's bin is the score divided by 10, remainder dropped."
+        },
+        {
+          "term": "Contention",
+          "text": "Threads that hit the same address are served one at a time. One counter hit by a million threads is slow; many counters, or fewer atomics, spread the load."
+        },
+        {
+          "term": "No fixed order",
+          "text": "Atomics promise no update is lost, not which goes first. Float addition rounds slightly differently in a different order, so float totals built with atomics can differ in the last digits between runs."
+        }
+      ],
+      "worked": [
+        {
+          "title": "A histogram",
+          "problem": "values = [3, 17, 12, 5, 19, 11], one thread each, bins of width 10. Walk through the kernel below.",
+          "code": [
+            "@cuda.jit",
+            "def histogram(values, bins, size):",
+            "    i = cuda.grid(1)",
+            "    if i < size:",
+            "        k = values[i] // 10          # the bin",
+            "        cuda.atomic.add(bins, k, 1)"
+          ],
+          "steps": [
+            "3 and 5 go to bin 0; 17, 12, 19 and 11 go to bin 1.",
+            "Four threads add 1 to bins[1], possibly at the same moment. The hardware lines the atomic adds up one after another, so none is lost.",
+            "bins = [2, 4]. With a plain bins[k] += 1, bins[1] could end anywhere from 1 to 4.",
+            "bins must hold zeros before the launch, since the kernel only adds to it."
+          ],
+          "takeaway": "When threads must update the same place, make the update atomic."
+        },
+        {
+          "title": "Combining block totals",
+          "problem": "Lesson 11's tree sum leaves one total per block. Finish the whole sum in the same launch.",
+          "code": [
+            "# the last lines of block_sum from lesson 11, changed:",
+            "if t == 0:",
+            "    cuda.atomic.add(out, 0, shared[0])"
+          ],
+          "steps": [
+            "Each block's thread 0 adds its block total into out[0] atomically, instead of writing out[block].",
+            "With 1000 blocks of 256 threads, that is 1000 atomic adds to one address rather than 256,000: the tree did most of the work inside each block.",
+            "out[0] must be zeroed before the launch.",
+            "The blocks finish in no fixed order, so a float total may differ in its last digits from run to run."
+          ],
+          "takeaway": "Reduce inside each block with shared memory, then combine the blocks with one atomic each."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "c[0] = 0. One thread runs cuda.atomic.add(c, 0, 5) and another runs cuda.atomic.add(c, 0, 7). What is c[0] afterwards, and what do the two calls return?",
+          "answer": "c[0] = 12. Whichever goes first gets 0 back; the other gets the first one's amount: 5 if the +5 went first, 7 if the +7 did.",
+          "hint": "An atomic add returns the value from just before it."
+        },
+        {
+          "problem": "Scores [45, 52, 58, 61, 49, 70] go into bins of width 10. What are the counts in bins 4 to 7?",
+          "answer": "[2, 2, 1, 1]",
+          "hint": "Divide each score by 10 and drop the remainder.",
+          "variants": [
+            {
+              "problem": "Scores [31, 39, 40, 33, 47, 50] go into bins of width 10. What are the counts in bins 3 to 5?",
+              "answer": "[3, 2, 1]",
+              "hint": "Divide each score by 10 and drop the remainder."
+            }
+          ]
+        },
+        {
+          "problem": "A million threads each atomically add 1 to one counter. Why is that slow, and what is faster?",
+          "answer": "They are served one at a time at that one address. Faster: sum inside each block first, with a tree in shared memory, then make one atomic add per block.",
+          "hint": "Contention."
+        },
+        {
+          "problem": "Why can a float sum built with atomics differ in its last digit between two runs, when an integer count never does?",
+          "answer": "The additions happen in a different order each run, and float addition rounds: (a + b) + c can come out slightly different from a + (b + c). Integer addition is exact in any order.",
+          "hint": "What changes from run to run?"
+        }
+      ],
+      "application": {
+        "title": "Counting words by length",
+        "setup": "Count how many words of each length appear in \"the cat sat on a warm mat\", one thread per word, with an atomic add into bins indexed by length.",
+        "tasks": [
+          {
+            "problem": "What are the counts for lengths 1 to 4?",
+            "answer": "[1, 1, 4, 1]"
+          },
+          {
+            "problem": "Which bin do the most threads hit, and how many?",
+            "answer": "Length 3, hit by 4 threads (the, cat, sat, mat)."
+          },
+          {
+            "problem": "With a plain += instead of an atomic add, what is the smallest count the length-3 bin could end at?",
+            "answer": "1: all four threads read 0 before any of them writes."
+          }
+        ],
+        "code": {
+          "intro": "Python runs one thread at a time, so its += is never interrupted. On the GPU, this line needs to be an atomic add.",
+          "lines": [
+            "words = \"the cat sat on a warm mat\".split()",
+            "bins = [0] * 5",
+            "for w in words:         # one thread each",
+            "    bins[len(w)] += 1   # atomic on a GPU",
+            "print(bins[1:])"
+          ],
+          "output": [
+            "[1, 1, 4, 1]"
+          ]
+        },
+        "takeaway": "Atomics make shared counters safe; keep contention low by reducing inside blocks first. Next: matrix multiply, where every idea so far comes together."
+      }
+    },
+    {
+      "key": "matmul",
+      "title": "Matrix multiply, naive then tiled",
+      "source": "GPU-Puzzles 14, Matrix Multiply (Sasha Rush, MIT licence); Simon Boehm, How to Optimize a CUDA Matmul Kernel, kernels 1 and 3",
+      "why": {
+        "headline": "Matrix multiply is most of the arithmetic in every neural network",
+        "text": "A network layer multiplies a batch of inputs by a weight matrix, and attention multiplies matrices twice more. So GPUs, and libraries like cuBLAS, are built around making matrix multiply fast. The naive kernel gives every output its own thread, which computes one dot product straight from global memory. The tiled kernel has each block load square tiles of both matrices into shared memory and reuse them, cutting global reads by the width of a tile. Simon Boehm's worklog, a few lessons on, starts from exactly these two kernels.",
+        "examples": [
+          "linear layers",
+          "attention",
+          "cuBLAS",
+          "tiling"
+        ]
+      },
+      "refresher": [
+        {
+          "term": "Matrix product",
+          "text": "C = A × B, with A of size n × k and B of size k × m. C[i, j] is the dot product of row i of A with column j of B, and C is n × m."
+        },
+        {
+          "term": "One thread per output",
+          "text": "The thread for C[row, col] makes k multiplications and reads k values from A and k from B, all from global memory."
+        },
+        {
+          "term": "Reuse",
+          "text": "Row i of A is needed by every output in row i of C, so m threads read the same values. Tiling removes that repeated reading."
+        },
+        {
+          "term": "Tile",
+          "text": "A T × T square piece of a matrix. A block of T × T threads loads one tile of A and one of B into shared memory, uses both, then moves on to the next pair."
+        },
+        {
+          "term": "Phase",
+          "text": "One pair of tiles. The block walks along k in steps of T: k ÷ T phases, each with a barrier after loading and another after using."
+        }
+      ],
+      "worked": [
+        {
+          "title": "The naive kernel",
+          "problem": "A = {m:1,2;3,4} and B = {m:5,6;7,8}. Find C = A × B, and count what one thread reads.",
+          "code": [
+            "@cuda.jit",
+            "def matmul_naive(A, B, C, n, k, m):",
+            "    col, row = cuda.grid(2)",
+            "    if row < n and col < m:",
+            "        total = 0.0",
+            "        for p in range(k):",
+            "            total += A[row, p] * B[p, col]",
+            "        C[row, col] = total"
+          ],
+          "steps": [
+            "C[0, 0] = row 0 of A · column 0 of B = 1·5 + 2·7 = 19.",
+            "C[0, 1] = 1·6 + 2·8 = 22, C[1, 0] = 3·5 + 4·7 = 43, C[1, 1] = 3·6 + 4·8 = 50.",
+            "So C = {m:19,22;43,50}, computed by 4 threads, one per output.",
+            "Each thread reads 2 values from global memory per pass of its loop: 2k reads. Threads in the same row of C read the very same row of A."
+          ],
+          "takeaway": "Naive matmul is a grid of dot products, with every thread reading its own copy of shared data."
+        },
+        {
+          "title": "The tiled kernel",
+          "problem": "A and B are 32 × 32 and T = 16, so the grid is 2 × 2 blocks of 16 × 16 threads. Follow the block that computes the top-left 16 × 16 of C.",
+          "code": [
+            "T = 16    # n, k and m must be multiples of T here",
+            "@cuda.jit",
+            "def matmul_tiled(A, B, C, k):",
+            "    sA = cuda.shared.array((T, T), numba.float32)",
+            "    sB = cuda.shared.array((T, T), numba.float32)",
+            "    col, row = cuda.grid(2)",
+            "    tx, ty = cuda.threadIdx.x, cuda.threadIdx.y",
+            "    total = 0.0",
+            "    for s in range(0, k, T):        # one pair of tiles",
+            "        sA[ty, tx] = A[row, s + tx]",
+            "        sB[ty, tx] = B[s + ty, col]",
+            "        cuda.syncthreads()          # tiles loaded",
+            "        for p in range(T):",
+            "            total += sA[ty, p] * sB[p, tx]",
+            "        cuda.syncthreads()          # tiles used up",
+            "    C[row, col] = total"
+          ],
+          "steps": [
+            "Phase s = 0: each thread copies one element of A and one of B. Together the block holds the top-left tile of A and the top-left tile of B.",
+            "Barrier. Each thread adds 16 products from shared memory to its running total.",
+            "Barrier again, so no thread loads the next tiles over ones another thread is still reading.",
+            "Phase s = 16 loads the next tile along A's rows and the next tile down B's columns, and adds 16 more products. The total is now the full dot product of length 32.",
+            "Each thread made 2 global reads per phase, 4 in all, instead of the naive 2 × 32 = 64: 16 times fewer, the tile width.",
+            "To fit the card the guards are left out, so this version needs n, k and m to be multiples of 16. Practice 4 puts them back."
+          ],
+          "takeaway": "Tiling divides global reads by T. Two barriers per phase: one after loading, one before the next load."
+        }
+      ],
+      "practice": [
+        {
+          "problem": "Multiply {m:1,0;2,1} × {m:3,1;1,2}.",
+          "answer": "{m:3,1;7,4}",
+          "hint": "Entry (i, j) is row i of the first · column j of the second.",
+          "variants": [
+            {
+              "problem": "Multiply {m:2,1;0,3} × {m:1,4;2,0}.",
+              "answer": "{m:4,8;6,0}",
+              "hint": "Entry (i, j) is row i of the first · column j of the second."
+            }
+          ]
+        },
+        {
+          "problem": "A is 64 × 128 and B is 128 × 32. What size is C, how many threads does the naive kernel use, and how many multiplications does each make?",
+          "answer": "C is 64 × 32, so 2048 threads, each making 128 multiplications.",
+          "hint": "The inner sizes match and drop out."
+        },
+        {
+          "problem": "With k = 1024 and T = 32, how many global reads does one thread make in the naive kernel and in the tiled one?",
+          "answer": "Naive: 2048. Tiled: 32 phases × 2 = 64, which is 32 times fewer.",
+          "hint": "The tiled kernel reads 2 values per phase."
+        },
+        {
+          "problem": "The tiled kernel here needs n, k and m to be multiples of T. How do you lift that?",
+          "answer": "When loading, store 0 in the shared tile if the element is outside A (row ≥ n or s + tx ≥ k) or outside B (s + ty ≥ k or col ≥ m). Keep both barriers outside any if, and write C[row, col] only when row < n and col < m.",
+          "hint": "The same trick as lesson 9's idle threads."
+        }
+      ],
+      "application": {
+        "title": "A tiny neural network layer",
+        "setup": "A layer turns 2 inputs into 3 outputs: outputs = X × W, with W = {m:1,0,2;0,1,1}. A batch of 2 examples is stored as the rows of X = {m:1,2;3,0}.",
+        "tasks": [
+          {
+            "problem": "What size is the output, and what are its rows?",
+            "answer": "2 × 3: [1, 2, 4] and [3, 0, 6]."
+          },
+          {
+            "problem": "With the naive kernel, how many threads run, and how many global reads does each make?",
+            "answer": "6 threads, each reading 2 values of X and 2 of W: 4 reads."
+          },
+          {
+            "problem": "A real layer: a batch of 256 with 4096 inputs and 4096 outputs. How many multiply-adds is that?",
+            "answer": "256 × 4096 × 4096 ≈ 4.3 billion."
+          }
+        ],
+        "code": {
+          "intro": "The two outer loops play the 2D grid of threads; the inner loop is each thread's dot product.",
+          "lines": [
+            "X = [[1, 2], [3, 0]]",
+            "W = [[1, 0, 2], [0, 1, 1]]",
+            "for i in range(2):          # thread (i, j)",
+            "    row = []",
+            "    for j in range(3):",
+            "        total = 0",
+            "        for p in range(2):",
+            "            total += X[i][p] * W[p][j]",
+            "        row.append(total)",
+            "    print(row)"
+          ],
+          "output": [
+            "[1, 2, 4]",
+            "[3, 0, 6]"
+          ]
+        },
+        "takeaway": "Every idea so far meets here: 2D grids, guards, shared tiles, barriers and counting reads. Next: timing kernels honestly, then Simon Boehm's worklog takes this kernel most of the way to cuBLAS speed, one change at a time."
+      }
+    }
+  ]
+}

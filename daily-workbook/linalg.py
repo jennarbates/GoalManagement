@@ -1,12 +1,14 @@
-"""Maths, machine learning and EMT lessons, one of each per workbook.
+"""Maths, machine learning, EMT and kernel programming lessons, one of each per workbook.
 
-Three tracks run side by side, each with its own lesson file:
+Four tracks run side by side, each with its own lesson file:
 
   maths   linalg_lessons.json   linear algebra, then calculus and probability,
                                 each paired with a use in computer science
   ml      ml_lessons.json       machine learning from nothing
   emt     emt_lessons.json      emergency medical technician course, one small
                                 idea per workbook
+  kernels kernel_lessons.json   GPU kernel programming in Python with Numba,
+                                after GPU-Puzzles, then matmul and MLIR-AIR
 
 A lesson is printed as four pages:
 
@@ -16,6 +18,14 @@ A lesson is printed as four pages:
                 each with tick boxes: missed, hard, got it
   4. apply      a small task that puts the idea to work, and a few lines of
                 Python to run at the computer
+
+A worked example may carry "code": lines of a program printed as written
+(the kernels track shows its real Numba kernels this way). It is not run.
+
+A worked example, practice problem or application task may carry "visual":
+a drawing spec for cs311_visuals.render (graphs, matchings, intervals,
+arrays, trees, tables), and a practice problem or task may set "lines", how
+many lines to leave for writing (proofs need more than the default).
 
 A lesson with a "coloring" entry gets two more pages: a line drawing to colour
 in (see coloring()), then a guide to why the picture matters and what each
@@ -98,6 +108,24 @@ TRACKS = {
                          "Something you saw on a real call or on television counts.",
         "ideas_title": "The ideas, from scratch",
         "apply_label": "on a call",
+    },
+    "kernels": {
+        "file": "kernel_lessons.json",
+        "subject": "kernel programming",
+        "start": 4,
+        "intro_note": "What it is for, then every idea from nothing. Python plays the GPU until lesson 5; after that, your RTX 2060 does.",
+        "recall_prompt": "Before reading on: what do you already know or guess about this? A guess counts.",
+        "ideas_title": "The ideas, from scratch",
+        "apply_label": "at the GPU",
+    },
+    "algorithms": {
+        "file": "algorithms_lessons.json",
+        "subject": "algorithms",
+        "start": 4,
+        "intro_note": "CS311, one skill at a time: what it is for, every idea from nothing, then the exact kind of question the homework asks.",
+        "recall_prompt": "Before reading on: what do you already know or guess about this? A half-remembered rule counts.",
+        "ideas_title": "The ideas, from scratch",
+        "apply_label": "homework style",
     },
 }
 

@@ -16,7 +16,10 @@ Run it with the venv Python so MLX is available:
     ../.venv/bin/python print_batch.py --rebuild 5      # redo workbook 5 (same content)
     ../.venv/bin/python print_batch.py --convert-only   # just (re)convert the queued PDFs
 
-Output: workbooks/print_queue/NNN.pclm plus manifest.json listing them.
+Each workbook is several topic books (see coloring.BOOKS), so each one
+becomes several print files.
+
+Output: workbooks/print_queue/NNN-<book>.pclm plus manifest.json listing them.
 """
 
 import argparse
@@ -28,6 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
+import coloring
 import progression
 
 HERE = Path(__file__).resolve().parent
@@ -42,16 +46,19 @@ RESOLUTION = 300
 STRIP_HEIGHT = 32
 
 
-def pdf_for(n: int) -> Path:
-    return WORKBOOK_DIR / f"workbook-{progression.label(n)}.pdf"
+def pdfs_for(n: int) -> list[Path]:
+    """Workbook n's topic books, in coloring.BOOKS order."""
+    return [p for b in coloring.BOOKS
+            if (p := WORKBOOK_DIR / f"workbook-{progression.label(n)}-{b['key']}.pdf").exists()]
 
 
-def pclm_for(n: int) -> Path:
-    return QUEUE_DIR / f"{progression.label(n)}.pclm"
+def pclm_for(pdf: Path) -> Path:
+    """workbook-005-emt.pdf -> print_queue/005-emt.pclm"""
+    return QUEUE_DIR / (pdf.stem.removeprefix("workbook-") + ".pclm")
 
 
 def queued_numbers() -> list[int]:
-    return sorted(int(f.stem) for f in QUEUE_DIR.glob("*.pclm") if f.stem.isdigit())
+    return sorted({int(f.stem.split("-")[0]) for f in QUEUE_DIR.glob("*.pclm") if f.stem.split("-")[0].isdigit()})
 
 
 def find_gs() -> str:
@@ -77,11 +84,11 @@ def generate(n: int, rebuild: bool = False) -> bool:
     print(f"\n━━ Generating workbook {n} ━━", flush=True)
     cmd = [sys.executable, str(GENERATOR), "--no-open"] + (["--number", str(n)] if rebuild else [])
     r = subprocess.run(cmd, cwd=GENERATOR.parent)
-    return r.returncode == 0 and pdf_for(n).exists()
+    return r.returncode == 0 and bool(pdfs_for(n))
 
 
-def convert(n: int, gs: str) -> Path:
-    src, dst = pdf_for(n), pclm_for(n)
+def convert(src: Path, gs: str) -> Path:
+    dst = pclm_for(src)
     tmp = dst.with_suffix(".pclm.part")
     subprocess.run(
         [gs, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER",
@@ -96,9 +103,11 @@ def convert(n: int, gs: str) -> Path:
 def write_manifest(gs: str) -> None:
     books = []
     for n in queued_numbers():
-        f = pclm_for(n)
-        books.append({"number": n, "file": f.name, "bytes": f.stat().st_size,
-                      "pages": page_count(pdf_for(n), gs) if pdf_for(n).exists() else None})
+        for pdf in pdfs_for(n):
+            f = pclm_for(pdf)
+            if f.exists():
+                books.append({"number": n, "book": pdf.stem.split("-", 2)[2], "file": f.name,
+                              "bytes": f.stat().st_size, "pages": page_count(pdf, gs)})
     manifest = {"generated": datetime.now().isoformat(timespec="seconds"),
                 "format": "application/PCLm", "media": "na_letter_8.5x11in",
                 "workbooks": books}
@@ -136,23 +145,25 @@ def main() -> int:
                       f"workbooks don't build on a missing one")
                 failed.append(n)
                 break
-            if not pdf_for(n).exists():
+            if not pdfs_for(n):
                 print(f"· workbook {n}: no PDF, skipping")
                 continue
-            out = pclm_for(n)
-            if out.exists() and out.stat().st_mtime >= pdf_for(n).stat().st_mtime:
-                print(f"· workbook {n}: print file up to date")
-                continue
-            print(f"⏳ workbook {n}: converting to PCLm in the background", flush=True)
-            jobs[n] = pool.submit(convert, n, gs)
+            for pdf in pdfs_for(n):
+                out = pclm_for(pdf)
+                if out.exists() and out.stat().st_mtime >= pdf.stat().st_mtime:
+                    print(f"· {pdf.stem}: print file up to date")
+                    continue
+                print(f"⏳ {pdf.stem}: converting to PCLm in the background", flush=True)
+                jobs[pdf] = (n, pool.submit(convert, pdf, gs))
 
-        for n, job in jobs.items():
+        for pdf, (n, job) in jobs.items():
             try:
                 f = job.result()
-                print(f"✓ workbook {n}: {f.name} ({f.stat().st_size / 1e6:.1f} MB)")
+                print(f"✓ {pdf.stem}: {f.name} ({f.stat().st_size / 1e6:.1f} MB)")
             except subprocess.CalledProcessError as e:
-                print(f"✗ workbook {n}: conversion failed\n{e.stderr.decode(errors='replace')[-800:]}")
-                failed.append(n)
+                print(f"✗ {pdf.stem}: conversion failed\n{e.stderr.decode(errors='replace')[-800:]}")
+                if n not in failed:
+                    failed.append(n)
 
     write_manifest(gs)
     print(f"\nPrint queue: {QUEUE_DIR}")

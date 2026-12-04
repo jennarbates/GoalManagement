@@ -1,4 +1,4 @@
-"""Check the lessons of every track in linalg.TRACKS (maths, machine learning, EMT).
+"""Check the lessons of every track in linalg.TRACKS (maths, machine learning, EMT, kernels).
 
     python test_linalg_bank.py
 
@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cs311_visuals  # noqa: E402
 import linalg  # noqa: E402
 
 PRACTICE_PER_LESSON = 4
@@ -23,6 +24,8 @@ MIN_TASKS = 3
 MAX_GRID_CARDS = 4        # tasks plus the code card share a two-by-two grid on one page
 MAX_CODE_LINES = 12
 MAX_CODE_WIDTH = 46       # the code card is half a page wide
+MAX_LISTING_LINES = 18    # a worked example's program spans the full card
+MAX_LISTING_WIDTH = 64
 _NUMBERISH = re.compile(r"^[\s\d.+\-−·÷/½()√a-z]*$", re.IGNORECASE)
 
 
@@ -84,6 +87,17 @@ def _check_code(errs: list[str], where: str, code: dict) -> None:
         errs.append(f"{where}: prints {printed.getvalue().splitlines()}, lesson says {code['output']}")
 
 
+def _check_listing(errs: list[str], where: str, lines: list[str]) -> None:
+    """A program printed in a worked example: valid Python that fits the card.
+    It is compiled, not run, since it may need a GPU."""
+    if len(lines) > MAX_LISTING_LINES or max(map(len, lines), default=0) > MAX_LISTING_WIDTH:
+        errs.append(f"{where}: at most {MAX_LISTING_LINES} lines of {MAX_LISTING_WIDTH} characters")
+    try:
+        compile("\n".join(lines), where, "exec")
+    except SyntaxError as e:
+        errs.append(f"{where}: not valid Python: {e}")
+
+
 def check(track: str) -> list[str]:
     errs = []
     lessons = linalg.load_lessons(track)
@@ -114,7 +128,20 @@ def check(track: str) -> list[str]:
             _check_code(errs, f"{name}.application.code", app["code"])
         for where, text in texts:
             _check_tokens(errs, f"{name}.{where}", text)
+        drawn = ([(f"worked[{i}]", w) for i, w in enumerate(lesson["worked"])]
+                 + [(f"practice[{i}]", p) for i, p in enumerate(lesson["practice"])]
+                 + [(f"application.tasks[{i}]", t) for i, t in enumerate(app["tasks"])])
+        for where, item in drawn:
+            if item.get("visual"):
+                try:
+                    cs311_visuals.render(item["visual"])
+                except Exception as e:  # noqa: BLE001
+                    errs.append(f"{name}.{where}.visual: {e}")
+            if "lines" in item and not (isinstance(item["lines"], int) and 1 <= item["lines"] <= 14):
+                errs.append(f"{name}.{where}.lines: a whole number from 1 to 14")
         for i, w in enumerate(lesson["worked"]):
+            if w.get("code"):
+                _check_listing(errs, f"{name}.worked[{i}].code", w["code"])
             if w.get("plot"):
                 try:
                     linalg.plot(w["plot"])
