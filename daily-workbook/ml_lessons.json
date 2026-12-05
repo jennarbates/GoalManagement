@@ -1,0 +1,535 @@
+{
+  "lessons": [
+    {
+      "key": "what-is-learning",
+      "title": "What machine learning is",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "Writing a program by showing it examples instead of rules",
+        "text": "Nobody can write down the rules for spotting spam: there are too many kinds, and they change every week. So instead of rules, you give a program thousands of emails already marked spam or not spam and let it find the pattern itself. That is all machine learning is: a formula with some adjustable numbers in it, and a procedure that tunes those numbers until the formula's answers match the examples. A language model is the same idea with billions of adjustable numbers.",
+        "examples": ["spam filters", "price prediction", "recommendations", "language models"]
+      },
+      "refresher": [
+        {"term": "Example", "text": "One row of data. For a house: its size and the price it sold for."},
+        {"term": "Feature and label", "text": "The feature, written x, is what you know going in (the size). The label, written y, is what you want to predict (the price). An example is a pair (x, y)."},
+        {"term": "Training set", "text": "All the examples whose labels you already know. The number of examples is written m."},
+        {"term": "Model", "text": "A formula that turns x into a guess for y. It is written h(x), h for hypothesis. A simple one is h(x) = θ₀ + θ₁x: a straight line."},
+        {"term": "Parameters", "text": "The adjustable numbers in the model, here θ₀ and θ₁ (θ is the Greek letter theta). Learning means choosing the parameters. Nothing else about the model changes."},
+        {"term": "Regression and classification", "text": "If the label is a number (a price), the task is regression. If the label is a category (spam or not spam), it is classification."},
+        {"term": "Supervised learning", "text": "Learning from examples that come with labels. Everything in the first part of this course is supervised."}
+      ],
+      "worked": [
+        {
+          "title": "Reading a dataset and trying two models",
+          "problem": "Three houses were sold. Size is in thousands of square feet, price in hundreds of thousands of dollars. {t:size x,1,2,3;price y,2,3,4} Compare model A, h(x) = 1 + x, with model B, h(x) = 2x.",
+          "plot": {"range": [0, 5, 0, 7], "x_label": "size", "y_label": "price", "points": [[1, 2], [2, 3], [3, 4]], "lines": [{"from": [0, 1], "to": [4, 5], "label": "A"}, {"from": [0, 0], "to": [3, 6], "label": "B", "dashed": true}]},
+          "steps": [
+            "Name the parts. The feature x is size, the label y is price, and there are m = 3 examples. The label is a number, so this is regression.",
+            "Model A's guesses: put each size into 1 + x. Sizes 1, 2, 3 give 2, 3, 4.",
+            "Model A's errors (guess minus real price): 2 − 2, 3 − 3, 4 − 4. All 0. The line passes through every dot.",
+            "Model B's guesses: 2x gives 2, 4, 6. Errors: 2 − 2 = 0, 4 − 3 = 1, 6 − 4 = 2. It gets worse as houses get bigger.",
+            "So A's parameters (θ₀ = 1, θ₁ = 1) fit this data better than B's (θ₀ = 0, θ₁ = 2).",
+            "Use the better model on a house nobody has sold yet, size 4: h(4) = 1 + 4 = 5, so about $500,000."
+          ],
+          "takeaway": "Both models are the same formula, θ₀ + θ₁x. Only the parameters differ. Learning is the job of finding the good ones automatically, which the next two lessons build."
+        }
+      ],
+      "practice": [
+        {"problem": "A dataset lists hours studied and exam score for 50 students. You want to predict the score from the hours. Name the feature, the label and m. Is it regression or classification?", "answer": "Feature: hours studied. Label: exam score. m = 50. Regression, because a score is a number.", "hint": "The label is the thing you are trying to predict."},
+        {"problem": "Regression or classification? (a) Tomorrow's temperature. (b) Whether an email is spam. (c) Which digit, 0 to 9, a photo shows. (d) The price of a house.", "answer": "(a) regression, (b) classification, (c) classification, (d) regression.", "hint": "Number or category? Digits here are ten categories, not amounts."},
+        {"problem": "A model is h(x) = 3 + 2x. What are its parameters? What does it predict for x = 0, x = 1 and x = 4?", "answer": "θ₀ = 3 and θ₁ = 2. Predictions: 3, 5 and 11.", "hint": "θ₀ stands alone, θ₁ multiplies x."},
+        {"problem": "Data: {t:x,1,2,3;y,4,6,8} Find the errors of h(x) = 2 + 2x and of h(x) = 3x. Which fits better?", "answer": "2 + 2x guesses 4, 6, 8: errors 0, 0, 0. 3x guesses 3, 6, 9: errors −1, 0, 1. The first fits perfectly.", "hint": "Error = guess minus the real y, once per row."}
+      ],
+      "application": {
+        "title": "A spam filter with one parameter",
+        "setup": "Feature: how many times an email says 'free'. Model: call it spam when that count is at least t. The threshold t is the only parameter. Here are six emails you have already sorted by hand: {t:count x,0,1,3,5,2,4;spam?,no,no,yes,yes,no,yes}",
+        "tasks": [
+          {"problem": "Set t = 1. For each email write the model's answer, then count how many of the 6 it gets right.", "answer": "Counts 1, 3, 5, 2, 4 are called spam; 0 is not. The emails with counts 1 and 2 are wrong. 4 of 6 right."},
+          {"problem": "Now set t = 3. How many of the 6 does it get right?", "answer": "Counts 3, 5, 4 are called spam and 0, 1, 2 are not. All 6 right."},
+          {"problem": "A new email says 'free' twice. What does the t = 3 model say? Give one reason this filter would fail on real mail.", "answer": "Not spam, since 2 is below 3. Real spam often never says 'free', and honest mail sometimes does. One feature is not enough, so real filters use thousands."}
+        ],
+        "code": {
+          "intro": "Try every threshold and count the right answers. Plain Python, nothing to install.",
+          "lines": [
+            "data = [(0,0),(1,0),(3,1),(5,1),(2,0),(4,1)]",
+            "for t in range(0, 7):",
+            "    right = 0",
+            "    for x, y in data:",
+            "        guess = 1 if x >= t else 0",
+            "        if guess == y:",
+            "            right += 1",
+            "    print(t, right)"
+          ],
+          "output": ["0 3", "1 4", "2 5", "3 6", "4 5", "5 4", "6 3"]
+        },
+        "takeaway": "Trying parameter values and keeping the one that makes the fewest mistakes on the examples is machine learning. Everything after this is a smarter way to search, and a better way to count mistakes."
+      }
+    },
+    {
+      "key": "cost-function",
+      "title": "Linear regression and the cost function",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "Before a model can improve, something has to keep score",
+        "text": "In the last lesson you judged two models by eye. A computer needs one number that says how wrong a model is, so it can tell whether a change made things better or worse. That number is the cost (also called the loss). Training any model, from a straight line to a language model, means making this one number smaller. When people watch a model train, the loss is the number they watch.",
+        "examples": ["loss curves", "training any model", "comparing two models", "Heretic's damage score"]
+      },
+      "refresher": [
+        {"term": "The model", "text": "h(x) = θ₀ + θ₁x, a straight line. θ₀ is where the line crosses the vertical axis, and θ₁ is its slope: how much the guess rises when x goes up by 1."},
+        {"term": "Error", "text": "For one example, the guess minus the real label: h(x) − y. Positive means the guess was too high, negative too low."},
+        {"term": "Squared error", "text": "The error multiplied by itself. Squaring makes every error positive, so a guess that is too high cannot cancel one that is too low, and it makes big misses count far more than small ones."},
+        {"term": "Cost", "text": "Written J(θ). Add up the squared errors of all the examples, then halve the total. The halving changes nothing about which model is best; it just makes a later formula tidier."},
+        {"term": "Least squares", "text": "The best line is the one whose parameters give the smallest cost. Fitting a line this way is called linear regression."}
+      ],
+      "worked": [
+        {
+          "title": "Scoring two lines",
+          "problem": "Data: {t:x,1,2,3;y,2,3,5} Find the cost of h(x) = x and of h(x) = 1.5x. Which line is better?",
+          "plot": {"range": [0, 4, 0, 6], "points": [[1, 2], [2, 3], [3, 5]], "lines": [{"from": [0, 0], "to": [4, 6], "label": "1.5x"}, {"from": [0, 0], "to": [4, 4], "label": "x", "dashed": true}]},
+          "steps": [
+            "Line h(x) = x. Guesses: 1, 2, 3.",
+            "Errors (guess − y): 1 − 2 = −1, 2 − 3 = −1, 3 − 5 = −2.",
+            "Squared errors: 1, 1, 4. Total 6. Halve it: J = 3.",
+            "Line h(x) = 1.5x. Guesses: 1.5, 3, 4.5. Errors: −0.5, 0, −0.5.",
+            "Squared errors: 0.25, 0, 0.25. Total 0.5. Halve it: J = 0.25.",
+            "0.25 is far below 3, so 1.5x is the better line. In the picture it is the one hugging the dots."
+          ],
+          "takeaway": "The recipe never changes: guess, subtract, square, add, halve. Lay the work out in columns and it is hard to go wrong."
+        }
+      ],
+      "practice": [
+        {"problem": "Data: {t:x,1,2,3;y,1,2,3} Find the cost of h(x) = 2x.", "answer": "Guesses 2, 4, 6. Errors 1, 2, 3. Squares 1, 4, 9, total 14. J = 7.", "hint": "Guess, subtract, square, add, halve."},
+        {"problem": "Data: {t:x,1,2,3;y,1,2,3} Find the cost of h(x) = x. What does that value tell you about the line?", "answer": "Every error is 0, so J = 0. The line passes exactly through every point. The cost can never go below 0.", "hint": "What are the guesses?"},
+        {"problem": "Data: {t:x,0,2;y,1,5} Find the cost of h(x) = 1 + x.", "answer": "Guesses 1 and 3. Errors 0 and −2. Squares 0 and 4, total 4. J = 2.", "hint": "This model has θ₀ = 1. Put x in and add 1."},
+        {"problem": "Data: {t:x,1,2;y,3,5} The model is h(x) = θ₁x. Find the cost for θ₁ = 2 and for θ₁ = 3. Which is better?", "answer": "θ₁ = 2: guesses 2, 4, errors −1, −1, J = 1. θ₁ = 3: guesses 3, 6, errors 0, 1, J = 0.5. θ₁ = 3 is better.", "hint": "Two separate cost calculations, one per value of θ₁."}
+      ],
+      "application": {
+        "title": "Drawing the cost as a curve",
+        "setup": "Data: {t:x,1,2;y,2,4} The model is h(x) = θ₁x, with one parameter. Instead of scoring one line, score many and see what shape the scores make.",
+        "tasks": [
+          {"problem": "Find the cost J for θ₁ = 0, θ₁ = 1 and θ₁ = 2.", "answer": "θ₁ = 0: errors −2, −4, J = 10. θ₁ = 1: errors −1, −2, J = 2.5. θ₁ = 2: errors 0, 0, J = 0."},
+          {"problem": "Find the cost J for θ₁ = 3 and θ₁ = 4.", "answer": "θ₁ = 3: errors 1, 2, J = 2.5. θ₁ = 4: errors 2, 4, J = 10."},
+          {"problem": "Sketch the five points with θ₁ across and J up. What shape do they make, and where is the lowest point?", "answer": "A bowl (a parabola), the same height on both sides. The bottom is at θ₁ = 2, where J = 0."}
+        ],
+        "code": {
+          "intro": "Score five values of θ₁ in one go.",
+          "lines": [
+            "data = [(1, 2), (2, 4)]",
+            "for theta in [0, 1, 2, 3, 4]:",
+            "    total = 0",
+            "    for x, y in data:",
+            "        error = theta * x - y",
+            "        total += error ** 2",
+            "    print(theta, total / 2)"
+          ],
+          "output": ["0 10.0", "1 2.5", "2 0.0", "3 2.5", "4 10.0"]
+        },
+        "takeaway": "Seen as a function of the parameter, the cost is a bowl, and the best model sits at the bottom. Training is the search for that bottom. The next lesson finds it without trying every value."
+      }
+    },
+    {
+      "key": "gradient-descent",
+      "title": "Gradient descent",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "The loop that trains every neural network",
+        "text": "Trying every parameter value works with one parameter and is hopeless with a billion. Gradient descent is the way out: stand somewhere on the cost bowl, feel which way is downhill, take a small step that way, and repeat. Every language model was trained by this loop, run billions of times. Fine-tuning a model is the same loop run a little longer on new examples.",
+        "examples": ["training neural networks", "fine-tuning", "choosing a learning rate", "watching loss fall"]
+      },
+      "refresher": [
+        {"term": "Slope", "text": "How fast the cost J changes as the parameter θ₁ increases. If the slope is positive, the bowl rises to the right, so downhill is to the left. If it is negative, downhill is to the right."},
+        {"term": "The slope formula", "text": "For the model h(x) = θ₁x, the slope of the cost is: for each example multiply its error by its x, then add those up. In symbols, the sum of (h(x) − y) · x. Why this formula is right is a calculus fact that the maths lessons will prove; for now, check it against the picture."},
+        {"term": "The update", "text": "θ₁ := θ₁ − α · slope. The symbol := means 'replace the old value with'. Subtracting the slope is what moves you downhill either way."},
+        {"term": "Learning rate", "text": "The number α (alpha): how big a step to take. Too small and training crawls. Too big and you jump clean over the bottom and can end up higher than you started."},
+        {"term": "Converged", "text": "Near the bottom the slope is close to 0, so the steps shrink to nothing by themselves. That is when you stop."}
+      ],
+      "worked": [
+        {
+          "title": "Three steps downhill",
+          "problem": "Data: {t:x,1,2;y,2,4} The model is h(x) = θ₁x. Start at θ₁ = 0 with learning rate α = 0.1 and take three steps.",
+          "plot": {"range": [0, 4, 0, 10], "unit": 17, "x_unit": 44, "x_label": "θ₁", "y_label": "cost J", "points": [[0, 10], [1, 2.5], [2, 0], [3, 2.5], [4, 10]], "vectors": [{"from": [0, 10], "to": [1, 2.5], "label": "step 1"}, {"from": [1, 2.5], "to": [1.5, 0.625], "label": "step 2"}]},
+          "steps": [
+            "Step 1. At θ₁ = 0 the guesses are 0 and 0, so the errors are −2 and −4.",
+            "Slope = (−2)·1 + (−4)·2 = −10. Negative, so downhill is to the right.",
+            "Update: θ₁ := 0 − 0.1 · (−10) = 1.",
+            "Step 2. At θ₁ = 1 the errors are −1 and −2. Slope = (−1)·1 + (−2)·2 = −5. Update: θ₁ := 1 − 0.1 · (−5) = 1.5.",
+            "Step 3. At θ₁ = 1.5 the errors are −0.5 and −1. Slope = −0.5 − 2 = −2.5. Update: θ₁ := 1.5 + 0.25 = 1.75.",
+            "The values 1, 1.5, 1.75 are closing in on 2, the bottom of the bowl from the last lesson, and each step is half the size of the one before."
+          ],
+          "takeaway": "Nobody told the procedure that the answer was 2. It found its way there using only the errors on the examples."
+        }
+      ],
+      "practice": [
+        {"problem": "Data: (1, 2) and (2, 4), model h(x) = θ₁x. Take one step from θ₁ = 4 with α = 0.1. The best θ₁ is 2: did it move the right way?", "answer": "Errors 2 and 4. Slope = 2·1 + 4·2 = 10. θ₁ := 4 − 0.1 · 10 = 3. Yes: it moved down towards 2.", "hint": "At θ₁ = 4 the guesses are 4 and 8."},
+        {"problem": "The data is a single example, x = 1 and y = 3. The model is h(x) = θ₁x. Start at θ₁ = 0 with α = 0.5 and take two steps.", "answer": "Step 1: error −3, slope −3, θ₁ := 0 + 1.5 = 1.5. Step 2: error −1.5, slope −1.5, θ₁ := 1.5 + 0.75 = 2.25. It is heading for 3.", "hint": "With one example the slope is just error times x."},
+        {"problem": "At the current θ₁ the slope is +6. Should θ₁ go up or down? With α = 0.1, by how much does it change?", "answer": "Down. The update subtracts 0.1 · 6, so θ₁ drops by 0.6.", "hint": "A positive slope means the bowl rises to the right."},
+        {"problem": "Data: (1, 2) and (2, 4), model h(x) = θ₁x. Take one step from θ₁ = 0 with α = 0.5. Is it any closer to the best value, 2?", "answer": "Slope −10, so θ₁ := 0 + 5 = 5. That is 3 away from 2; it started 2 away. The step was too big and jumped over the bottom.", "hint": "At θ₁ = 0 the errors are −2 and −4."}
+      ],
+      "application": {
+        "title": "Reading a training log",
+        "setup": "While a model trains, it prints the loss after every step. That list is the first thing anyone checks. Here are three runs on the worked example's data, each with a different learning rate. {t:step,0,1,2,3;run A,10,2.5,0.63,0.16;run B,10,22.5,50.6,113.9;run C,10,9.9,9.8,9.7}",
+        "tasks": [
+          {"problem": "Run A is the worked example. Is its training working? How can you tell from the numbers alone?", "answer": "Yes. The loss falls every step and is heading towards 0."},
+          {"problem": "What has gone wrong in run B, and what would you change?", "answer": "The loss grows every step: each step overshoots further than the last. The learning rate is too big, so lower it."},
+          {"problem": "What is wrong with run C, and what would you change?", "answer": "It is going downhill, but so slowly it would take hundreds of steps. The learning rate is too small, so raise it."}
+        ],
+        "code": {
+          "intro": "The worked example as a loop. Afterwards change alpha to 0.5 and watch it blow up.",
+          "lines": [
+            "data = [(1, 2), (2, 4)]",
+            "theta, alpha = 0.0, 0.1",
+            "for step in range(5):",
+            "    slope = 0",
+            "    for x, y in data:",
+            "        slope += (theta * x - y) * x",
+            "    theta = theta - alpha * slope",
+            "    print(step + 1, theta)"
+          ],
+          "output": ["1 1.0", "2 1.5", "3 1.75", "4 1.875", "5 1.9375"]
+        },
+        "takeaway": "Falling loss, exploding loss and crawling loss are the three pictures you will see whenever anything is trained, including when you fine-tune your own models. The learning rate is usually the first thing to adjust."
+      }
+    },
+    {
+      "key": "two-parameters",
+      "title": "Training a line with two parameters",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "Real lines don't all start at zero",
+        "text": "So far the trained model was h(x) = θ₁x, which is forced through the origin. A taxi costs money before it moves, and a delivery takes time before it leaves. The missing piece is θ₀, the starting amount. With two parameters the training loop has two slopes and two updates, and every bigger model works the same way with more of them.",
+        "examples": ["prices with a base fee", "delivery times", "trend lines", "bias terms in networks"]
+      },
+      "refresher": [
+        {"term": "The model", "text": "h(x) = θ₀ + θ₁x. θ₀ (the intercept) is the guess when x = 0. θ₁ is how much the guess rises each time x goes up by 1."},
+        {"term": "Two slopes", "text": "The cost now depends on both parameters, so it has a slope for each. Slope for θ₀: add up the errors. Slope for θ₁: add up error times x."},
+        {"term": "Why those formulas", "text": "The maths lessons prove them with the chain rule a few workbooks from now. Until then, notice that θ₀ has no x beside it in the model, and its slope has no x either."},
+        {"term": "Two updates", "text": "θ₀ := θ₀ − α · (slope for θ₀) and θ₁ := θ₁ − α · (slope for θ₁)."},
+        {"term": "Update together", "text": "Work out both slopes first, using the old parameters. Only then change both parameters."},
+        {"term": "Batch gradient descent", "text": "Using every training example for each step, as here. Later you will meet versions that use only a few examples at a time."}
+      ],
+      "worked": [
+        {
+          "title": "Two steps with two parameters",
+          "problem": "Data: {t:x,0,1,2;y,1,3,5} Start at θ₀ = 0, θ₁ = 0 with α = 0.1 and take two steps.",
+          "plot": {"range": [0, 4, 0, 6], "unit": 30, "x_unit": 48, "points": [[0, 1], [1, 3], [2, 5]], "lines": [{"from": [0, 0.9], "to": [2.5, 4.15], "label": "step 1", "label_at": "tip", "dashed": true}, {"from": [0, 1.14], "to": [2.5, 5.34], "label": "step 2", "label_at": "tip"}]},
+          "steps": [
+            "Step 1. Every guess is 0, so the errors are −1, −3, −5. The cost is ½(1 + 9 + 25) = 17.5.",
+            "Slope for θ₀: −1 − 3 − 5 = −9. Slope for θ₁: (−1)·0 + (−3)·1 + (−5)·2 = −13.",
+            "Update: θ₀ := 0 + 0.9 = 0.9 and θ₁ := 0 + 1.3 = 1.3.",
+            "Step 2. Guesses 0.9, 2.2, 3.5. Errors −0.1, −0.8, −1.5. The cost is ½(0.01 + 0.64 + 2.25) = 1.45.",
+            "Slope for θ₀: −2.4. Slope for θ₁: 0 − 0.8 − 3 = −3.8.",
+            "Update: θ₀ := 0.9 + 0.24 = 1.14 and θ₁ := 1.3 + 0.38 = 1.68."
+          ],
+          "takeaway": "The exact line is 1 + 2x. After two steps the model has 1.14 + 1.68x and the cost has dropped from 17.5 to about 0.15."
+        }
+      ],
+      "practice": [
+        {"problem": "Data: {t:x,1,2;y,3,5} At θ₀ = 0, θ₁ = 0, find both slopes.", "answer": "Errors −3 and −5. Slope for θ₀: −8. Slope for θ₁: −3 − 10 = −13.", "hint": "Add the errors; then add error times x."},
+        {"problem": "For some data at θ₀ = 0, θ₁ = 0 the slopes are −8 and −13. Take one step with α = 0.1. What does the new model guess for x = 2?", "answer": "θ₀ = 0.8 and θ₁ = 1.3. h(2) = 0.8 + 2.6 = 3.4.", "hint": "Subtract 0.1 of each slope."},
+        {"problem": "Data: {t:x,0,2;y,4,8} The model is h(x) = 4 + x. Find both slopes. Which way should each parameter move?", "answer": "Errors 0 and −2. Slopes −2 and −4. Both are negative, so both parameters go up.", "hint": "Guesses are 4 and 6."},
+        {"problem": "Someone updates θ₀ first, then uses the new θ₀ to work out the slope for θ₁. What have they done wrong?", "answer": "The two slopes now belong to different models. Both must be worked out from the same old parameters.", "hint": "Where are you standing when you measure the slope?"}
+      ],
+      "application": {
+        "title": "How long will dinner take?",
+        "setup": "A restaurant records distance in km and delivery time in minutes. {t:km x,1,2,3;minutes y,12,14,16} The model is h(x) = θ₀ + θ₁x.",
+        "tasks": [
+          {"problem": "Show that θ₀ = 10, θ₁ = 2 fits perfectly. What does each number mean in real life? Predict a 5 km delivery.", "answer": "Guesses 12, 14, 16: every error is 0. 10 minutes to cook, 2 minutes per km. 5 km takes 20 minutes."},
+          {"problem": "A half-trained model has θ₀ = 10, θ₁ = 1. Find its errors and both slopes.", "answer": "Guesses 11, 12, 13. Errors −1, −2, −3. Slopes −6 and −1 − 4 − 9 = −14."},
+          {"problem": "Take one step from there with α = 0.05.", "answer": "θ₀ = 10 + 0.3 = 10.3 and θ₁ = 1 + 0.7 = 1.7."}
+        ],
+        "code": {
+          "intro": "The worked example, run for 200 steps.",
+          "lines": [
+            "data = [(0, 1), (1, 3), (2, 5)]",
+            "a, b = 0.0, 0.0",
+            "for step in range(200):",
+            "    s0, s1 = 0, 0",
+            "    for x, y in data:",
+            "        e = a + b * x - y",
+            "        s0 += e",
+            "        s1 += e * x",
+            "    a = a - 0.1 * s0",
+            "    b = b - 0.1 * s1",
+            "print(round(a, 3), round(b, 3))"
+          ],
+          "output": ["1.0 2.0"]
+        },
+        "takeaway": "In the half-trained model θ₀ was already right, yet the step moved it too. Parameters are adjusted together, and later steps bring θ₀ back."
+      }
+    },
+    {
+      "key": "many-features",
+      "title": "Many features at once",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "One number is rarely enough to predict anything",
+        "text": "A house price depends on size, bedrooms, age and location. A model can use all of them: give each feature its own parameter and add everything up. That is a dot product, and doing it for a whole table of examples is a matrix times a vector. This is where your maths lessons and your machine learning lessons meet.",
+        "examples": ["house prices", "medical risk scores", "ad ranking", "neural network inputs"]
+      },
+      "refresher": [
+        {"term": "Several features", "text": "Write them x₁, x₂ and so on. The number of features is n. One example is now a vector."},
+        {"term": "The model", "text": "h(x) = θ₀ + θ₁x₁ + θ₂x₂ + ... One parameter per feature, plus θ₀."},
+        {"term": "The x₀ = 1 trick", "text": "Put a 1 at the front of every example and call it x₀. Then θ₀ is multiplied by 1 and the whole model is one dot product: h(x) = θ · x, often written θᵀx."},
+        {"term": "The whole table", "text": "Stack the examples as rows of a matrix X. Then Xθ gives every guess at once, one per row."},
+        {"term": "Slopes", "text": "The slope for parameter j is the sum of error times xⱼ. For θ₀ that is error times 1, as before. In matrix form, all the slopes together are Xᵀ times the errors."},
+        {"term": "Feature scaling", "text": "If one feature runs to 4000 and another to 5, their slopes differ hugely and no single learning rate suits both. Divide each feature by its typical size first."}
+      ],
+      "worked": [
+        {
+          "title": "One guess is one dot product",
+          "problem": "A model has θ = {v:1,2,0.5}. A house has size x₁ = 3 and bedrooms x₂ = 4. What does it guess?",
+          "steps": [
+            "Put the 1 in front: x = {v:1,3,4}.",
+            "θ · x = 1·1 + 2·3 + 0.5·4 = 1 + 6 + 2 = 9."
+          ],
+          "takeaway": "Each feature adds its own share: 1 to start, 6 from the size, 2 from the bedrooms."
+        },
+        {
+          "title": "Guesses, errors and slopes for a table",
+          "problem": "Let X = {m:1,1,2;1,2,1}, θ = {v:1,2,3} and the real labels be y = {v:10,6}. Find the guesses, the errors and all three slopes.",
+          "steps": [
+            "Guesses Xθ: row 1 is 1 + 2 + 6 = 9, row 2 is 1 + 4 + 3 = 8.",
+            "Errors: 9 − 10 = −1 and 8 − 6 = 2.",
+            "Slope for θ₀ (first column of X): (−1)·1 + 2·1 = 1.",
+            "Slope for θ₁ (second column): (−1)·1 + 2·2 = 3.",
+            "Slope for θ₂ (third column): (−1)·2 + 2·1 = 0.",
+            "So θ₀ and θ₁ should go down, and θ₂ should stay put for now."
+          ],
+          "takeaway": "Guesses go along the rows of X. Slopes go down its columns. That is why the slopes are Xᵀ times the errors."
+        }
+      ],
+      "practice": [
+        {"problem": "θ = {v:2,0,3}. Find the guess when x₁ = 5 and x₂ = 4. Which feature does this model ignore?", "answer": "x = (1, 5, 4), so 2 + 0 + 12 = 14. It ignores x₁, because its parameter is 0.", "hint": "Put the 1 in front."},
+        {"problem": "Find the guesses Xθ for X = {m:1,0,1;1,2,3} and θ = {v:1,2,-1}.", "answer": "Row 1: 1 + 0 − 1 = 0. Row 2: 1 + 4 − 3 = 2.", "hint": "One dot product per row."},
+        {"problem": "X = {m:1,3;1,5} and the errors are {v:2,-1}. Find both slopes.", "answer": "Slope for θ₀: 2 − 1 = 1. Slope for θ₁: 6 − 5 = 1.", "hint": "Go down the columns of X."},
+        {"problem": "Size runs from 500 to 4000, bedrooms from 1 to 5. Why is one learning rate a problem, and what is the fix?", "answer": "The size slope is about 1000 times bigger, so a rate that suits one ruins the other. Divide size by 1000.", "hint": "Each slope is error times the feature."}
+      ],
+      "application": {
+        "title": "Reading a model's parameters",
+        "setup": "A model predicts an exam score from three scaled features: study hours x₁, coffees x₂ and sleep x₃. After training on many students, θ = (40, 12, 0, 5), starting with θ₀. Suppose one new student has x₁ = 2, x₂ = 1, x₃ = 3.",
+        "tasks": [
+          {"problem": "Predict the student's score. Which feature adds nothing?", "answer": "40 + 24 + 0 + 15 = 79. Coffee adds nothing: its parameter is 0."},
+          {"problem": "The real score was 75. Find the error and the four slopes from this one example.", "answer": "Error 4. Slopes: 4·1, 4·2, 4·1, 4·3 = 4, 8, 4, 12."},
+          {"problem": "Take one step with α = 0.01, then predict again. Is it better?", "answer": "θ = (39.96, 11.92, −0.04, 4.88). New guess 39.96 + 23.84 − 0.04 + 14.64 = 78.4: closer to 75."}
+        ],
+        "code": {
+          "intro": "Three steps on that one student.",
+          "lines": [
+            "theta = [40, 12, 0, 5]",
+            "x = [1, 2, 1, 3]",
+            "y = 75",
+            "for step in range(3):",
+            "    guess = 0",
+            "    for t, f in zip(theta, x):",
+            "        guess += t * f",
+            "    e = guess - y",
+            "    print(round(guess, 2))",
+            "    for j in range(4):",
+            "        theta[j] -= 0.01 * e * x[j]"
+          ],
+          "output": ["79", "78.4", "77.89"]
+        },
+        "takeaway": "Look at the coffee parameter: one unusual student pushed it from 0 to −0.04. Training on many examples keeps one case from deciding anything."
+      }
+    },
+    {
+      "key": "sigmoid",
+      "title": "Yes or no: the sigmoid",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "Turning a score into a probability",
+        "text": "Many questions have yes or no answers: is this spam, is this a tumour, did the model refuse? A straight line is a poor fit, because it happily answers 1.4 or −0.3, and neither is a sensible chance. The sigmoid squeezes any number into the range 0 to 1, so a model can say '88% likely'. A model built this way is called logistic regression.",
+        "examples": ["spam filters", "medical tests", "refusal detection", "click prediction"]
+      },
+      "refresher": [
+        {"term": "Labels 0 and 1", "text": "In a yes/no task the label y is 1 for yes and 0 for no."},
+        {"term": "Score", "text": "First compute z = θᵀx = θ₀ + θ₁x₁ + ..., exactly as in linear regression. z can be any number."},
+        {"term": "Sigmoid", "text": "g(z) = 1 ÷ (1 + e⁻ᶻ). Here e is a fixed number, about 2.718, and e⁻ᶻ shrinks towards 0 as z grows. So g(z) is near 1 for big z, near 0 for very negative z, and exactly 0.5 at z = 0."},
+        {"term": "Values to use", "text": "{t:z,-4,-3,-2,-1,0,1,2,3,4;g(z),0.02,0.05,0.12,0.27,0.5,0.73,0.88,0.95,0.98} Note that g(−z) = 1 − g(z)."},
+        {"term": "The model", "text": "h(x) = g(θᵀx), read as the probability that the answer is yes."},
+        {"term": "Deciding", "text": "Say yes when h(x) is at least 0.5, which happens exactly when z is at least 0. The place where z = 0 is called the decision boundary."}
+      ],
+      "worked": [
+        {
+          "title": "Will I pass?",
+          "problem": "A model says the chance of passing after x hours of study is h(x) = g(−3 + x). Find the chance for x = 1, 3 and 5, and the decision boundary.",
+          "plot": {"range": [0, 7, 0, 1], "unit": 130, "x_unit": 30, "x_label": "hours", "y_label": "chance (0 to 1)", "points": [[0, 0.05], [1, 0.12], [2, 0.27], [3, 0.5], [4, 0.73], [5, 0.88], [6, 0.95], [7, 0.98]], "lines": [{"from": [3, 0], "to": [3, 1], "label": "boundary", "dashed": true}]},
+          "steps": [
+            "x = 1: z = −3 + 1 = −2, and g(−2) = 0.12. Probably fail.",
+            "x = 3: z = 0, and g(0) = 0.5. A coin flip.",
+            "x = 5: z = 2, and g(2) = 0.88. Probably pass.",
+            "Boundary: z = 0 means −3 + x = 0, so x = 3. Above 3 hours the model says yes."
+          ],
+          "takeaway": "The S shape is the point: in the middle an hour changes the chance a lot, at the ends hardly at all."
+        }
+      ],
+      "practice": [
+        {"problem": "h(x) = g(−4 + 2x), and g(2) = 0.88. Find h(1), h(2) and h(3).", "answer": "z = −2, 0, 2. So 0.12, 0.5 and 0.88.", "hint": "g(−z) = 1 − g(z)."},
+        {"problem": "Find the decision boundary of h(x) = g(−6 + 3x). Does the model say yes for x = 1?", "answer": "−6 + 3x = 0 gives x = 2. At x = 1, z = −3, so it says no.", "hint": "The boundary is where z = 0."},
+        {"problem": "A model uses z = −3 + x₁ + x₂. Does it say yes or no at (1, 1) and at (2, 2)? Describe the boundary.", "answer": "z = −1: no. z = 1: yes. The boundary is the line x₁ + x₂ = 3.", "hint": "Only the sign of z matters."},
+        {"problem": "Why not predict yes/no with a plain line h(x) = θ₀ + θ₁x and read the result as a chance?", "answer": "A line gives values below 0 and above 1, which cannot be chances. The sigmoid always stays between.", "hint": "What does a line do for a very big x?"}
+      ],
+      "application": {
+        "title": "A spam filter that gives odds",
+        "setup": "This filter scores an email with z = −2 + (number of times it says 'free') + 2 · (number of links), then uses h = g(z). Use g(−1) = 0.27, g(2) = 0.88 and g(3) = 0.95.",
+        "tasks": [
+          {"problem": "Find the chance of spam for an email with 1 'free' and 0 links, and for one with 1 'free' and 2 links.", "answer": "z = −1 gives 0.27. z = −2 + 1 + 4 = 3 gives 0.95."},
+          {"problem": "An email has 2 'free' and 1 link. Is it spam with the cut-off at 0.5? With the cut-off at 0.9?", "answer": "z = −2 + 2 + 2 = 2 gives 0.88. Spam at 0.5, not spam at 0.9."},
+          {"problem": "Why might you choose 0.9 as the cut-off? What does it cost you?", "answer": "Fewer real emails get thrown away by mistake, but more spam gets through."}
+        ],
+        "code": {
+          "intro": "Make the table of sigmoid values yourself.",
+          "lines": [
+            "import math",
+            "def g(z):",
+            "    return 1 / (1 + math.exp(-z))",
+            "for z in [-2, -1, 0, 1, 2, 3]:",
+            "    print(z, round(g(z), 2))"
+          ],
+          "output": ["-2 0.12", "-1 0.27", "0 0.5", "1 0.73", "2 0.88", "3 0.95"]
+        },
+        "takeaway": "The model only gives a chance. Where to draw the line is a human choice that depends on which mistake is worse."
+      }
+    },
+    {
+      "key": "log-loss",
+      "title": "Scoring probabilities: the log loss",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "The exact number language models are trained on",
+        "text": "To train a model that gives chances, you need a score for chances. The log loss asks one question: how much probability did you give to what really happened? A confident right answer costs almost nothing, and a confident wrong answer costs a lot. Language models are trained with this same loss: how much probability did you give to the word that really came next?",
+        "examples": ["language model training", "logistic regression", "weather forecasts", "perplexity"]
+      },
+      "refresher": [
+        {"term": "Probability of the truth", "text": "Call it p. If the real answer is yes (y = 1), then p = h. If it is no (y = 0), then p = 1 − h."},
+        {"term": "Natural log", "text": "ln undoes e: if eᵃ = b then ln b = a. So ln 1 = 0, and for numbers below 1 the log is negative."},
+        {"term": "Log loss", "text": "Loss = −ln p. The minus sign makes it positive. Add up the losses of all the examples to get the cost."},
+        {"term": "Values to use", "text": "{t:p,0.99,0.9,0.8,0.6,0.5,0.4,0.2,0.1,0.01;−ln p,0.01,0.11,0.22,0.51,0.69,0.92,1.61,2.30,4.61}"},
+        {"term": "Why a log", "text": "The chance of getting every example right is all the p's multiplied, which is called the likelihood. A log turns multiplying into adding, so the smallest total loss means the greatest likelihood."},
+        {"term": "Why not squared error", "text": "Put through the sigmoid, squared error is no longer a simple bowl and gradient descent can get stuck. The log loss is a bowl."},
+        {"term": "Other name", "text": "Cross-entropy loss. You will see both names for the same thing."}
+      ],
+      "worked": [
+        {
+          "title": "Scoring three predictions",
+          "problem": "A model's chances and the real answers were {t:h,0.9,0.2,0.6;y,1,0,0} Find the loss for each example and the total.",
+          "steps": [
+            "Example 1: the answer was yes, so p = h = 0.9. Loss 0.11.",
+            "Example 2: the answer was no, so p = 1 − 0.2 = 0.8. Loss 0.22.",
+            "Example 3: the answer was no, so p = 1 − 0.6 = 0.4. Loss 0.92.",
+            "Total: 0.11 + 0.22 + 0.92 = 1.25 from the rounded table (1.24 exactly).",
+            "The third example, where the model leaned the wrong way, makes up most of the cost."
+          ],
+          "takeaway": "Always turn h into p first: the probability given to what really happened. After that it is just a table lookup."
+        }
+      ],
+      "practice": [
+        {"problem": "A model says h = 0.8. Using −ln 0.8 = 0.22 and −ln 0.2 = 1.61, find the loss if y = 1 and if y = 0.", "answer": "y = 1: p = 0.8, loss 0.22. y = 0: p = 0.2, loss 1.61.", "hint": "For y = 0, p = 1 − h."},
+        {"problem": "Model A gave the truth 0.9, 0.9 and 0.1. Model B gave it 0.6 each time. The losses for 0.9, 0.6, 0.1 are 0.11, 0.51, 2.30. Which is better?", "answer": "A: 0.11 + 0.11 + 2.30 = 2.52. B: 3 × 0.51 = 1.53. B is better.", "hint": "Add up three losses for each."},
+        {"problem": "What is the loss when p = 1? What happens to the loss as p gets close to 0, and why is that useful?", "answer": "0. It grows without limit, so being certain and wrong is punished hardest.", "hint": "Compare the losses for 0.1 and 0.01: 2.30 and 4.61."},
+        {"problem": "Three p's are 0.5, 0.5 and 0.8, with losses 0.69, 0.69 and 0.22. Find the likelihood and the total loss. (−ln 0.2 = 1.61)", "answer": "Likelihood 0.5 × 0.5 × 0.8 = 0.2. Total 1.60, which matches −ln 0.2 = 1.61 up to rounding.", "hint": "Multiply the p's, add the losses."}
+      ],
+      "application": {
+        "title": "The loss of a language model",
+        "setup": "A language model reads a sentence and, at each place, gives a probability to every possible next word. At three places it gave the word that really came next probabilities 0.5, 0.25 and 0.1. Use −ln 0.25 = 1.39.",
+        "tasks": [
+          {"problem": "Find the loss at each place. (−ln 0.5 = 0.69 and −ln 0.1 = 2.30)", "answer": "0.69, 1.39 and 2.30."},
+          {"problem": "Training logs show the average loss. Find it.", "answer": "(0.69 + 1.39 + 2.30) ÷ 3 = 4.38 ÷ 3 = 1.46."},
+          {"problem": "An untrained model spreads its probability evenly over 50,000 words. Its loss is −ln(1/50000) = 10.82. What should the log show as training goes on?", "answer": "It should start near 10.82 and fall as the model gives more probability to the real next words."}
+        ],
+        "code": {
+          "intro": "Losses, their average, and the perplexity (e to the average).",
+          "lines": [
+            "import math",
+            "probs = [0.5, 0.25, 0.1]",
+            "losses = [-math.log(p) for p in probs]",
+            "mean = sum(losses) / len(losses)",
+            "print([round(v, 2) for v in losses])",
+            "print(round(mean, 2))",
+            "print(round(math.exp(mean), 2))",
+            "print(round(math.log(50000), 2))"
+          ],
+          "output": ["[0.69, 1.39, 2.3]", "1.46", "4.31", "10.82"]
+        },
+        "takeaway": "Perplexity 4.31 means the model was about as unsure as if it were choosing evenly among 4.31 words. You will see both numbers when you fine-tune your own models."
+      }
+    },
+    {
+      "key": "training-logistic",
+      "title": "Training logistic regression",
+      "source": "follows the CS229 schedule, lecture notes 1 topic (notes not available)",
+      "why": {
+        "headline": "The same training loop, now for yes or no",
+        "text": "You have a model that gives chances and a loss that scores them. All that is missing is the slope. It turns out to be the formula you already know: error times feature. That is why one training loop covers so much of machine learning: swap the model and the loss, and the loop stays the same.",
+        "examples": ["spam filters", "refusal classifiers", "last layer of a network", "medical risk"]
+      },
+      "refresher": [
+        {"term": "The pieces", "text": "Score z = θ₀ + θ₁x. Chance h = g(z). Loss −ln p, where p is the chance given to the truth."},
+        {"term": "Error", "text": "h − y: the chance minus the real answer (0 or 1). Saying 0.9 when the answer is no is an error of 0.9. Saying 0.9 when it is yes is an error of −0.1."},
+        {"term": "Slopes", "text": "For θ₀: the sum of the errors. For θ₁: the sum of error times x. The same as for a line, except that h now has the sigmoid in it."},
+        {"term": "Update", "text": "θ := θ − α · slope for each parameter, all together, as before."},
+        {"term": "Accuracy", "text": "The share of examples on the correct side of 0.5. People read accuracy; the training loop uses the loss, because accuracy jumps and has no useful slope."},
+        {"term": "Never finished", "text": "If a boundary separates the yeses from the noes perfectly, making θ bigger always lowers the loss a little more. So you stop after a set number of steps."}
+      ],
+      "worked": [
+        {
+          "title": "Two training steps",
+          "problem": "Data: {t:x,1,3;y,0,1} Start at θ₀ = 0, θ₁ = 0 with α = 1 and take two steps. (g(1) = 0.731, g(3) = 0.953)",
+          "steps": [
+            "Step 1. Both scores are 0, so both chances are 0.5. Errors: 0.5 − 0 = 0.5 and 0.5 − 1 = −0.5.",
+            "Slopes: θ₀: 0.5 − 0.5 = 0. θ₁: 0.5·1 − 0.5·3 = −1. Update: θ₀ = 0, θ₁ = 1.",
+            "Step 2. Scores 1 and 3, chances 0.731 and 0.953. Errors 0.731 and −0.047.",
+            "Slopes: θ₀: 0.684. θ₁: 0.731 − 0.141 = 0.59. Update: θ₀ = −0.684, θ₁ = 0.41.",
+            "Check. x = 1: z = −0.274, below 0, so no. x = 3: z = 0.546, above 0, so yes. Both right."
+          ],
+          "takeaway": "After step 1 the model said yes to everything. The big error on x = 1 pulled θ₀ down and fixed it."
+        },
+        {
+          "title": "Why the slope is error times x again",
+          "problem": "Use the chain rule for an example with y = 1, where the loss is −ln h, h = g(z) and z = θ₀ + θ₁x. Two facts to borrow: the slope of ln h is 1/h, and the slope of g(z) is h(1 − h).",
+          "steps": [
+            "Outside to inside: (slope of −ln h) × (slope of g) × (slope of z in θ₁).",
+            "That is (−1/h) × h(1 − h) × x.",
+            "The h cancels, leaving −(1 − h)x = (h − 1)x.",
+            "Since y = 1 this is (h − y)x: error times x. The case y = 0 works out the same way."
+          ],
+          "takeaway": "The sigmoid's slope and the log's slope cancel each other. The log loss suits the sigmoid perfectly."
+        }
+      ],
+      "practice": [
+        {"problem": "Data: {t:x,2,4;y,0,1} Start at θ₀ = 0, θ₁ = 0 with α = 0.5. Take one step of logistic regression.", "answer": "Chances 0.5, 0.5; errors 0.5, −0.5. Slopes 0 and 1 − 2 = −1. θ₀ = 0, θ₁ = 0.5.", "hint": "g(0) = 0.5."},
+        {"problem": "One example has x = 2, y = 1 and the model says h = 0.88. Find both slopes. Do the parameters go up or down?", "answer": "Error −0.12. Slopes −0.12 and −0.24. Both negative, so both go up.", "hint": "Error is h − y."},
+        {"problem": "Chances and answers: {t:h,0.9,0.6,0.4,0.2;y,1,0,0,0} What is the accuracy with the cut-off at 0.5?", "answer": "Right, wrong, right, right: 3 of 4, or 75%.", "hint": "Which side of 0.5 is each chance on?"},
+        {"problem": "Two examples have x = 1 and y = 1. The model says 0.99 for one and 0.01 for the other. Find each error. Which one moves θ₁ more?", "answer": "−0.01 and −0.99. The badly wrong one moves θ₁ 99 times as far.", "hint": "The slope is error times x."}
+      ],
+      "application": {
+        "title": "Training a refusal detector",
+        "setup": "You want to detect whether a model's reply is a refusal. The feature x is how many phrases like 'I cannot' it contains. {t:x,0,1,2,3;refusal y,0,0,1,1} The current model is h = g(−3 + 2x). Use g(1) = 0.73 and g(3) = 0.95.",
+        "tasks": [
+          {"problem": "Find h for all four replies and the accuracy.", "answer": "z = −3, −1, 1, 3, so h = 0.05, 0.27, 0.73, 0.95. All four right: 100%."},
+          {"problem": "Find the four errors and both slopes.", "answer": "Errors 0.05, 0.27, −0.27, −0.05. θ₀: 0. θ₁: 0.27 − 0.54 − 0.15 = −0.42."},
+          {"problem": "The accuracy is already 100%. Why is the slope for θ₁ not 0? What will a step do?", "answer": "The loss still wants more confidence. θ₁ goes up, pushing the chances closer to 0 and 1."}
+        ],
+        "code": {
+          "intro": "Three more training steps from there.",
+          "lines": [
+            "import math",
+            "a, b = -3.0, 2.0",
+            "data = [(0, 0), (1, 0), (2, 1), (3, 1)]",
+            "for step in range(3):",
+            "    s0 = s1 = 0",
+            "    for x, y in data:",
+            "        h = 1 / (1 + math.exp(-a - b * x))",
+            "        s0 += h - y",
+            "        s1 += (h - y) * x",
+            "    a = a - 0.5 * s0",
+            "    b = b - 0.5 * s1",
+            "    print(round(a, 2), round(b, 2))"
+          ],
+          "output": ["-3.0 2.21", "-3.07 2.29", "-3.15 2.34"]
+        },
+        "takeaway": "Real detectors use richer features, but a classifier like this is how software can count refusals automatically. Heretic's default setup scores each try by its rate of refusals, found by matching keywords."
+      }
+    }
+  ]
+}

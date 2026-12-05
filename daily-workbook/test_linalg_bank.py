@@ -1,0 +1,143 @@
+"""Check the lessons of every track in linalg.TRACKS (maths, machine learning, EMT).
+
+    python test_linalg_bank.py
+
+Every lesson needs all its printed parts, every maths token has to be well
+formed, every picture and colouring page has to draw, every problem needs an answer, and every
+"at the computer" program has to print exactly what the lesson says it prints.
+Exits non-zero and lists every problem it finds.
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import linalg  # noqa: E402
+
+PRACTICE_PER_LESSON = 4
+MIN_TASKS = 3
+MAX_GRID_CARDS = 4        # tasks plus the code card share a two-by-two grid on one page
+MAX_CODE_LINES = 12
+MAX_CODE_WIDTH = 46       # the code card is half a page wide
+_NUMBERISH = re.compile(r"^[\s\d.+\-−·÷/½()√a-z]*$", re.IGNORECASE)
+
+
+def _texts(lesson: dict):
+    """Every (where, string) in a lesson that is printed through linalg.markup."""
+    yield "why.text", lesson["why"]["text"]
+    for i, t in enumerate(lesson["refresher"]):
+        yield f"refresher[{i}]", t["text"]
+    for i, w in enumerate(lesson["worked"]):
+        yield f"worked[{i}].problem", w["problem"]
+        yield f"worked[{i}].takeaway", w["takeaway"]
+        for j, step in enumerate(w["steps"]):
+            yield f"worked[{i}].steps[{j}]", step
+    for i, p in enumerate(lesson["practice"]):
+        for field in ("problem", "answer", "hint"):
+            yield f"practice[{i}].{field}", p[field]
+        for j, version in enumerate(p.get("variants", [])):
+            for field in ("problem", "answer", "hint"):
+                yield f"practice[{i}].variants[{j}].{field}", version[field]
+    yield "application.setup", lesson["application"]["setup"]
+    yield "application.takeaway", lesson["application"]["takeaway"]
+    for i, t in enumerate(lesson["application"]["tasks"]):
+        for field in ("problem", "answer"):
+            yield f"application.tasks[{i}].{field}", t[field]
+
+
+def _check_tokens(errs: list[str], where: str, text: str) -> None:
+    if not str(text).strip():
+        errs.append(f"{where}: empty")
+    leftover = linalg._TOKEN.sub("", text)
+    if "{" in leftover or "}" in leftover:
+        errs.append(f"{where}: malformed maths token")
+    for kind, body in linalg._TOKEN.findall(text):
+        rows = body.split(";") if kind in "mt" else [body]
+        cells = [c for row in rows for c in row.split(",")]
+        if any(not c.strip() for c in cells):
+            errs.append(f"{where}: empty entry in {{{kind}:{body}}}")
+        if kind != "t" and any(not _NUMBERISH.match(c) for c in cells):
+            errs.append(f"{where}: odd entry in {{{kind}:{body}}}")
+        if kind in "mt" and len({len(row.split(",")) for row in rows}) != 1:
+            errs.append(f"{where}: rows differ in length in {{{kind}:{body}}}")
+
+
+def _check_code(errs: list[str], where: str, code: dict) -> None:
+    lines = code.get("lines") or []
+    if not code.get("intro") or not lines or not code.get("output"):
+        errs.append(f"{where}: needs intro, lines and output")
+        return
+    if len(lines) > MAX_CODE_LINES or max(len(line) for line in lines) > MAX_CODE_WIDTH:
+        errs.append(f"{where}: at most {MAX_CODE_LINES} lines of {MAX_CODE_WIDTH} characters")
+    printed = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(printed):
+            exec("\n".join(lines), {})  # the lessons' own code, written for this project
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"{where}: does not run: {e}")
+        return
+    if printed.getvalue().splitlines() != code["output"]:
+        errs.append(f"{where}: prints {printed.getvalue().splitlines()}, lesson says {code['output']}")
+
+
+def check(track: str) -> list[str]:
+    errs = []
+    lessons = linalg.load_lessons(track)
+    keys = [lesson.get("key") for lesson in lessons]
+    if len(set(keys)) != len(keys):
+        errs.append(f"{track}: lesson keys are not unique")
+    for lesson in lessons:
+        name = f"{track}.{lesson.get('key', '?')}"
+        try:
+            texts = list(_texts(lesson))
+        except (KeyError, TypeError) as e:
+            errs.append(f"{name}: missing field {e}")
+            continue
+        if not lesson["why"].get("headline") or not lesson["why"].get("examples"):
+            errs.append(f"{name}: why needs a headline and examples")
+        if len(lesson["practice"]) != PRACTICE_PER_LESSON:
+            errs.append(f"{name}: needs exactly {PRACTICE_PER_LESSON} practice problems")
+        for i, p in enumerate(lesson["practice"]):
+            asked = [p["problem"]] + [v["problem"] for v in p.get("variants", [])]
+            if len(set(asked)) != len(asked):
+                errs.append(f"{name}.practice[{i}]: two versions ask the same thing")
+        app = lesson["application"]
+        if len(app["tasks"]) < MIN_TASKS:
+            errs.append(f"{name}: application needs at least {MIN_TASKS} tasks")
+        if len(app["tasks"]) + bool(app.get("code")) > MAX_GRID_CARDS:
+            errs.append(f"{name}: tasks plus code card must fit in {MAX_GRID_CARDS} cards")
+        if app.get("code"):
+            _check_code(errs, f"{name}.application.code", app["code"])
+        for where, text in texts:
+            _check_tokens(errs, f"{name}.{where}", text)
+        for i, w in enumerate(lesson["worked"]):
+            if w.get("plot"):
+                try:
+                    linalg.plot(w["plot"])
+                except Exception as e:  # noqa: BLE001
+                    errs.append(f"{name}.worked[{i}].plot: {e}")
+        col = lesson.get("coloring")
+        if col:
+            try:
+                linalg.coloring(col)
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"{name}.coloring: {e}")
+            if not all(col.get(k) for k in ("title", "how", "why", "parts")):
+                errs.append(f"{name}.coloring: needs title, how, why and parts")
+            for i, part in enumerate(col.get("parts") or []):
+                for field in ("name", "does"):
+                    _check_tokens(errs, f"{name}.coloring.parts[{i}].{field}", part.get(field, ""))
+    return errs
+
+
+if __name__ == "__main__":
+    problems = [p for track in linalg.TRACKS for p in check(track)]
+    for p in problems:
+        print("✗", p)
+    counts = ", ".join(f"{len(linalg.load_lessons(t))} {t}" for t in linalg.TRACKS)
+    print(f"{counts} lessons, {len(problems)} problems")
+    sys.exit(1 if problems else 0)

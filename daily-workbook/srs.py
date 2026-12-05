@@ -282,7 +282,7 @@ def recall_grid(rows: list[dict], big: bool = False) -> str:
     return f'<div class="rc-grid">{cells}</div>'
 
 
-SOURCES = ["cs311", "leetcode", "hsk_review", "italian"]
+SOURCES = ["linalg", "cs311", "leetcode", "hsk_review", "italian"]
 
 
 def _sources() -> list:
