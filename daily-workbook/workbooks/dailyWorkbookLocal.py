@@ -94,6 +94,10 @@ try:
     import critters
 except ImportError:
     critters = None
+try:
+    import stage
+except ImportError:
+    stage = None
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -1861,8 +1865,19 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
   <div class="card kg-panel">
     <div class="kg-row"><div class="kg-art">{art}<div class="kg-num">{i}</div></div>
       <div class="kg-bubble">{head}<div class="kg-says">{m(pn["says"])}</div></div></div>
-    {lower}
+    {acted(pn)}{lower}
   </div>"""
+
+    def acted(pn):
+        """The little guys acting the idea out: one scene ("act") or a comic strip of 2-4 frames ("strip")."""
+        if not stage or not (pn.get("act") or pn.get("strip")):
+            return ""
+        try:
+            art = stage.render(pn["act"]) if pn.get("act") else stage.strip(pn["strip"], **pn.get("strip_size", {}))
+            return f'<div class="kg-act">{art}</div>'
+        except Exception as e:  # a bad scene shouldn't sink the whole workbook
+            print(f"⚠ Story scene skipped: {e}")
+            return ""
 
     story_pages = []
     if lesson.get("story"):

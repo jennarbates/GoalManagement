@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import critters  # noqa: E402
 import cs311_visuals  # noqa: E402
+import stage  # noqa: E402
 import linalg  # noqa: E402
 
 PRACTICE_PER_LESSON = 4
@@ -147,6 +148,12 @@ def check(track: str) -> list[str]:
             tr = pn.get("try") or {}
             if "lines" in tr and not (isinstance(tr["lines"], int) and 1 <= tr["lines"] <= 6):
                 errs.append(f"{name}.story[{i}].try.lines: a whole number from 1 to 6")
+            for kind in ("act", "strip"):
+                if pn.get(kind):
+                    try:
+                        stage.render(pn[kind]) if kind == "act" else stage.strip(pn[kind], **pn.get("strip_size", {}))
+                    except Exception as e:  # noqa: BLE001
+                        errs.append(f"{name}.story[{i}].{kind}: {e}")
             if pn.get("plot"):
                 try:
                     linalg.plot(pn["plot"])
