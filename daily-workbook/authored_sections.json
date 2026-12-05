@@ -1,0 +1,125 @@
+{
+  "4": {
+    "theme_cover": {
+      "theme": {
+        "title": "The Slow Kettle Club",
+        "subtitle": "Warm up first, then pour",
+        "mascot": "a sleepy teapot wearing a tiny scarf"
+      },
+      "cover": {
+        "welcome": "Welcome back to the table. Nothing is behind, this book starts where the last one stopped.",
+        "pep_talk": "A kettle doesn't boil faster because you stare at it. Do the warm-up question, check it straight away, and let the next one build on that. Being wrong for ten seconds and then seeing why is the whole point of today.",
+        "today_big_focus": "Answer, flip, check, repeat",
+        "focus_words": ["warm up", "try", "check", "adjust"],
+        "sticker_caption": "Draw steam coming off the teapot, one curl per page you finish."
+      }
+    },
+    "reflection_back": {
+      "reflection_page": {
+        "title": "Last Sip of the Day",
+        "questions": [
+          "Which answer did I get wrong first and then understand?",
+          "Where did checking right away change what I did next?",
+          "What did I do today that I would have skipped a month ago?",
+          "What can wait until tomorrow without anything breaking?"
+        ],
+        "wins_prompt": "Three things that got done, however small. Feeding the dog counts. Opening the workbook counts.",
+        "tomorrow_steps": [
+          "Leave the workbook open on the page I stopped at.",
+          "Put a pen on top of it.",
+          "Say today's Chinese words once out loud.",
+          "Pick the first thing I'll do before I look at my phone."
+        ],
+        "gratitude_prompts": ["Something warm", "Someone who made today easier", "A sound I liked"],
+        "bedtime_note": "The kettle is off. Whatever didn't get done will still be there, and so will you."
+      },
+      "back_page": {
+        "closing_note": "You showed up, tried things without knowing the answer, and then found out. That is how it gets easier.",
+        "tiny_rewards": ["a proper cup of tea", "ten minutes outside", "one episode", "a snack in a nice bowl", "a slow dog cuddle", "an early night"],
+        "tomorrow_preview": "Tomorrow picks up from here. Write the one thing you want future-you to start with."
+      }
+    }
+  },
+  "5": {
+    "theme_cover": {
+      "theme": {
+        "title": "Lighthouse Hours",
+        "subtitle": "One beam, one thing at a time",
+        "mascot": "a small lighthouse keeper cat with a lantern"
+      },
+      "cover": {
+        "welcome": "The lamp is lit. You only need to see as far as the next page.",
+        "pep_talk": "A lighthouse doesn't light the whole sea, it sweeps one strip at a time. Pick the section in front of you, give it the beam, and let everything else stay dark for a while. When your mind wanders, that is normal: swing the light back.",
+        "today_big_focus": "One section in the beam at a time",
+        "focus_words": ["look", "choose", "stay", "return"],
+        "sticker_caption": "Draw a boat that made it home safely because of you."
+      }
+    },
+    "reflection_back": {
+      "reflection_page": {
+        "title": "Lamp Down, Logbook Open",
+        "questions": [
+          "What held my attention longest today, and why that?",
+          "When I drifted, what pulled me back?",
+          "Which section felt lighter than it did last time?",
+          "What is one thing I can stop carrying tonight?"
+        ],
+        "wins_prompt": "Write three entries in the keeper's log: things you did, noticed, or got through.",
+        "tomorrow_steps": [
+          "Decide which section gets the beam first.",
+          "Clear a spot on the desk the size of this workbook.",
+          "Fill a water glass and leave it there.",
+          "Glance at one thing I got wrong today, just once."
+        ],
+        "gratitude_prompts": ["Something steady", "Something that made me laugh", "A small comfort I almost missed"],
+        "bedtime_note": "The light can rest now. Nothing out there needs you until morning."
+      },
+      "back_page": {
+        "closing_note": "Every time you came back to the page after drifting, that was the skill. You practiced it more than you think.",
+        "tiny_rewards": ["a hot shower", "a favorite song, loud", "fruit cut up nicely", "a walk with no destination", "fresh pillowcase", "a chapter of something fun"],
+        "tomorrow_preview": "Tomorrow's beam starts wherever you point it. Jot down where that is."
+      }
+    }
+  },
+  "6": {
+    "theme_cover": {
+      "theme": {
+        "title": "Mossy Trail Mix",
+        "subtitle": "Small steps, good snacks, steady climb",
+        "mascot": "a snail with a tiny hiking backpack"
+      },
+      "cover": {
+        "welcome": "Boots on, snack packed. Today's trail has plenty of benches.",
+        "pep_talk": "Nobody climbs a hill in one stride. Each exercise is a step, and each answer you check is a trail marker telling you that you're still on the path. If one step is steep, take the hint, catch your breath, and keep walking.",
+        "today_big_focus": "Follow the markers, one step at a time",
+        "focus_words": ["step", "marker", "rest", "onward"],
+        "sticker_caption": "Draw the view from the top, or just the snail's snack."
+      }
+    },
+    "reflection_back": {
+      "reflection_page": {
+        "title": "Back at the Trailhead",
+        "questions": [
+          "What was the steepest part of today, and how did I get up it?",
+          "Which answer surprised me when I checked it?",
+          "What did I understand today that I didn't yesterday?",
+          "Where could I take a shorter step tomorrow?"
+        ],
+        "wins_prompt": "Three trail markers you passed today. Getting started is always one of them.",
+        "tomorrow_steps": [
+          "Circle the page I want to start on.",
+          "Redo one question I missed, from memory.",
+          "Lay out clothes for the morning dog walk.",
+          "Choose tomorrow's snack now."
+        ],
+        "gratitude_prompts": ["Something green or growing", "Something my body did for me", "A kind word, given or received"],
+        "bedtime_note": "Boots off. The hill will be the same size tomorrow and you will be a little stronger."
+      },
+      "back_page": {
+        "closing_note": "Six workbooks in. The path behind you is longer than it feels from where you're standing.",
+        "tiny_rewards": ["trail mix, the good kind", "feet up for ten minutes", "a long stretch", "a call with someone nice", "a cozy show", "hot chocolate"],
+        "tomorrow_preview": "A new trail tomorrow. Write down what you want to pack for it."
+      }
+    }
+  }
+}

@@ -9,16 +9,18 @@ stopped (CS311, LeetCode, HSK 1, Italian, reading), so nothing falls behind
 when a day is skipped. Pages that used to follow the calendar (moon, cycle,
 chores) are fill-in pages now: you look, you decide, you write it down.
 
-Setup:
+Setup (Mac, Apple Silicon):
     python3 -m venv .venv
     source .venv/bin/activate
     pip install mlx-lm huggingface_hub
 
+Setup (Windows or Linux): needs Python 3.12 or newer, and llama.cpp instead of MLX
+    unzip a llama.cpp build into ~/llama.cpp and put a .gguf model in ~/llama.cpp/models
+    python local_llm.py                    # shows what's missing and the firewall commands
+    python local_llm.py test               # one short reply from the model
+
 Optional:
     export HF_TOKEN="hf_your_token"
-
-Required for email:
-    export GMAIL_APP_PASSWORD="your_16_char_gmail_app_password"
 
 Run:
     python3 dailyWorkbookLocal.py               # build the next workbook
@@ -32,10 +34,8 @@ import math
 import os
 import random
 import shutil
-import smtplib
 import subprocess
 import traceback
-from email.message import EmailMessage
 from pathlib import Path
 
 # offline_plan.py lives one folder up, in daily-workbook/
@@ -74,6 +74,11 @@ try:
     import italian
 except ImportError:
     italian = None
+try:
+    import local_llm
+    import story_writer
+except ImportError:
+    local_llm = story_writer = None
 import print_ready
 
 
@@ -82,9 +87,29 @@ import print_ready
 LOCAL_MODEL_ID   = "mlx-community/LFM2-8B-A1B-8bit-MLX"
 TRUST_REMOTE_CODE = False
 
-SENDER_EMAIL    = os.environ.get("WORKBOOK_SENDER_EMAIL", "")
-RECIPIENT_EMAIL = os.environ.get("WORKBOOK_RECIPIENT_EMAIL", SENDER_EMAIL)
-GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD")
+# Which engine runs the model. MLX only exists on Apple Silicon, so every other
+# machine runs llama.cpp through local_llm.py instead: no server, no network,
+# just a program started for each prompt. WORKBOOK_BACKEND=mlx|llamacpp
+# overrides the guess. Where the program and the models live is set at the top
+# of local_llm.py.
+LOCAL_BACKEND = os.environ.get("WORKBOOK_BACKEND") or ("mlx" if sys.platform == "darwin" else "llamacpp")
+# llama.cpp only: a different model for one section, by the section's name
+# (theme_cover, creativity_page, reflection_back, chinese_story). The value is
+# a .gguf file name in the models folder. Anything not listed uses the default
+# model from local_llm.py.
+SECTION_MODELS = {
+    # The story needs the strongest Chinese this machine can run. 19 GB, mostly
+    # in RAM, so it is slow; everything else stays on the small fast model.
+    "chinese_story": "Qwen3.8-27B-Q4_K_M.gguf",
+}
+
+# The model writes the Chinese story (story_writer.py holds it to the learned
+# words and falls back to the bank in hsk_stories.py). OFF unless
+# WORKBOOK_MODEL_STORIES=1: tried with Qwen3 8B at 16 and 44 learned words, the
+# words were all allowed but some sentences weren't Chinese (我读写都看不个).
+# Nothing checks grammar, and a learner can't tell, so it stays off until
+# something does.
+MODEL_STORIES = os.environ.get("WORKBOOK_MODEL_STORIES", "0") == "1"
 
 # Data (progress files, lists) lives in daily-workbook/; generated workbooks go
 # next to this script in daily-workbook/workbooks/ (HTML/PDF are gitignored).
@@ -409,7 +434,20 @@ def normalize_vocab_item(item) -> dict:
 
 # ── Model generation ──────────────────────────────────────────────────────────
 
-def generate_text_local(prompt: str, max_tokens: int | None = None) -> str:
+def generate_text_local(prompt: str, max_tokens: int | None = None,
+                        section: str | None = None, json_mode: bool = False,
+                        schema: dict | None = None, grammar: str | None = None) -> str:
+    """schema and grammar hold the reply to a shape; only llama.cpp can use them, MLX ignores both."""
+    if LOCAL_BACKEND != "mlx":
+        if local_llm is None:
+            raise RuntimeError("local_llm.py is missing from daily-workbook/")
+        model_name = SECTION_MODELS.get(section) or local_llm.DEFAULT_MODEL
+        print(f"⏳ {model_name} generating...")
+        text = local_llm.chat(prompt, model=model_name, max_tokens=max_tokens or MAX_TOKENS,
+                              json_mode=json_mode, schema=schema, grammar=grammar)
+        print("✓ Done")
+        return text
+
     model, tokenizer = get_local_model()
     try:
         messages = [{"role": "user", "content": prompt}]
@@ -442,14 +480,40 @@ def _filter_placeholders(lst: list, fallbacks: list) -> list:
     fb = iter(fallbacks)
     return [next(fb, item) if _is_placeholder(item) else item for item in lst]
 
+AUTHORED_SECTIONS_FILE = DATA_DIR / "authored_sections.json"
+
+
+def authored_section(section_name: str, required_keys) -> dict | None:
+    """Text written ahead of time for this workbook (by Claude, in a Claude Code session), if any.
+
+    authored_sections.json: {"workbook number": {"section name": {...}}}. A
+    section found there is used as it is and the local model isn't started.
+    """
+    try:
+        data = json.loads(AUTHORED_SECTIONS_FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    section = (data.get(str(WORKBOOK_NUM)) or {}).get(section_name)
+    if isinstance(section, dict) and all(k in section for k in required_keys):
+        return section
+    return None
+
+
 def generate_json_object(section_name, prompt, required_keys, fallback, max_tokens=1200) -> dict:
+    authored = authored_section(section_name, required_keys)
+    if authored:
+        print(f"✓ {section_name} (written ahead in authored_sections.json)")
+        return authored
     retry_prompts = [prompt, prompt + "\n\nReturn ONLY one complete valid JSON object. No markdown. No prose."]
     last_error = None
     for attempt, attempt_prompt in enumerate(retry_prompts[:MAX_JSON_RETRIES+1], 1):
         raw = ""
         try:
             print(f"⏳ {section_name} (attempt {attempt})")
-            raw = generate_text_local(attempt_prompt, max_tokens=max_tokens)
+            # every required key must be there, so an empty {} can't come back
+            schema = {"type": "object", "properties": {k: {} for k in required_keys}, "required": list(required_keys)}
+            raw = generate_text_local(attempt_prompt, max_tokens=max_tokens,
+                                      section=section_name, json_mode=True, schema=schema)
             data = json.loads(extract_json_object(raw))
             if not isinstance(data, dict): raise ValueError("Not a dict")
             for key in required_keys:
@@ -659,10 +723,10 @@ def generate_theme_and_cover(ctx: dict) -> dict:
     prompt = f"""Create ONLY this JSON object:
 {{
   "theme": {{"title": "short whimsical title", "subtitle": "cute subtitle", "mascot": "cute object or animal mascot"}},
-  "cover": {{"welcome": "2 short sentences", "pep_talk": "1 short encouraging paragraph", "today_big_focus": "one short phrase", "focus_words": ["word 1", "word 2", "word 3", "word 4"], "sticker_caption": "short invitation"}}
+  "cover": {{"welcome": "2 short sentences", "pep_talk": "1 short encouraging paragraph about studying", "today_big_focus": "one short phrase", "focus_words": ["word 1", "word 2", "word 3", "word 4"], "sticker_caption": "short invitation to add a sticker or doodle"}}
 }}
-Context: {ctx_json({"workbook_number": ctx["day_num"], "vibe": "whimsical, cozy, children's menu, coloring workbook"})}
-Rules: JSON only. Concise. No markdown."""
+Context: {ctx_json({"workbook_number": ctx["day_num"], "what_it_is": "an adult's study workbook, done a page at a time", "inside": ["algorithms (CS311)", "a LeetCode problem", "linear algebra", "beginner Chinese (HSK 1)", "Italian", "an article to read", "chores"], "vibe": "whimsical, cozy, children's menu"})}
+Rules: JSON only. Concise. No markdown. Pick one small, concrete image and carry it through the title, mascot and pep talk. Talk to an adult. Don't list the subjects, and don't mention the workbook number. Welcome is one string."""
     return generate_json_object("theme_cover", prompt, ["theme", "cover"], fallback, 900)
 
 
@@ -831,6 +895,31 @@ _FALLBACK_DIALOGUE = {
 }
 
 
+GENERATED_STORIES_FILE = DATA_DIR / "generated_stories.json"
+
+
+def _model_story(day_num: int, learned: set, focus: list, kept_id: str | None, rebuild: bool) -> dict | None:
+    """The story the model wrote for this workbook, or a new one, or None to use the bank.
+
+    A workbook that was already built keeps what it had: its saved model story,
+    or the bank story it was given the first time.
+    """
+    if str(kept_id or "").startswith("gen-"):
+        saved = story_writer.load_saved(GENERATED_STORIES_FILE, day_num)
+        if saved:
+            return saved
+    elif rebuild:
+        return None
+    if not MODEL_STORIES:
+        return None
+
+    def ask(prompt: str, grammar: str) -> dict:
+        raw = generate_text_local(prompt, max_tokens=1200, section="chinese_story", json_mode=True, grammar=grammar)
+        return json.loads(extract_json_object(raw))
+
+    return story_writer.write(ask, WORD_INDEX, learned, focus, day_num, GENERATED_STORIES_FILE)
+
+
 def build_chinese_pages(ctx: dict) -> dict:
     """Chinese pages from HSK 1 progress: word and character anatomy, a story and a dialogue
     picked from hsk_stories to fit the words learned so far."""
@@ -847,9 +936,12 @@ def build_chinese_pages(ctx: dict) -> dict:
     focus   = new + [w["char"] for w in lesson_words if w["char"] not in new]
 
     story = dialogue = None
+    if story_writer:
+        rebuild = any(d.get("day_num") == day_num for d in (ctx.get("progress") or {}).get("days", []))
+        story = _model_story(day_num, learned, focus, today_hsk.get("story_id"), rebuild)
     if hsk_stories:
         recent_s, recent_d = _recent_story_picks(ctx.get("progress") or {}, day_num)
-        story = hsk_stories.pick(hsk_stories.STORIES, vocab, learned, focus, recent_s, pick_key, today_hsk.get("story_id"))
+        story = story or hsk_stories.pick(hsk_stories.STORIES, vocab, learned, focus, recent_s, pick_key, today_hsk.get("story_id"))
         dialogue = hsk_stories.pick(hsk_stories.DIALOGUES, vocab, learned, focus, recent_d, pick_key, today_hsk.get("dialogue_id"))
     story    = story or _FALLBACK_STORY
     dialogue = dialogue or _FALLBACK_DIALOGUE
@@ -862,6 +954,11 @@ def build_chinese_pages(ctx: dict) -> dict:
         for w in hsk_stories.bonus_words(story, vocab):
             py, en, lit = hanzi_notes.BONUS[w]
             bonus.append({"char": w, "pinyin": py, "meaning": en, "literal": lit})
+        # Course words a model story borrowed from later lessons, as a preview
+        for w in story.get("teasers", []):
+            if w in WORD_INDEX:
+                bonus.append({"char": w, "pinyin": WORD_INDEX[w]["pinyin"],
+                              "meaning": WORD_INDEX[w]["meaning"], "literal": "coming soon in the course"})
 
     # Characters on today's writing page and the radicals they're built on
     practice_chars = []
@@ -2591,7 +2688,24 @@ def find_browser_binary() -> str | None:
         shutil.which("google-chrome"), shutil.which("chromium"),
         shutil.which("chromium-browser"), shutil.which("brave"),
     ]
+    # Windows: Chrome, then Edge (which is Chromium too and always installed)
+    for root in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
+        if root:
+            candidates += [Path(root) / "Google/Chrome/Application/chrome.exe",
+                           Path(root) / "BraveSoftware/Brave-Browser/Application/brave.exe",
+                           Path(root) / "Microsoft/Edge/Application/msedge.exe"]
     return next((str(c) for c in candidates if c and Path(c).exists()), None)
+
+
+def open_file(path: Path) -> None:
+    """Open a finished file in whatever this computer uses for it (Preview on a Mac)."""
+    try:
+        if os.name == "nt":
+            os.startfile(str(path))
+        else:
+            subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(path)])
+    except OSError as e:
+        print(f"⚠ Couldn't open {path.name}: {e}")
 
 def find_headless_shells() -> list[str]:
     """Playwright's chrome-headless-shell builds, newest first.
@@ -2626,25 +2740,6 @@ def export_pdf(html_path: Path) -> Path | None:
         print(f"⚠ {Path(browser).name} ran but made no PDF; trying the next browser.")
     print("⚠ PDF export failed with every browser.")
     return None
-
-def send_email(subject, body, attachments):
-    if not GMAIL_APP_PASSWORD:
-        raise RuntimeError("GMAIL_APP_PASSWORD not set. export GMAIL_APP_PASSWORD='your_16_char_password'")
-    msg = EmailMessage()
-    msg["From"] = SENDER_EMAIL; msg["To"] = RECIPIENT_EMAIL; msg["Subject"] = subject
-    msg.set_content(body)
-    for path in attachments:
-        if not path or not path.exists(): continue
-        data = path.read_bytes()
-        if path.suffix.lower() == ".pdf":  mt, ms = "application", "pdf"
-        elif path.suffix.lower() == ".html": mt, ms = "text", "html"
-        else: mt, ms = "application", "octet-stream"
-        msg.add_attachment(data, maintype=mt, subtype=ms, filename=path.name)
-    print("⏳ Sending email...")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
-        smtp.login(SENDER_EMAIL, GMAIL_APP_PASSWORD)
-        smtp.send_message(msg)
-    print(f"✓ Email sent to {RECIPIENT_EMAIL}")
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -2729,12 +2824,12 @@ def main():
         except Exception as e:
             print(f"⚠ Printer-ready copy skipped ({e}); pip install pymupdf to get it")
         if not no_open:
-            subprocess.run(["open", str(pdf_path)])
-            print(f"✓ Opened in Preview — ready to print")
+            open_file(pdf_path)
+            print(f"✓ Opened — ready to print")
     else:
         print("⚠ PDF not created" + ("" if no_open else " — opening HTML instead"))
         if no_open: return 1
-        subprocess.run(["open", str(html_path)])
+        open_file(html_path)
 
     print(f"\n✅ Done! Saved to:\n   {html_path}\n   {pdf_path}\n")
     return 0
