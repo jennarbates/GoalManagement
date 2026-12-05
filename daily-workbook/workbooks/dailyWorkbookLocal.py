@@ -1465,6 +1465,7 @@ STYLES = """
   /* 179.99, not 180: an exact half turn makes Chrome wrap each answer in a
      transparency group, which printers are slow to process. */
   .algo-upside span { display:inline-block; transform:rotate(179.99deg); font-size:10.5px; line-height:1.35; color:#8a7f75; max-width:90%; text-align:left; }
+  .flip { transform:rotate(179.99deg); }
   .walk-step { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; align-items:center;
                background:#fff; border:1px solid #EADFD2; border-radius:12px; padding:6px 12px; margin-bottom:7px; }
   .walk-step .viz { margin:0; }
@@ -1868,6 +1869,7 @@ def build_html(wb: dict) -> str:
     <div class="algo-problem">{esc(pr.get("problem",""))}</div>
     {picture}
     <div class="algo-sketch"><span class="mini-note">{"Mark up the picture, then explain your answer." if picture else "Sketch it first, then write your answer."}</span>{blank_lines(5)}</div>
+    {upside("Answer (after you've written yours)", pr.get("answer"))}
     {upside("Hint (only if you're stuck)", pr.get("hint"))}
   </div>"""
 
@@ -1926,11 +1928,11 @@ def build_html(wb: dict) -> str:
         if track == "course":
             kicker = "cs311 · course order"
             stamp = f'topic {q.get("topic_number","")}/{q.get("topic_count","")} · {qpos}'
-            note = "Warm up, follow the pictures step by step, then do the matching one on your own. Answers are on the last page."
+            note = "Warm up, follow the pictures step by step, then do the matching one on your own. Each answer is printed upside down under its question: write yours, then turn the page around to check."
         else:
             kicker = "cs311 · random pick"
             stamp = "random pick"
-            note = "A question from anywhere in the course, to keep things fresh. Same three steps; answers are on the last page."
+            note = "A question from anywhere in the course, to keep things fresh. Same three steps; each answer is upside down under its question."
         sub = f'{q.get("chapter","")} · {q.get("lectures","")} · {qpos} · Kleinberg & Tardos'
         # No page wrapper: questions flow one after another (see below), so a short
         # question doesn't leave half a printed page empty.
@@ -1945,6 +1947,13 @@ def build_html(wb: dict) -> str:
   </div>
 """
 
+    checkpoint_html = f"""
+  <div class="card">
+    <div class="mini-title">Checkpoint</div>
+    <div class="footer-note">What clicked today, what did you miss, and what do you want to ask about in lecture?</div>
+    <div style="margin-top:10px;">{blank_lines(3)}</div>
+  </div>"""
+
     def review_page(reviews):
         cards = ""
         for r in reviews:
@@ -1954,8 +1963,9 @@ def build_html(wb: dict) -> str:
         return f"""
 <div class="page flow"><div class="frame">
   {section_title("cs311 · spaced review", "Can you still do it?", f"{len(reviews)} from earlier workbooks")}
-  <div class="footer-note" style="margin-bottom:10px;">Questions you already did. Try them without looking back at that day's pages: pulling it out of memory is what makes it stick. Answers are on the last page.</div>
+  <div class="footer-note" style="margin-bottom:10px;">Questions you already did. Try them without looking back at that day's pages: pulling it out of memory is what makes it stick. Each answer is upside down under its question.</div>
   {cards}
+  {checkpoint_html}
 </div></div>
 """
 
@@ -1968,12 +1978,13 @@ def build_html(wb: dict) -> str:
     if algo.get("random"):
         questions.append(cs311_page(algo["random"], "random"))
     if questions:
-        parts.append(f'<div class="page flow"><div class="frame">{"".join(questions)}</div></div>')
+        closing = "" if algo.get("review") else checkpoint_html
+        parts.append(f'<div class="page flow"><div class="frame">{"".join(questions)}{closing}</div></div>')
     if algo.get("review"):
         parts.append(review_page(algo["review"]))
 
     parts.append("<!--SECTION:leetcode-->")
-    # ── LeetCode: worksheet (UMPIRE) ─────────────────────────────────────────
+    # ── LeetCode: worksheet (UMPIRE)─────────────────────────────────────────
     lc = wb.get("_leetcode") or {}
     if lc:
         lp = lc.get("problem")
@@ -1992,7 +2003,7 @@ def build_html(wb: dict) -> str:
                              f'<div class="lc-ex-grid">{examples_html(r)}</div>'
                              f'<div class="footer-note" style="margin-top:4px;"><b>Constraints:</b> {esc(r.get("constraints", ""))}</div>'
                              f'<div class="footer-note" style="margin-top:6px;">Without looking back: name the pattern, write the key idea, then the code. '
-                             f'Check it against the solution on the LeetCode answer page.</div>'
+                             f'Then check it against the solution on the next page (printed upside down).</div>'
                              f'{blank_lines(7, "#C9D6E8", 22)}</div>')
         if lp:
             ex_html = examples_html(lp)
@@ -2023,7 +2034,7 @@ def build_html(wb: dict) -> str:
       <div><span class="lc-letter sm">R</span><b>Review</b>: trace an example by hand to catch bugs</div>
       <div><span class="lc-letter sm">E</span><b>Evaluate</b>: time and space; could it be better?</div>
     </div>
-    Stuck when the timer ends? Read <b>one</b> hint on the LeetCode answer page, then try 5 more minutes.
+    Stuck when the timer ends? Read <b>one</b> hint on the hints page right after this worksheet (it is printed upside down), then try 5 more minutes.
     Submit at leetcode.com/problems/{esc(lp["slug"])} during your online hour.
   </div>
   {step("U", "Understand", "Restate the problem in your own words. Write two edge cases (empty? one item? duplicates? negatives?).", 2 if lc.get("new_pattern") else 3)}
@@ -2499,10 +2510,6 @@ def build_html(wb: dict) -> str:
         parts.append("<!--SECTION:italian-->")
         parts.append(it_pages.get("css", ""))
         parts.extend(it_pages.get("lesson_pages", []))
-        if it_pages.get("answer_pages"):
-            parts.append("<!--SECTION:it_answers-->")
-            parts.append(it_pages.get("css", ""))
-            parts.extend(it_pages["answer_pages"])
 
     parts.append("<!--SECTION:evening-->")
     # ── PAGE 8: Evening + Reflection ─────────────────────────────────────────
@@ -2580,7 +2587,7 @@ def build_html(wb: dict) -> str:
 """)
 
     parts.append("<!--SECTION:lc_answers-->")
-    # ── LeetCode hints + solution (near the back, so it's not in view) ───────
+    # ── LeetCode hints + solution: the page after the worksheet, upside down ─
     if lc and (lc.get("problem") or lc.get("reviews")):
         lp = lc.get("problem")
         sol_html = ""
@@ -2588,53 +2595,29 @@ def build_html(wb: dict) -> str:
             hints = "".join(f'<div class="lc-hint"><b>Hint {n}.</b> {esc(h)}</div>' for n, h in enumerate(lp["hints"], 1))
             approach = "".join(f"<li>{esc(a)}</li>" for a in lp["approach"])
             sol_html = f"""
-  <div class="card lc-card">
-    <div class="mini-title">#{lp["lc"]} {esc(lp["title"])}: hints</div>
-    <div class="footer-note" style="margin-bottom:6px;">Cover this page and reveal one hint at a time. Try again after each one.</div>
-    {hints}
-  </div>
-  <div class="card lc-card">
+  <div class="card lc-card flip">
     <div class="mini-title">Solution</div>
     <ol class="algo-steps">{approach}</ol>
     <pre class="lc-code">{esc(lp["solution"])}</pre>
     <div class="footer-note"><b>Time:</b> {esc(lp["time"])} &nbsp; <b>Space:</b> {esc(lp["space"])}</div>
     <div class="algo-why" style="margin-top:6px;"><b>Pattern note.</b> {esc(lp["takeaway"])} Copy this into your own words in your pattern notebook.</div>
+  </div>
+  <div class="card lc-card flip">
+    <div class="mini-title">#{lp["lc"]} {esc(lp["title"])}: hints</div>
+    <div class="footer-note" style="margin-bottom:6px;">Cover the rest of the page and reveal one hint at a time. Try again after each one.</div>
+    {hints}
   </div>"""
         rev_html = "".join(
-            f'<div class="card lc-card"><div class="mini-title">Re-solve check: #{r["lc"]} {esc(r["title"])} '
+            f'<div class="card lc-card flip"><div class="mini-title">Re-solve check: #{r["lc"]} {esc(r["title"])} '
             f'<span class="lc-meta">{esc(r["pattern"])}</span></div>'
-            f'<pre class="lc-code">{esc(r["solution"])}</pre></div>' for r in lc.get("reviews", []))
+            f'<pre class="lc-code">{esc(r["solution"])}</pre></div>' for r in reversed(lc.get("reviews", [])))
+        # Every card is upside down and the order runs bottom to top, so with the
+        # sheet turned around it reads hints, then solution, then re-solve checks.
         parts.append(f"""
 <div class="page flow"><div class="frame">
-  {section_title("answer key", "LeetCode: Hints & Solutions", "only when stuck")}
-  {sol_html}
+  {section_title("leetcode · check yourself", "Hints & Solutions", "turn the page around to read")}
   {rev_html}
-  <div style="flex:1"></div>
-</div></div>
-""")
-
-    parts.append("<!--SECTION:cs311_answers-->")
-    # ── Answer key (last page, so it's easy to fold back) ────────────────────
-    algo_qs = ([("Course order", q) for q in (algo.get("course_order") or [])]
-               + ([("Random pick", algo["random"])] if algo.get("random") else [])
-               + [("Review", q) for q in (algo.get("review") or [])])
-    algo_qs = [(label, q) for label, q in algo_qs if q.get("practice")]
-    if algo_qs:
-        answers_html = "".join(
-            f'<div class="card algo-card"><div class="mini-title">{label}: {esc(q.get("topic",""))} '
-            f'Q{q.get("question_number","")}</div>'
-            f'<div class="algo-problem" style="color:#888;">{esc(q["practice"].get("problem",""))}</div>'
-            f'<div class="algo-why"><b>Answer.</b> {esc(q["practice"].get("answer",""))}</div></div>'
-            for label, q in algo_qs)
-        parts.append(f"""
-<div class="page flow"><div class="frame">
-  {section_title("answer key", "CS311 Answers", "check yourself")}
-  {answers_html}
-  <div class="card">
-    <div class="mini-title">Checkpoint</div>
-    <div class="footer-note">What clicked today, what did you miss, and what do you want to ask about in lecture?</div>
-    <div style="margin-top:10px;">{blank_lines(3)}</div>
-  </div>
+  {sol_html}
   <div style="flex:1"></div>
 </div></div>
 """)
@@ -2645,14 +2628,14 @@ def build_html(wb: dict) -> str:
 
 
 # Order the printed sections. Gentle check-in pages (moon, cycle) come before
-# the brain-heavy study pages; answer keys stay at the back.
+# the brain-heavy study pages. Answers sit with their questions, upside down:
+# CS311 and Italian under each exercise, LeetCode on the page after its worksheet.
 SECTION_ORDER = [
     "cover", "moon", "cycle",
-    "cs311", "leetcode",
+    "cs311", "leetcode", "lc_answers",
     "chores", "body", "offline",
     "reading", "chinese", "italian",
     "evening", "back",
-    "lc_answers", "cs311_answers", "it_answers",
 ]
 
 

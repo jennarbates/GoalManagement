@@ -6,8 +6,9 @@ italian_course.json by extract_italian_course.py. It splits into days of whole
 sections the way the earlier printed days did: in order, up to 5 sections and
 18 exercises a day (about 60-90 minutes). Each day prints its lessons and
 exercises, a "Before you stop" box, a chapter review when the day finishes a
-chapter, and a Vocabolario page with that day's words. The answer key is
-separate (answer_pages) so the workbook can print it at the very back.
+chapter, and a Vocabolario page with that day's words. Each exercise's answers
+are printed upside down right under it, so they can be checked straight away
+without being read by accident.
 
 Progress lives in italian_progress.json: {"by_workbook": {"workbook number": day_number}}.
 Set ITALIAN_PROGRESS_FILE (or italian.PROGRESS_FILE) to use another file.
@@ -679,6 +680,12 @@ def answer_html(ex: dict, label: str) -> tuple[str, float]:
     return f'<div class="it-ans">{head}<div class="it-ans-b">{body}</div></div>', h
 
 
+def flipped_answer_unit(ex: dict, label: str) -> Unit:
+    """The exercise's answers, upside down: turn the page to check."""
+    x, h = answer_html(ex, f"{label} answers")
+    return Unit(f'<div class="it-flip">{x}</div>', h + 14)
+
+
 # ── Pages ────────────────────────────────────────────────────────────────────
 
 def _goal_as_i_can(g: str) -> str:
@@ -741,9 +748,10 @@ def lesson_units(ds: dict) -> list[Unit]:
         + f'<div class="it-daysub">{esc(ds["subtitle"])}</div>'
         + f'<div class="card it-today"><div><b>Today:</b> sections {esc(sec_list)} · {ds["exercise_count"]} exercises'
           f' · about {esc(ds["minutes"])} minutes</div><div class="it-todos">{checks}</div>'
-          '<div class="footer-note">Read each Lezione, do its exercises, then check them with the Italian answer key '
-          'at the back of the workbook. Circle the choice in multiple-choice questions.</div></div>',
-        66 + 24 + 30 + flow_h(todo_w, CONTENT_W - 32, 24) + 40 + 14)]
+          '<div class="footer-note">Read each Lezione and do its exercises. The answers are printed upside down '
+          'under each exercise: finish it, then turn the page around to check. A missing accent is close, but still '
+          'learn where it goes. Circle the choice in multiple-choice questions.</div></div>',
+        66 + 24 + 30 + flow_h(todo_w, CONTENT_W - 32, 24) + 58 + 14)]
 
     for s in secs:
         label = f"Italiano · capitolo {s['chapter']}"
@@ -751,6 +759,8 @@ def lesson_units(ds: dict) -> list[Unit]:
         units.extend(_lesson_units(s))
         for i, ex in enumerate(s["exercises"]):
             units.extend(exercise_units(ex, chr(65 + i)))
+            units[-1].keep = True   # the answers stay on the same sheet as the exercise's last item
+            units.append(flipped_answer_unit(ex, f'{s["id"]} {chr(65 + i)}'))
         for b in s.get("after", []):
             x, h = block_html(b, CONTENT_W)
             units.append(Unit(x, h + 4))
@@ -771,16 +781,6 @@ def lesson_units(ds: dict) -> list[Unit]:
     return units
 
 
-def answer_units(ds: dict) -> list[Unit]:
-    units = [Unit(section_title(f"Italiano · day {ds['day']} · answer key", "Risposte",
-                                "a missing accent is close, but still learn where it goes"), 66)]
-    for s in ds["sections"]:
-        for i, ex in enumerate(s["exercises"]):
-            x, h = answer_html(ex, f'{s["id"]} {chr(65 + i)}')
-            units.append(Unit(x, h))
-    return units
-
-
 def _done_pages() -> dict:
     page = ('<div class="page flow"><div class="frame"><div class="it-sheet">'
             + section_title("Italiano · Tutt* a tavola!", "Finito! 🎉", esc(load_course()["volume"]))
@@ -795,21 +795,17 @@ def render(day_set: dict) -> dict:
     """HTML fragments for one day: {"css", "lesson_pages": [...], "answer_pages": [...]}.
 
     Each page is a full <div class="page flow"><div class="frame">…</div></div>
-    sized to one printed sheet. Answers are only in answer_pages.
+    sized to one printed sheet. Answers are upside down under each exercise in
+    lesson_pages; answer_pages is always empty (kept for older callers).
     """
     if day_set.get("done"):
         return _done_pages()
     n = day_set["day"]
     lesson = pack(lesson_units(day_set))
-    answers = pack(answer_units(day_set))
     total = len(lesson)
     lesson_pages = [page_html(p, f"Italiano · Day {n} · page {i} of {total} · {ATTRIBUTION_HTML}")
                     for i, p in enumerate(lesson, 1)]
-    answer_pages = [page_html(p, f"Italiano · Day {n} · answer key"
-                                 + (f" {i} of {len(answers)}" if len(answers) > 1 else "")
-                                 + f" · {ATTRIBUTION_HTML}")
-                    for i, p in enumerate(answers, 1)]
-    return {"css": CSS, "lesson_pages": lesson_pages, "answer_pages": answer_pages}
+    return {"css": CSS, "lesson_pages": lesson_pages, "answer_pages": []}
 
 
 CSS = """
@@ -943,6 +939,9 @@ CSS = """
   .it-ans-h { color:#5b4841; }
   .it-ans-h i { color:#7a665b; }
   .it-ans-b b { color:#4b3a35; }
+  .it-flip { transform:rotate(179.99deg); margin:4px 0 10px; padding:4px 8px; border:1px dashed #DCCDBF; border-radius:8px;
+             break-inside:avoid; page-break-inside:avoid; }
+  .it-flip .it-ans { margin:0; font-size:10.5px; line-height:1.4; color:#8a7f75; }
 
   @media print {
     .page.flow .frame:has(> .it-sheet) { min-height:9.86in !important; }
@@ -1006,7 +1005,7 @@ def main(argv: list[str]) -> int:
         r = render(day_set_for(n))
         out.write_text(standalone_html(r["lesson_pages"] + r["answer_pages"], r["css"], f"Italiano day {n}"),
                        encoding="utf-8")
-        print(f"wrote {out} ({len(r['lesson_pages'])} lesson pages, {len(r['answer_pages'])} answer pages)")
+        print(f"wrote {out} ({len(r['lesson_pages'])} lesson pages)")
     else:
         print(__doc__)
         return 1

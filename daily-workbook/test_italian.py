@@ -161,37 +161,34 @@ class Rendering(unittest.TestCase):
             ds = italian.day_set_for(p["day"], course)
             r = italian.render(ds)
             self.assertIn("<style>", r["css"])
-            self.assertTrue(r["lesson_pages"] and r["answer_pages"])
-            for page in r["lesson_pages"] + r["answer_pages"]:
+            self.assertTrue(r["lesson_pages"])
+            self.assertEqual(r["answer_pages"], [])
+            for page in r["lesson_pages"]:
                 self.assertTrue(page.startswith('<div class="page flow"><div class="frame">'))
                 self.assertTrue(page.endswith("</div></div>"))
                 self.assertEqual(page.count("<div"), page.count("</div>"))
                 self.assertIn(italian.ATTRIBUTION, plain(page))
                 self.assertNotIn("@weekday", page)
             lessons = "".join(r["lesson_pages"])
-            answers = "".join(r["answer_pages"])
             first = plain(r["lesson_pages"][0])
             self.assertIn(f"sections {', '.join(ds['section_ids'])} · {ds['exercise_count']} exercises · about 60–90 minutes",
                           first)
-            self.assertNotIn("Example answer", lessons)
             self.assertIn("Vocabolario", plain(lessons))
             self.assertIn("Before you stop", plain(lessons))
-            # each exercise has a key entry; reasons ("why") and examples only in the answers
+            # each exercise has its answers upside down right under it, and nowhere else
             for s in ds["sections"]:
                 for i, e in enumerate(s["exercises"]):
-                    self.assertIn(f"<b>{s['id']} {chr(65 + i)}</b>", answers)
-                    for it in e.get("items", []):
-                        if isinstance(it, dict) and it.get("why") and len(plain(it["why"])) > 12:
-                            self.assertNotIn(plain(it["why"]), plain(lessons))
-                    if e["type"] == "open":
-                        self.assertNotIn(plain(html.escape(e["example"]))[:40], plain(lessons))
+                    key = f'<div class="it-flip"><div class="it-ans"><div class="it-ans-h"><b>{s["id"]} {chr(65 + i)} answers</b>'
+                    self.assertEqual(lessons.count(key), 1)
+            self.assertEqual(lessons.count("Example answer"),
+                             sum(e["type"] == "open" for s in ds["sections"] for e in s["exercises"]))
 
     def test_weekday_answer_has_no_date(self):
         course = italian.load_course()
         n = next(p["day"] for p in italian.plan_days(course) if "2.6" in p["section_ids"])
         r = italian.render(italian.day_set_for(n, course))
-        self.assertIn("Depends on the day you do it", plain("".join(r["answer_pages"])))
-        self.assertIn("lunedì, martedì, mercoledì", plain("".join(r["answer_pages"])))
+        self.assertIn("Depends on the day you do it", plain("".join(r["lesson_pages"])))
+        self.assertIn("lunedì, martedì, mercoledì", plain("".join(r["lesson_pages"])))
 
     def test_pdf(self):
         out = OPTIONS["pdf_dir"]
