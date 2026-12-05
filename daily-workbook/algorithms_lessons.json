@@ -1999,6 +1999,134 @@
      "try": {
       "q": "Count them! In Frog's graph, what are n and m?",
       "a": "n = 5 nodes (a, b, c, d, e) and m = 5 edges."
+     },
+     "act": {
+      "w": 600,
+      "h": 235,
+      "backdrop": "pond",
+      "items": [
+       {
+        "node": "a",
+        "x": 150,
+        "y": 142,
+        "as": "lilypad",
+        "label": "a",
+        "r": 24
+       },
+       {
+        "node": "b",
+        "x": 267,
+        "y": 85,
+        "as": "lilypad",
+        "label": "b",
+        "r": 24
+       },
+       {
+        "node": "c",
+        "x": 267,
+        "y": 200,
+        "as": "lilypad",
+        "label": "c",
+        "r": 24
+       },
+       {
+        "node": "d",
+        "x": 404,
+        "y": 142,
+        "as": "lilypad",
+        "label": "d",
+        "r": 24
+       },
+       {
+        "node": "e",
+        "x": 540,
+        "y": 142,
+        "as": "lilypad",
+        "label": "e",
+        "r": 24,
+        "tag": "node"
+       },
+       {
+        "edge": [
+         "a",
+         "b"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "a",
+         "c"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "b",
+         "c"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "c",
+         "d"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "d",
+         "e"
+        ],
+        "as": "plank",
+        "label": "edge"
+       },
+       {
+        "arrow": [
+         [
+          294,
+          108
+         ],
+         [
+          294,
+          158
+         ]
+        ],
+        "color": "coral"
+       },
+       {
+        "arrow": [
+         [
+          310,
+          158
+         ],
+         [
+          310,
+          108
+         ]
+        ],
+        "color": "blue"
+       },
+       {
+        "text": "two-way!",
+        "x": 352,
+        "y": 100,
+        "style": "tag",
+        "size": 12
+       },
+       {
+        "guy": "frog",
+        "x": 70,
+        "y": 215,
+        "size": 82,
+        "pose": "point",
+        "face": "excited",
+        "bubble": "up",
+        "say": "Pads are nodes. Planks are edges!",
+        "bubble_w": 170
+       }
+      ]
      }
     },
     {
@@ -2010,6 +2138,123 @@
      "try": {
       "q": "In Frog's graph, who are c's neighbours? What is c's degree?",
       "a": "c touches a, b and d, so its neighbours are a, b, d and its degree is 3."
+     },
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "town",
+      "items": [
+       {
+        "node": "a",
+        "x": 200,
+        "y": 148,
+        "as": "house",
+        "label": "a",
+        "r": 24,
+        "color": "yellow"
+       },
+       {
+        "node": "b",
+        "x": 305,
+        "y": 90,
+        "as": "house",
+        "label": "b",
+        "r": 24
+       },
+       {
+        "node": "c",
+        "x": 305,
+        "y": 205,
+        "as": "house",
+        "label": "c",
+        "r": 24
+       },
+       {
+        "node": "d",
+        "x": 428,
+        "y": 148,
+        "as": "house",
+        "label": "d",
+        "r": 24
+       },
+       {
+        "node": "e",
+        "x": 550,
+        "y": 148,
+        "as": "house",
+        "label": "e",
+        "r": 24
+       },
+       {
+        "edge": [
+         "a",
+         "b"
+        ],
+        "as": "road",
+        "highlight": true,
+        "label": "1"
+       },
+       {
+        "edge": [
+         "a",
+         "c"
+        ],
+        "as": "road",
+        "highlight": true,
+        "label": "2"
+       },
+       {
+        "edge": [
+         "b",
+         "c"
+        ],
+        "as": "road"
+       },
+       {
+        "edge": [
+         "c",
+         "d"
+        ],
+        "as": "road"
+       },
+       {
+        "edge": [
+         "d",
+         "e"
+        ],
+        "as": "road"
+       },
+       {
+        "guy": "bunny",
+        "x": 85,
+        "y": 222,
+        "size": 92,
+        "pose": "hold_up",
+        "hold": "signpost",
+        "face": "excited",
+        "bubble": "up",
+        "say": "Count a's roads: 1, 2. Degree 2!",
+        "bubble_w": 160
+       },
+       {
+        "guy": "frog",
+        "x": 357,
+        "y": 118,
+        "size": 46,
+        "pose": "wave",
+        "facing": "left",
+        "face": "happy"
+       },
+       {
+        "guy": "cat",
+        "x": 353,
+        "y": 235,
+        "size": 46,
+        "pose": "wave",
+        "facing": "left",
+        "face": "happy"
+       }
+      ]
      }
     },
     {
@@ -2021,6 +2266,225 @@
      "try": {
       "q": "In Frog's graph, what is the distance from b to d?",
       "a": "2: b-c-d. There is no edge b-d, so 1 is impossible."
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "Long way a-b-c-d-e: length 4.",
+       "items": [
+        {
+         "node": "a",
+         "x": 32,
+         "y": 145,
+         "as": "stone",
+         "label": "a",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 106,
+         "y": 100,
+         "as": "stone",
+         "label": "b",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 106,
+         "y": 190,
+         "as": "stone",
+         "label": "c",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 191,
+         "y": 145,
+         "as": "stone",
+         "label": "d",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 277,
+         "y": 145,
+         "as": "stone",
+         "label": "e",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "1"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "road"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "2"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "3"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "4"
+        },
+        {
+         "guy": "bunny",
+         "x": 277,
+         "y": 141,
+         "size": 58,
+         "face": "tired",
+         "effects": [
+          "sweat"
+         ],
+         "say": "4 steps. Phew!",
+         "bubble": "up"
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "Short way a-c-d-e: length 3. Nothing shorter, so the distance from a to e is 3.",
+       "items": [
+        {
+         "node": "a",
+         "x": 32,
+         "y": 145,
+         "as": "stone",
+         "label": "a",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 106,
+         "y": 100,
+         "as": "stone",
+         "label": "b",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 106,
+         "y": 190,
+         "as": "stone",
+         "label": "c",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 191,
+         "y": 145,
+         "as": "stone",
+         "label": "d",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 277,
+         "y": 145,
+         "as": "stone",
+         "label": "e",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "road"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "1"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "road"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "2"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "road",
+         "highlight": true,
+         "label": "3"
+        },
+        {
+         "guy": "snail",
+         "x": 277,
+         "y": 141,
+         "size": 58,
+         "pose": "hold_up",
+         "hold": "map",
+         "face": "proud",
+         "say": "Only 3 steps!",
+         "bubble": "up"
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2082,6 +2546,194 @@
      "try": {
       "q": "How many connected components does Cat's graph have?",
       "a": "3: the piece p-q-r, the piece s-t, and u on its own."
+     },
+     "strip": [
+      {
+       "backdrop": "pond",
+       "caption": "Connected: one piece. Every pad can reach every pad.",
+       "items": [
+        {
+         "node": "a",
+         "x": 40,
+         "y": 142,
+         "as": "lilypad",
+         "label": "a",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 109,
+         "y": 95,
+         "as": "lilypad",
+         "label": "b",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 109,
+         "y": 190,
+         "as": "lilypad",
+         "label": "c",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 190,
+         "y": 142,
+         "as": "lilypad",
+         "label": "d",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 270,
+         "y": 142,
+         "as": "lilypad",
+         "label": "e",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "frog",
+         "x": 270,
+         "y": 140,
+         "size": 58,
+         "pose": "cheer",
+         "face": "excited",
+         "say": "I can reach everyone!",
+         "bubble": "up",
+         "bubble_w": 120
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "caption": "Not connected: 2 components, v-w-x and z on its own.",
+       "items": [
+        {
+         "node": "v",
+         "x": 45,
+         "y": 120,
+         "as": "lilypad",
+         "label": "v",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "w",
+         "x": 125,
+         "y": 120,
+         "as": "lilypad",
+         "label": "w",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "x",
+         "x": 85,
+         "y": 190,
+         "as": "lilypad",
+         "label": "x",
+         "r": 16,
+         "size": 13
+        },
+        {
+         "node": "z",
+         "x": 225,
+         "y": 170,
+         "as": "lilypad",
+         "label": "z",
+         "r": 16,
+         "color": "lavender",
+         "size": 13
+        },
+        {
+         "edge": [
+          "v",
+          "w"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "v",
+          "x"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "w",
+          "x"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "snail",
+         "x": 278,
+         "y": 178,
+         "size": 50,
+         "pose": "sit",
+         "face": "sad",
+         "facing": "left",
+         "think": "A piece by myself!",
+         "bubble": "up",
+         "bubble_w": 110
+        },
+        {
+         "guy": "cat",
+         "x": 175,
+         "y": 205,
+         "size": 58,
+         "pose": "hold_up",
+         "hold": "puzzle",
+         "face": "thinking"
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2162,6 +2814,516 @@
      "try": {
       "q": "Do BFS on Frog's graph starting from e instead. Write the layers.",
       "a": "L0 = [e], L1 = [d], L2 = [c], L3 = [a, b]."
+     },
+     "strip": [
+      {
+       "backdrop": "pond",
+       "w": 180,
+       "h": 260,
+       "caption": "L0 = [a]: start here.",
+       "items": [
+        {
+         "ripple": [
+          92,
+          110
+         ],
+         "radii": [
+          24
+         ],
+         "squash": 0.45
+        },
+        {
+         "node": "a",
+         "x": 92,
+         "y": 110,
+         "as": "lilypad",
+         "label": "a",
+         "r": 17,
+         "color": "yellow",
+         "tag": "L0",
+         "size": 14
+        },
+        {
+         "node": "b",
+         "x": 42,
+         "y": 160,
+         "as": "lilypad",
+         "label": "b",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 142,
+         "y": 160,
+         "as": "lilypad",
+         "label": "c",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 92,
+         "y": 202,
+         "as": "lilypad",
+         "label": "d",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "node": "e",
+         "x": 92,
+         "y": 242,
+         "as": "lilypad",
+         "label": "e",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "sun",
+         "x": 92,
+         "y": 105,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "Start: a!",
+         "bubble": "right",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "w": 180,
+       "h": 260,
+       "caption": "L1 = [b, c]: one hop from a.",
+       "items": [
+        {
+         "ripple": [
+          92,
+          110
+         ],
+         "radii": [
+          24,
+          72
+         ],
+         "squash": 0.45
+        },
+        {
+         "guy": "frog",
+         "x": 38,
+         "y": 162,
+         "size": 34,
+         "pose": "jump",
+         "face": "excited"
+        },
+        {
+         "guy": "bee",
+         "x": 138,
+         "y": 162,
+         "size": 34,
+         "pose": "jump",
+         "face": "excited"
+        },
+        {
+         "node": "a",
+         "x": 92,
+         "y": 110,
+         "as": "lilypad",
+         "label": "a",
+         "r": 17,
+         "color": "yellow",
+         "tag": "L0",
+         "size": 14
+        },
+        {
+         "node": "b",
+         "x": 42,
+         "y": 160,
+         "as": "lilypad",
+         "label": "b",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 142,
+         "y": 160,
+         "as": "lilypad",
+         "label": "c",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 92,
+         "y": 202,
+         "as": "lilypad",
+         "label": "d",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "node": "e",
+         "x": 92,
+         "y": 242,
+         "as": "lilypad",
+         "label": "e",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "sun",
+         "x": 92,
+         "y": 105,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "Ring 1!",
+         "bubble": "right",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "w": 180,
+       "h": 260,
+       "caption": "L2 = [d]: new next to c.",
+       "items": [
+        {
+         "ripple": [
+          92,
+          110
+         ],
+         "radii": [
+          24,
+          72,
+          118
+         ],
+         "squash": 0.45
+        },
+        {
+         "guy": "ladybug",
+         "x": 88,
+         "y": 204,
+         "size": 34,
+         "pose": "jump",
+         "face": "excited"
+        },
+        {
+         "node": "a",
+         "x": 92,
+         "y": 110,
+         "as": "lilypad",
+         "label": "a",
+         "r": 17,
+         "color": "yellow",
+         "tag": "L0",
+         "size": 14
+        },
+        {
+         "node": "b",
+         "x": 42,
+         "y": 160,
+         "as": "lilypad",
+         "label": "b",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 142,
+         "y": 160,
+         "as": "lilypad",
+         "label": "c",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 92,
+         "y": 202,
+         "as": "lilypad",
+         "label": "d",
+         "r": 17,
+         "color": "blue",
+         "tag": "L2",
+         "size": 14
+        },
+        {
+         "node": "e",
+         "x": 92,
+         "y": 242,
+         "as": "lilypad",
+         "label": "e",
+         "r": 17,
+         "size": 14
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "sun",
+         "x": 92,
+         "y": 105,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "Ring 2!",
+         "bubble": "right",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "w": 180,
+       "h": 260,
+       "caption": "L3 = [e]: new next to d.",
+       "items": [
+        {
+         "ripple": [
+          92,
+          110
+         ],
+         "radii": [
+          24,
+          72,
+          118,
+          162
+         ],
+         "squash": 0.45
+        },
+        {
+         "guy": "bird",
+         "x": 88,
+         "y": 244,
+         "size": 34,
+         "pose": "jump",
+         "face": "excited"
+        },
+        {
+         "node": "a",
+         "x": 92,
+         "y": 110,
+         "as": "lilypad",
+         "label": "a",
+         "r": 17,
+         "color": "yellow",
+         "tag": "L0",
+         "size": 14
+        },
+        {
+         "node": "b",
+         "x": 42,
+         "y": 160,
+         "as": "lilypad",
+         "label": "b",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 142,
+         "y": 160,
+         "as": "lilypad",
+         "label": "c",
+         "r": 17,
+         "color": "pink",
+         "tag": "L1",
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 92,
+         "y": 202,
+         "as": "lilypad",
+         "label": "d",
+         "r": 17,
+         "color": "blue",
+         "tag": "L2",
+         "size": 14
+        },
+        {
+         "node": "e",
+         "x": 92,
+         "y": 242,
+         "as": "lilypad",
+         "label": "e",
+         "r": 17,
+         "color": "teal",
+         "tag": "L3",
+         "size": 14
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "sun",
+         "x": 92,
+         "y": 105,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "Ring 3!",
+         "bubble": "right",
+         "bubble_w": 60
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2242,6 +3404,418 @@
       "q": "This is Bee's graph. Run BFS from a with the checklist. Write every layer.",
       "a": "L0 = [a]. Scan a: L1 = [b, c]. Scan b: d is new. Scan c: d is old, e is new. So L2 = [d, e]. Scan d: f is new, so L3 = [f].",
       "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Scan L1 left to right. b first: its neighbours a, c are old.",
+       "items": [
+        {
+         "node": "a",
+         "x": 86,
+         "y": 69,
+         "as": "circle",
+         "label": "a",
+         "r": 11,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 117,
+         "y": 38,
+         "as": "circle",
+         "label": "b",
+         "r": 11,
+         "color": "pink",
+         "tag": "scan",
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 117,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 11,
+         "color": "pink",
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 154,
+         "y": 69,
+         "as": "circle",
+         "label": "d",
+         "r": 11,
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 190,
+         "y": 69,
+         "as": "circle",
+         "label": "e",
+         "r": 11,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "row": [
+          "a"
+         ],
+         "x": 152,
+         "y": 128,
+         "cell": 22,
+         "label": "L0"
+        },
+        {
+         "row": [
+          "b",
+          "c"
+         ],
+         "x": 163,
+         "y": 156,
+         "cell": 22,
+         "label": "L1"
+        },
+        {
+         "row": [
+          " "
+         ],
+         "x": 152,
+         "y": 184,
+         "cell": 22,
+         "label": "L2"
+        },
+        {
+         "guy": "bee",
+         "x": 42,
+         "y": 212,
+         "size": 70,
+         "pose": "hold_up",
+         "hold": "clipboard",
+         "face": "thinking",
+         "say": "a, c: old!",
+         "bubble": "up",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Then c: a, b are old, d is new. Write d once.",
+       "items": [
+        {
+         "node": "a",
+         "x": 86,
+         "y": 69,
+         "as": "circle",
+         "label": "a",
+         "r": 11,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 117,
+         "y": 38,
+         "as": "circle",
+         "label": "b",
+         "r": 11,
+         "color": "pink",
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 117,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 11,
+         "color": "pink",
+         "tag": "scan",
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 154,
+         "y": 69,
+         "as": "circle",
+         "label": "d",
+         "r": 11,
+         "color": "blue",
+         "tag": "new!",
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 190,
+         "y": 69,
+         "as": "circle",
+         "label": "e",
+         "r": 11,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "row": [
+          "a"
+         ],
+         "x": 152,
+         "y": 128,
+         "cell": 22,
+         "label": "L0"
+        },
+        {
+         "row": [
+          "b",
+          "c"
+         ],
+         "x": 163,
+         "y": 156,
+         "cell": 22,
+         "label": "L1"
+        },
+        {
+         "row": [
+          "d"
+         ],
+         "x": 152,
+         "y": 184,
+         "cell": 22,
+         "label": "L2",
+         "highlight": [
+          0
+         ]
+        },
+        {
+         "guy": "bee",
+         "x": 42,
+         "y": 212,
+         "size": 70,
+         "pose": "hold_up",
+         "hold": "clipboard",
+         "face": "excited",
+         "say": "d is new!",
+         "bubble": "up",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "The new nodes are the next layer: L2 = [d].",
+       "items": [
+        {
+         "node": "a",
+         "x": 86,
+         "y": 69,
+         "as": "circle",
+         "label": "a",
+         "r": 11,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 117,
+         "y": 38,
+         "as": "circle",
+         "label": "b",
+         "r": 11,
+         "color": "pink",
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 117,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 11,
+         "color": "pink",
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 154,
+         "y": 69,
+         "as": "circle",
+         "label": "d",
+         "r": 11,
+         "color": "blue",
+         "tag": "L2",
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 190,
+         "y": 69,
+         "as": "circle",
+         "label": "e",
+         "r": 11,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "row": [
+          "a"
+         ],
+         "x": 152,
+         "y": 128,
+         "cell": 22,
+         "label": "L0"
+        },
+        {
+         "row": [
+          "b",
+          "c"
+         ],
+         "x": 163,
+         "y": 156,
+         "cell": 22,
+         "label": "L1"
+        },
+        {
+         "row": [
+          "d"
+         ],
+         "x": 152,
+         "y": 184,
+         "cell": 22,
+         "label": "L2",
+         "highlight": [
+          0
+         ]
+        },
+        {
+         "guy": "bee",
+         "x": 42,
+         "y": 212,
+         "size": 70,
+         "pose": "cheer",
+         "face": "proud",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "Next layer!",
+         "bubble": "up",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2253,6 +3827,114 @@
      "try": {
       "q": "In Bee's graph, what is the distance from a to e? And from a to f?",
       "a": "e is in L2, so the distance is 2. f is in L3, so the distance is 3."
+     },
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "pond",
+      "items": [
+       {
+        "node": "a",
+        "x": 170,
+        "y": 148,
+        "as": "lilypad",
+        "label": "a",
+        "r": 24,
+        "color": "yellow",
+        "tag": "L0"
+       },
+       {
+        "node": "b",
+        "x": 284,
+        "y": 95,
+        "as": "lilypad",
+        "label": "b",
+        "r": 24,
+        "color": "pink",
+        "tag": "L1"
+       },
+       {
+        "node": "c",
+        "x": 284,
+        "y": 200,
+        "as": "lilypad",
+        "label": "c",
+        "r": 24,
+        "color": "pink",
+        "tag": "L1"
+       },
+       {
+        "node": "d",
+        "x": 417,
+        "y": 148,
+        "as": "lilypad",
+        "label": "d",
+        "r": 24,
+        "color": "blue",
+        "tag": "L2"
+       },
+       {
+        "node": "e",
+        "x": 550,
+        "y": 148,
+        "as": "lilypad",
+        "label": "e",
+        "r": 24,
+        "color": "teal",
+        "tag": "L3"
+       },
+       {
+        "edge": [
+         "a",
+         "b"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "a",
+         "c"
+        ],
+        "as": "plank",
+        "highlight": true,
+        "label": "1"
+       },
+       {
+        "edge": [
+         "b",
+         "c"
+        ],
+        "as": "plank"
+       },
+       {
+        "edge": [
+         "c",
+         "d"
+        ],
+        "as": "plank",
+        "highlight": true,
+        "label": "2"
+       },
+       {
+        "edge": [
+         "d",
+         "e"
+        ],
+        "as": "plank"
+       },
+       {
+        "guy": "fish",
+        "x": 70,
+        "y": 222,
+        "size": 90,
+        "pose": "hold_up",
+        "hold": "ruler",
+        "face": "excited",
+        "bubble": "up",
+        "say": "d is in L2, so d is 2 hops from a!",
+        "bubble_w": 170
+       }
+      ]
      }
     },
     {
@@ -2339,6 +4021,123 @@
       "q": "In Bee's graph (BFS from a), which edges are non-tree edges, and which layers do their ends sit in?",
       "a": "The tree is a-b, a-c, b-d, c-e, d-f. Non-tree: c-d joins L1 and L2, and e-f joins L2 and L3. Next-door layers both times.",
       "lines": 2
+     },
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "pond",
+      "items": [
+       {
+        "node": "a",
+        "x": 150,
+        "y": 148,
+        "as": "lilypad",
+        "label": "a",
+        "r": 24,
+        "color": "yellow",
+        "tag": "L0"
+       },
+       {
+        "node": "b",
+        "x": 249,
+        "y": 90,
+        "as": "lilypad",
+        "label": "b",
+        "r": 24,
+        "color": "pink",
+        "tag": "L1"
+       },
+       {
+        "node": "c",
+        "x": 249,
+        "y": 205,
+        "as": "lilypad",
+        "label": "c",
+        "r": 24,
+        "color": "pink",
+        "tag": "L1"
+       },
+       {
+        "node": "d",
+        "x": 364,
+        "y": 148,
+        "as": "lilypad",
+        "label": "d",
+        "r": 24,
+        "color": "blue",
+        "tag": "L2"
+       },
+       {
+        "node": "e",
+        "x": 480,
+        "y": 148,
+        "as": "lilypad",
+        "label": "e",
+        "r": 24,
+        "color": "teal",
+        "tag": "L3"
+       },
+       {
+        "edge": [
+         "a",
+         "b"
+        ],
+        "as": "plank",
+        "highlight": true
+       },
+       {
+        "edge": [
+         "a",
+         "c"
+        ],
+        "as": "plank",
+        "highlight": true
+       },
+       {
+        "edge": [
+         "b",
+         "c"
+        ],
+        "as": "rope",
+        "dashed": true,
+        "label": "extra"
+       },
+       {
+        "edge": [
+         "c",
+         "d"
+        ],
+        "as": "plank",
+        "highlight": true
+       },
+       {
+        "edge": [
+         "d",
+         "e"
+        ],
+        "as": "plank",
+        "highlight": true
+       },
+       {
+        "text": "glowing = BFS tree",
+        "x": 390,
+        "y": 30,
+        "style": "tag",
+        "size": 12
+       },
+       {
+        "guy": "bird",
+        "x": 545,
+        "y": 228,
+        "size": 82,
+        "pose": "point",
+        "facing": "left",
+        "face": "excited",
+        "bubble": "up",
+        "say": "b-c is extra. Both ends in L1!",
+        "bubble_w": 150
+       }
+      ]
      }
     },
     {
@@ -2350,6 +4149,292 @@
      "try": {
       "q": "True or false: in BFS, an edge can join a node in L1 to a node in L3.",
       "a": "False. When L1 is scanned, that neighbour would be put in L2 at the latest."
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "u is in L1. v is u's neighbour. Where can v be?",
+       "items": [
+        {
+         "text": "L0",
+         "x": 46,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L1",
+         "x": 90,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L2",
+         "x": 134,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L3",
+         "x": 178,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "node": "s",
+         "x": 46,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "u",
+         "x": 90,
+         "y": 95,
+         "as": "circle",
+         "label": "u",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "node": "v",
+         "x": 134,
+         "y": 165,
+         "as": "circle",
+         "label": "v",
+         "r": 13,
+         "color": "gray",
+         "size": 13
+        },
+        {
+         "edge": [
+          "s",
+          "u"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "u",
+          "v"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "bee",
+         "x": 175,
+         "y": 214,
+         "size": 62,
+         "pose": "think",
+         "facing": "left",
+         "face": "thinking",
+         "effects": [
+          "question"
+         ]
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Scanning L1 looks at u's neighbours, so v is in L2 at the latest.",
+       "items": [
+        {
+         "text": "L0",
+         "x": 46,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L1",
+         "x": 90,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L2",
+         "x": 134,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L3",
+         "x": 178,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "node": "s",
+         "x": 46,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "u",
+         "x": 90,
+         "y": 95,
+         "as": "circle",
+         "label": "u",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "node": "v",
+         "x": 134,
+         "y": 95,
+         "as": "circle",
+         "label": "v",
+         "r": 13,
+         "color": "blue",
+         "size": 13
+        },
+        {
+         "edge": [
+          "s",
+          "u"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "u",
+          "v"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "guy": "bee",
+         "x": 160,
+         "y": 214,
+         "size": 64,
+         "pose": "hold_up",
+         "hold": "clipboard",
+         "facing": "left",
+         "face": "excited",
+         "say": "Scan u: v goes in L2!",
+         "bubble": "left",
+         "bubble_w": 96
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "v in L3? Impossible: v was already written into L2 or earlier.",
+       "items": [
+        {
+         "text": "L0",
+         "x": 46,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L1",
+         "x": 90,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L2",
+         "x": 134,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L3",
+         "x": 178,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "node": "s",
+         "x": 46,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "u",
+         "x": 90,
+         "y": 95,
+         "as": "circle",
+         "label": "u",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "node": "v",
+         "x": 178,
+         "y": 95,
+         "as": "circle",
+         "label": "v",
+         "r": 13,
+         "color": "gray",
+         "size": 13
+        },
+        {
+         "edge": [
+          "s",
+          "u"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "u",
+          "v"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "text": "X",
+         "x": 178,
+         "y": 98,
+         "style": "big",
+         "size": 34,
+         "color": "red"
+        },
+        {
+         "guy": "bee",
+         "x": 60,
+         "y": 214,
+         "size": 64,
+         "pose": "point",
+         "face": "determined",
+         "say": "Never L3!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2421,6 +4506,414 @@
      "try": {
       "q": "In Frog's graph, DFS from a goes a, b, ... Finish the order.",
       "a": "a, b, c, d, e. From b, a is visited so go to c. From c, d is the first unvisited one. Then e."
+     },
+     "strip": [
+      {
+       "backdrop": "cave",
+       "w": 180,
+       "h": 260,
+       "caption": "Start at p. Step to the first new room, q.",
+       "items": [
+        {
+         "node": "p",
+         "x": 26,
+         "y": 225,
+         "as": "stone",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 90,
+         "y": 225,
+         "as": "stone",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 154,
+         "y": 225,
+         "as": "stone",
+         "label": "r",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 90,
+         "y": 135,
+         "as": "stone",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "trail": [
+          [
+           30,
+           245
+          ],
+          [
+           88,
+           245
+          ]
+         ],
+         "step": 13
+        },
+        {
+         "guy": "ladybug",
+         "x": 90,
+         "y": 222,
+         "size": 60,
+         "pose": "walk",
+         "hold": "flashlight",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "cave",
+       "w": 180,
+       "h": 260,
+       "caption": "From q, first new is r. Dead end: nothing new!",
+       "items": [
+        {
+         "node": "p",
+         "x": 26,
+         "y": 225,
+         "as": "stone",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 90,
+         "y": 225,
+         "as": "stone",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 154,
+         "y": 225,
+         "as": "stone",
+         "label": "r",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 90,
+         "y": 135,
+         "as": "stone",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "trail": [
+          [
+           30,
+           245
+          ],
+          [
+           150,
+           245
+          ]
+         ],
+         "step": 13
+        },
+        {
+         "text": "dead end",
+         "x": 140,
+         "y": 112,
+         "style": "sign",
+         "size": 11,
+         "post": 28
+        },
+        {
+         "guy": "ladybug",
+         "x": 154,
+         "y": 222,
+         "size": 60,
+         "pose": "hold_up",
+         "hold": "flashlight",
+         "face": "worried",
+         "effects": [
+          "sweat"
+         ]
+        }
+       ]
+      },
+      {
+       "backdrop": "cave",
+       "w": 180,
+       "h": 260,
+       "caption": "Stuck, so back up one step, to q.",
+       "items": [
+        {
+         "node": "p",
+         "x": 26,
+         "y": 225,
+         "as": "stone",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 90,
+         "y": 225,
+         "as": "stone",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 154,
+         "y": 225,
+         "as": "stone",
+         "label": "r",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 90,
+         "y": 135,
+         "as": "stone",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "trail": [
+          [
+           30,
+           245
+          ],
+          [
+           88,
+           245
+          ]
+         ],
+         "step": 13
+        },
+        {
+         "arrow": [
+          [
+           150,
+           250
+          ],
+          [
+           104,
+           250
+          ]
+         ],
+         "color": "coral",
+         "width": 4
+        },
+        {
+         "guy": "ladybug",
+         "x": 108,
+         "y": 224,
+         "size": 60,
+         "pose": "walk",
+         "facing": "left",
+         "hold": "flashlight",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "cave",
+       "w": 180,
+       "h": 260,
+       "caption": "From q, try the next way: s.",
+       "items": [
+        {
+         "node": "p",
+         "x": 26,
+         "y": 225,
+         "as": "stone",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 90,
+         "y": 225,
+         "as": "stone",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 154,
+         "y": 225,
+         "as": "stone",
+         "label": "r",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 90,
+         "y": 135,
+         "as": "stone",
+         "label": "s",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "trail": [
+          [
+           30,
+           245
+          ],
+          [
+           88,
+           245
+          ]
+         ],
+         "step": 13
+        },
+        {
+         "trail": [
+          [
+           100,
+           212
+          ],
+          [
+           100,
+           148
+          ]
+         ],
+         "step": 13
+        },
+        {
+         "guy": "ladybug",
+         "x": 90,
+         "y": 132,
+         "size": 60,
+         "pose": "hold_up",
+         "hold": "flashlight",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2500,6 +4993,399 @@
       "q": "Run DFS from a on Bee's graph. Write the order the nodes are visited in.",
       "a": "a, b, d, c, e, f. a to b. b's neighbours a, d: go d. d's neighbours b, c, f: go c. c's neighbours a, d, e: go e. e's neighbours c, f: go f. f has nothing new, so back up all the way.",
       "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "cave",
+       "caption": "At a. Neighbours in ABC order: b, c. Go to b.",
+       "items": [
+        {
+         "text": "a: b, c",
+         "x": 150,
+         "y": 30,
+         "style": "board",
+         "size": 13
+        },
+        {
+         "node": "a",
+         "x": 28,
+         "y": 153,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 78,
+         "y": 108,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 78,
+         "y": 198,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 108,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 130,
+         "y": 198,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "f",
+         "x": 180,
+         "y": 153,
+         "as": "circle",
+         "label": "f",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "e",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "mushroom",
+         "x": 28,
+         "y": 147,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "cave",
+       "caption": "At b: a is visited, skip it. Go to d.",
+       "items": [
+        {
+         "text": "b: a, d",
+         "x": 150,
+         "y": 30,
+         "style": "board",
+         "size": 13
+        },
+        {
+         "node": "a",
+         "x": 28,
+         "y": 153,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 78,
+         "y": 108,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 78,
+         "y": 198,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 108,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 130,
+         "y": 198,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "f",
+         "x": 180,
+         "y": 153,
+         "as": "circle",
+         "label": "f",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "rope",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "e",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "mushroom",
+         "x": 78,
+         "y": 102,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "cave",
+       "caption": "At d. Your turn: keep going!",
+       "items": [
+        {
+         "text": "d: ?",
+         "x": 150,
+         "y": 30,
+         "style": "board",
+         "size": 13
+        },
+        {
+         "node": "a",
+         "x": 28,
+         "y": 153,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "b",
+         "x": 78,
+         "y": 108,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "c",
+         "x": 78,
+         "y": 198,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 108,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "color": "yellow",
+         "size": 12
+        },
+        {
+         "node": "e",
+         "x": 130,
+         "y": 198,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "node": "f",
+         "x": 180,
+         "y": 153,
+         "as": "circle",
+         "label": "f",
+         "r": 12,
+         "size": 12
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "rope",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "d"
+         ],
+         "as": "rope",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "e",
+          "f"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "mushroom",
+         "x": 130,
+         "y": 102,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "thinking",
+         "effects": [
+          "question"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2512,6 +5398,258 @@
       "q": "In Bee's graph, the DFS tree is a-b, b-d, d-c, c-e, e-f. Name the two non-tree edges. Does each join an ancestor and a descendant?",
       "a": "a-c: c's path up is c-d-b-a, so a is c's ancestor. d-f: f's path up is f-e-c-d, so d is f's ancestor. Yes, both.",
       "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "Frog's DFS tree hangs down from a. Extra edge a-c joins c to its grandparent: fine.",
+       "items": [
+        {
+         "node": "a",
+         "x": 150,
+         "y": 28,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 105,
+         "y": 70,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 150,
+         "y": 112,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 105,
+         "y": 154,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 150,
+         "y": 196,
+         "as": "circle",
+         "label": "e",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "text": "grandparent",
+         "x": 215,
+         "y": 28,
+         "style": "tag",
+         "size": 11
+        },
+        {
+         "text": "grandchild",
+         "x": 210,
+         "y": 112,
+         "style": "tag",
+         "size": 11
+        },
+        {
+         "guy": "bird",
+         "x": 60,
+         "y": 214,
+         "size": 70,
+         "pose": "hold_up",
+         "hold": "ladder",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "An edge between two branches (cousins q and z) can't be a DFS extra edge.",
+       "items": [
+        {
+         "node": "r",
+         "x": 156,
+         "y": 30,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "x",
+         "x": 95,
+         "y": 95,
+         "as": "circle",
+         "label": "x",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "y",
+         "x": 217,
+         "y": 95,
+         "as": "circle",
+         "label": "y",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "p",
+         "x": 60,
+         "y": 160,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 130,
+         "y": 160,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "node": "z",
+         "x": 217,
+         "y": 160,
+         "as": "circle",
+         "label": "z",
+         "r": 13,
+         "color": "pink",
+         "size": 13
+        },
+        {
+         "edge": [
+          "r",
+          "x"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "r",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "x",
+          "p"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "x",
+          "q"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "y",
+          "z"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "q",
+          "z"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "text": "X",
+         "x": 174,
+         "y": 168,
+         "style": "big",
+         "size": 30,
+         "color": "red"
+        },
+        {
+         "guy": "bird",
+         "x": 272,
+         "y": 214,
+         "size": 66,
+         "pose": "point",
+         "facing": "left",
+         "face": "determined",
+         "say": "Cousins? Never!",
+         "bubble": "up",
+         "bubble_w": 90
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2523,6 +5661,305 @@
      "try": {
       "q": "Bee's graph has n = 6 and m = 7. How many edges must go to make a tree? A connected graph with n = 10 and m = 15?",
       "a": "7 - 6 + 1 = 2 (the two non-tree edges). 15 - 10 + 1 = 6."
+     },
+     "strip": [
+      {
+       "backdrop": "pond",
+       "caption": "Frog's graph: n = 5, m = 5. It has a loop a-b-c.",
+       "items": [
+        {
+         "node": "a",
+         "x": 24,
+         "y": 159,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 71,
+         "y": 118,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 71,
+         "y": 200,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 127,
+         "y": 159,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 182,
+         "y": 159,
+         "as": "circle",
+         "label": "e",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "flower",
+         "x": 168,
+         "y": 92,
+         "size": 64,
+         "pose": "hold_up",
+         "hold": "scissors",
+         "face": "thinking",
+         "think": "A loop!",
+         "bubble": "left",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "caption": "Snip m - n + 1 = 5 - 5 + 1 = 1 edge on the loop.",
+       "items": [
+        {
+         "node": "a",
+         "x": 24,
+         "y": 159,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 71,
+         "y": 118,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 71,
+         "y": 200,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 127,
+         "y": 159,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 182,
+         "y": 159,
+         "as": "circle",
+         "label": "e",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "flower",
+         "x": 168,
+         "y": 92,
+         "size": 64,
+         "pose": "point",
+         "hold": "scissors",
+         "face": "determined",
+         "say": "Snip!",
+         "bubble": "left",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "caption": "A tree: 5 nodes, 4 edges, no loops.",
+       "items": [
+        {
+         "node": "a",
+         "x": 24,
+         "y": 159,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "b",
+         "x": 71,
+         "y": 118,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 71,
+         "y": 200,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 127,
+         "y": 159,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 182,
+         "y": 159,
+         "as": "circle",
+         "label": "e",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "plank"
+        },
+        {
+         "guy": "flower",
+         "x": 168,
+         "y": 92,
+         "size": 64,
+         "pose": "cheer",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "A tree!",
+         "bubble": "left",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2588,6 +6025,316 @@
       "q": "In Frog's graph, which nodes are cut vertices, and which edges are bridges?",
       "a": "Cut vertices: c (removing it splits a-b from d-e) and d (it cuts off e). Bridges: c-d and d-e. The edges a-b, a-c, b-c are on the cycle a-b-c.",
       "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "town",
+       "caption": "p-q is on a loop. Cut it: still one piece.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 190,
+         "as": "circle",
+         "label": "p",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 160,
+         "y": 190,
+         "as": "circle",
+         "label": "q",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 100,
+         "y": 115,
+         "as": "circle",
+         "label": "r",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "plank"
+        },
+        {
+         "arrow": [
+          [
+           150,
+           160
+          ],
+          [
+           100,
+           145
+          ],
+          [
+           52,
+           160
+          ]
+         ],
+         "curve": 0.2,
+         "dashed": true,
+         "color": "blue"
+        },
+        {
+         "guy": "bunny",
+         "x": 160,
+         "y": 186,
+         "size": 48,
+         "face": "happy",
+         "say": "Via r!",
+         "bubble": "up",
+         "bubble_w": 60
+        },
+        {
+         "guy": "cloud",
+         "x": 40,
+         "y": 90,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "scissors",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "town",
+       "caption": "r-s is on no loop: a bridge. Cut it: two pieces.",
+       "items": [
+        {
+         "node": "p",
+         "x": 30,
+         "y": 195,
+         "as": "circle",
+         "label": "p",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 100,
+         "y": 195,
+         "as": "circle",
+         "label": "q",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 65,
+         "y": 130,
+         "as": "circle",
+         "label": "r",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 170,
+         "y": 130,
+         "as": "circle",
+         "label": "s",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "plank",
+         "cut": true,
+         "label": "bridge"
+        },
+        {
+         "guy": "snail",
+         "x": 170,
+         "y": 126,
+         "size": 48,
+         "face": "worried",
+         "effects": [
+          "sweat"
+         ],
+         "say": "Stuck!",
+         "bubble": "up",
+         "bubble_w": 60
+        },
+        {
+         "guy": "cloud",
+         "x": 40,
+         "y": 90,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "scissors",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "town",
+       "caption": "Remove r and its edges: two pieces. r is a cut vertex.",
+       "items": [
+        {
+         "node": "p",
+         "x": 28,
+         "y": 120,
+         "as": "circle",
+         "label": "p",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 28,
+         "y": 200,
+         "as": "circle",
+         "label": "q",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 102,
+         "y": 160,
+         "as": "circle",
+         "label": "r",
+         "r": 14,
+         "color": "gray",
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 176,
+         "y": 120,
+         "as": "circle",
+         "label": "s",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "node": "t",
+         "x": 176,
+         "y": 200,
+         "as": "circle",
+         "label": "t",
+         "r": 14,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "plank"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "r",
+          "t"
+         ],
+         "as": "plank",
+         "cut": true
+        },
+        {
+         "edge": [
+          "s",
+          "t"
+         ],
+         "as": "plank"
+        },
+        {
+         "text": "X",
+         "x": 128,
+         "y": 140,
+         "style": "big",
+         "size": 26,
+         "color": "red"
+        },
+        {
+         "guy": "cloud",
+         "x": 102,
+         "y": 98,
+         "size": 56,
+         "pose": "carry",
+         "face": "determined",
+         "say": "Remove r!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2600,6 +6347,266 @@
       "q": "What is the edge connectivity of Frog's graph? Of Bee's graph?",
       "a": "Frog's: 1, since d-e is a bridge. Bee's: every edge is on a cycle, so no bridge and it is at least 2. The smallest degree is 2, so it is exactly 2.",
       "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "A ring: every node has degree 2. One snip isn't enough.",
+       "items": [
+        {
+         "node": "p",
+         "x": 32,
+         "y": 95,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 105,
+         "y": 95,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 105,
+         "y": 175,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 32,
+         "y": 175,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "rope",
+         "cut": true
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "p",
+          "s"
+         ],
+         "as": "rope"
+        },
+        {
+         "guy": "cat",
+         "x": 165,
+         "y": 210,
+         "size": 58,
+         "pose": "hold_up",
+         "hold": "scissors",
+         "facing": "left",
+         "face": "happy",
+         "say": "Still one piece!",
+         "bubble": "up",
+         "bubble_w": 74
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "Snip both of q's edges: q is alone. 2 snips = smallest degree.",
+       "items": [
+        {
+         "node": "p",
+         "x": 32,
+         "y": 95,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 105,
+         "y": 95,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "color": "pink",
+         "tag": "alone",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 105,
+         "y": 175,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 32,
+         "y": 175,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "rope",
+         "cut": true
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "rope",
+         "cut": true
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "p",
+          "s"
+         ],
+         "as": "rope"
+        },
+        {
+         "guy": "cat",
+         "x": 165,
+         "y": 210,
+         "size": 58,
+         "pose": "cheer",
+         "facing": "left",
+         "face": "excited",
+         "say": "2 snips!",
+         "bubble": "up",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "A graph with a bridge breaks with 1 snip.",
+       "items": [
+        {
+         "node": "p",
+         "x": 35,
+         "y": 125,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 35,
+         "y": 200,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 95,
+         "y": 162,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 165,
+         "y": 162,
+         "as": "circle",
+         "label": "s",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "rope"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "rope",
+         "cut": true,
+         "label": "bridge"
+        },
+        {
+         "guy": "cat",
+         "x": 110,
+         "y": 95,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "chain",
+         "face": "proud",
+         "say": "Just 1 snip!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2611,6 +6618,410 @@
      "try": {
       "q": "A graph has n = 1000 nodes and m = 5000 edges. About how many looks does BFS take?",
       "a": "About 1000 + 2 x 5000 = 11000, which is O(m + n)."
+     },
+     "strip": [
+      {
+       "backdrop": "lab",
+       "caption": "Visit each node once: n = 3 visits.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 150,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "tag": "1",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 105,
+         "y": 150,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "tag": "2",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 170,
+         "y": 150,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "color": "yellow",
+         "tag": "3",
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 50,
+         "y": 112,
+         "size": 66,
+         "pose": "hold_up",
+         "hold": "stopwatch",
+         "face": "excited",
+         "say": "3 visits!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "lab",
+       "caption": "Look at each edge from both ends: 2m = 4 looks.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 150,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 105,
+         "y": 150,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 170,
+         "y": 150,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "arrow": [
+          [
+           48,
+           130
+          ],
+          [
+           97,
+           130
+          ]
+         ],
+         "curve": 0.35,
+         "color": "coral"
+        },
+        {
+         "arrow": [
+          [
+           97,
+           170
+          ],
+          [
+           48,
+           170
+          ]
+         ],
+         "curve": 0.35,
+         "color": "blue"
+        },
+        {
+         "arrow": [
+          [
+           113,
+           130
+          ],
+          [
+           162,
+           130
+          ]
+         ],
+         "curve": 0.35,
+         "color": "coral"
+        },
+        {
+         "arrow": [
+          [
+           162,
+           170
+          ],
+          [
+           113,
+           170
+          ]
+         ],
+         "curve": 0.35,
+         "color": "blue"
+        },
+        {
+         "guy": "sun",
+         "x": 50,
+         "y": 112,
+         "size": 66,
+         "pose": "point",
+         "hold": "stopwatch",
+         "face": "thinking",
+         "say": "2 edges, 4 looks!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "lab",
+       "caption": "n + 2m = 7 steps. That grows like m + n.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 150,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 105,
+         "y": 150,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 170,
+         "y": 150,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "color": "yellow",
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "text": "3 + 4 = 7",
+         "x": 105,
+         "y": 196,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "guy": "sun",
+         "x": 50,
+         "y": 112,
+         "size": 66,
+         "pose": "cheer",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "O(m + n)!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "stack_of_plates",
+     "title": "Memory trick: BFS = Queue, DFS = Stack",
+     "says": "Here's the trick everyone uses. BFS keeps its to-visit list in a queue, like the line at a shop: first in, first out, so it finishes a whole ring before the next. DFS uses a stack, like my pile of plates: last in, first out, so it always dives into the newest node.",
+     "board": "BFS = Queue: line at a shop, first in first out\nDFS = Stack: pile of plates, last in first out",
+     "try": {
+      "q": "Which search uses a stack? What does a stack hand back first?",
+      "a": "DFS. A stack hands back the LAST thing put on it, like the top plate."
+     },
+     "strip": [
+      {
+       "backdrop": "street",
+       "caption": "BFS = Queue: a line at a shop. First in, first out.",
+       "items": [
+        {
+         "text": "SHOP",
+         "x": 48,
+         "y": 62,
+         "style": "sign",
+         "size": 14,
+         "post": 40
+        },
+        {
+         "guy": "cat",
+         "x": 70,
+         "y": 205,
+         "size": 58,
+         "pose": "walk",
+         "facing": "left",
+         "face": "happy"
+        },
+        {
+         "guy": "bunny",
+         "x": 125,
+         "y": 205,
+         "size": 58,
+         "pose": "stand",
+         "facing": "left",
+         "face": "happy"
+        },
+        {
+         "guy": "frog",
+         "x": 180,
+         "y": 205,
+         "size": 58,
+         "pose": "stand",
+         "facing": "left",
+         "face": "happy"
+        },
+        {
+         "guy": "snail",
+         "x": 235,
+         "y": 205,
+         "size": 58,
+         "pose": "stand",
+         "facing": "left",
+         "face": "sleepy"
+        },
+        {
+         "arrow": [
+          [
+           62,
+           130
+          ],
+          [
+           22,
+           130
+          ]
+         ],
+         "color": "coral",
+         "label": "out first"
+        },
+        {
+         "arrow": [
+          [
+           300,
+           165
+          ],
+          [
+           270,
+           165
+          ]
+         ],
+         "color": "blue",
+         "label": "in"
+        }
+       ]
+      },
+      {
+       "backdrop": "kitchen",
+       "caption": "DFS = Stack: a pile of plates. Last in, first out.",
+       "items": [
+        {
+         "prop": "stack_of_plates",
+         "x": 195,
+         "y": 162,
+         "size": 110
+        },
+        {
+         "arrow": [
+          [
+           298,
+           122
+          ],
+          [
+           240,
+           136
+          ]
+         ],
+         "curve": 0.2,
+         "color": "blue",
+         "label": "in"
+        },
+        {
+         "arrow": [
+          [
+           195,
+           126
+          ],
+          [
+           195,
+           66
+          ]
+         ],
+         "color": "coral",
+         "label": "out first"
+        },
+        {
+         "guy": "bee",
+         "x": 70,
+         "y": 210,
+         "size": 82,
+         "pose": "point",
+         "face": "excited",
+         "say": "Top plate first!",
+         "bubble": "up",
+         "bubble_w": 100
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
      }
     },
     {
@@ -2618,7 +7029,87 @@
      "prop": "trophy",
      "title": "You did it!",
      "says": "Look at everything you know now! You're ready for the worked examples on the next pages. They use exactly these steps.",
-     "board": "BFS = rings, layer = distance\nBFS extra edges: same or next-door layers\nDFS = go deep, back up when stuck\nDFS extra edges: ancestor-descendant\nremove m - n + 1 edges to get a tree\nbridge = edge on no cycle\nBFS, DFS take O(m + n)"
+     "board": "BFS = rings, layer = distance\nBFS extra edges: same or next-door layers\nDFS = go deep, back up when stuck\nDFS extra edges: ancestor-descendant\nremove m - n + 1 edges to get a tree\nbridge = edge on no cycle\nBFS, DFS take O(m + n)",
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "stage",
+      "items": [
+       {
+        "text": "BFS + DFS!",
+        "x": 300,
+        "y": 42,
+        "style": "big",
+        "size": 30,
+        "width": 400
+       },
+       {
+        "guy": "bee",
+        "x": 70,
+        "y": 220,
+        "size": 70,
+        "pose": "cheer",
+        "face": "excited",
+        "effects": [
+         "sparkles"
+        ]
+       },
+       {
+        "guy": "sun",
+        "x": 150,
+        "y": 220,
+        "size": 76,
+        "pose": "jump",
+        "face": "laughing"
+       },
+       {
+        "guy": "frog",
+        "x": 300,
+        "y": 222,
+        "size": 100,
+        "pose": "hold_up",
+        "hold": "trophy",
+        "face": "excited",
+        "effects": [
+         "sparkles"
+        ],
+        "wear": [
+         "party_hat"
+        ],
+        "say": "You did it!",
+        "bubble": "right",
+        "bubble_w": 100
+       },
+       {
+        "guy": "bird",
+        "x": 450,
+        "y": 220,
+        "size": 70,
+        "pose": "cheer",
+        "facing": "left",
+        "face": "laughing"
+       },
+       {
+        "guy": "ladybug",
+        "x": 530,
+        "y": 220,
+        "size": 66,
+        "pose": "jump",
+        "facing": "left",
+        "face": "excited",
+        "effects": [
+         "hearts"
+        ]
+       },
+       {
+        "prop": "confetti_popper",
+        "x": 210,
+        "y": 110,
+        "size": 46,
+        "rotate": -20
+       }
+      ]
+     }
     }
    ]
   },

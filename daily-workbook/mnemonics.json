@@ -1,0 +1,1361 @@
+{
+ "emt": {
+  "ems-system": [
+   {
+    "name": "Star of Life",
+    "kind": "picture",
+    "expansion": [
+     "1: detection",
+     "2: reporting",
+     "3: response",
+     "4: on-scene care",
+     "5: care in transit",
+     "6: transfer to definitive care"
+    ],
+    "remembers": "The six jobs of an EMS system, one per arm of the blue six-pointed star on ambulances and patches.",
+    "when": "Colour the star and label one arm per step, clockwise from the top; walk a call through the six arms.",
+    "notes": "NHTSA designed it and holds it as a certification mark; the snake and staff in the middle is the staff of Asclepius (one snake), not the caduceus (two snakes, wings).",
+    "source": "https://www.ems.gov/staroflife.html"
+   },
+   {
+    "name": "Every Eager Apprentice Progresses",
+    "kind": "original",
+    "expansion": [
+     "E: EMR (emergency medical responder)",
+     "E: EMT",
+     "A: AEMT (advanced EMT)",
+     "P: paramedic"
+    ],
+    "remembers": "The four national EMS provider levels from least to most training.",
+    "when": "Say it when ordering the levels; BLS = the two E's, ALS = A and P.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The levels themselves come from the National EMS Scope of Practice Model. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://www.ems.gov/assets/National_EMS_Scope_of_Practice_Model_2019.pdf"
+   }
+  ],
+  "standard-precautions": [
+   {
+    "name": "If it's wet, sticky and not yours, don't touch it",
+    "kind": "rhyme",
+    "expansion": "Treat any wet body fluid that is not your own as infectious; put a barrier between you and it.",
+    "remembers": "The core idea of standard precautions.",
+    "when": "A quick self-check before touching anything on a call.",
+    "notes": "Informal safety-training saying, not an official standard; variant: 'If it's wet and it's not yours, don't get it on you.' Caveat: sweat is the one fluid the standard-precautions definition excludes.",
+    "source": "https://www.1strespondernews.com/columns/081723129/if-it%E2%80%99s-wet-and-sticky"
+   },
+   {
+    "name": "PPE order: gloves on last, off first",
+    "kind": "rhyme",
+    "expansion": [
+     "Donning (CDC): gown, mask or respirator, goggles or face shield, gloves",
+     "Doffing (CDC example 1): gloves, goggles or face shield, gown, mask or respirator, then hand hygiene",
+     "Doffing (CDC example 2): gown and gloves together, goggles or face shield, mask or respirator, then hand hygiene"
+    ],
+    "remembers": "The sequence for putting on and taking off PPE so dirty outer surfaces never touch clean skin.",
+    "when": "When dressing for a call that needs more than gloves, and at the end of it.",
+    "notes": "Gloves are the dirtiest item, so they go on last and come off first (or together with the gown). The mask or respirator comes off last, after leaving the patient area. Wash hands after removal even if gloves were worn.",
+    "source": "https://www.cdc.gov/infection-control/media/pdfs/Toolkits-PPE-Sequence-P.pdf"
+   },
+   {
+    "name": "BSI",
+    "kind": "acronym",
+    "expansion": [
+     "B: body",
+     "S: substance",
+     "I: isolation"
+    ],
+    "remembers": "Older name for the same idea as standard precautions.",
+    "when": "Still heard as the first words at a skills station ('BSI, scene safe').",
+    "notes": "Outdated term: current texts say standard precautions or PPE. Teach it only so the phrase is recognised.",
+    "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+   },
+   {
+    "name": "Happy Birthday twice",
+    "kind": "rhyme",
+    "expansion": "Hum 'Happy Birthday' from start to finish twice while scrubbing.",
+    "remembers": "The 20-second minimum for handwashing.",
+    "when": "Every handwash after a patient.",
+    "notes": "CDC public handwashing guidance (a CDC blog says the song sung twice takes 20 seconds; state health departments quote CDC's 'hum it from beginning to end twice').",
+    "source": "https://blogs.cdc.gov/publichealthmatters/?p=11847"
+   }
+  ],
+  "scene-safety": [
+   {
+    "name": "Scene size-up: BSI, scene safe, MOI/NOI, number of patients, resources",
+    "kind": "acronym",
+    "expansion": [
+     "BSI / PPE: what precautions do I need?",
+     "Scene safe: is it safe for me, my partner, the patient, bystanders?",
+     "MOI / NOI: mechanism of injury or nature of illness",
+     "Number of patients",
+     "Additional resources: do I need more help (ALS, fire, police, hazmat)?"
+    ],
+    "remembers": "The five parts of the scene size-up, in the order spoken at a skills exam.",
+    "when": "Out loud, before touching the patient, on every call.",
+    "notes": "Order varies: many skill sheets start with BSI/PPE, others put scene safety first (the lesson does). Ask for extra resources early; they can be cancelled. 'BSI' is the older word for PPE.",
+    "source": "https://en.wikibooks.org/wiki/EMT-Basic/Assessment/Size-up"
+   },
+   {
+    "name": "Me, my partner, my patient",
+    "kind": "rhyme",
+    "expansion": "Safety priority: yourself, then your partner, then the patient, then bystanders.",
+    "remembers": "Whose safety comes first.",
+    "when": "When deciding whether to enter a scene or stage.",
+    "notes": "Common study-card phrasing; some versions put bystanders before the patient. The lesson's order is you, partner, patient, bystanders.",
+    "source": "https://www.brainscape.com/flashcards/chapter-11-scene-size-up-13934028/packs/21535147"
+   },
+   {
+    "name": "Uphill, upwind, upstream (the three U's)",
+    "kind": "acronym",
+    "expansion": [
+     "Uphill: heavy vapours settle in low ground",
+     "Upwind: wind carries gas and smoke",
+     "Upstream: water carries spilled liquid"
+    ],
+    "remembers": "Where to park and approach at a hazardous-materials scene.",
+    "when": "On approach to any spill, smoke or placarded vehicle; then read the placard from a distance and look it up in the Emergency Response Guidebook.",
+    "notes": "The ERG tells responders to approach from upwind, uphill and/or upstream. Wind can shift; it is a starting rule, not a full plan.",
+    "source": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/2024-04/ERG2024-Eng-Web-a.pdf"
+   },
+   {
+    "name": "Hazmat rule of thumb",
+    "kind": "picture",
+    "expansion": "Hold your thumb up at arm's length: if it does not cover the whole incident, you are too close.",
+    "remembers": "A rough check that you are far enough from a hazmat scene.",
+    "when": "When stopping short of a spill or leak, together with the three U's.",
+    "notes": "Field heuristic from fire-service teaching, not an official distance; the ERG's isolation distances take priority.",
+    "source": "https://www.fireengineering.com/technical-rescue/hazmat-rule-of-thumb/"
+   }
+  ],
+  "consent-and-refusal": [
+   {
+    "name": "A&Ox4",
+    "kind": "acronym",
+    "expansion": [
+     "Alert and oriented to:",
+     "1: person (who they are)",
+     "2: place (where they are)",
+     "3: time (date, day)",
+     "4: event / situation (what happened)"
+    ],
+    "remembers": "The orientation check that is one part of decision-making capacity.",
+    "when": "Before accepting a refusal, and in every mental-status assessment.",
+    "notes": "Some agencies use A&Ox3 (person, place, time). A&Ox4 is not enough on its own: the patient must also understand the condition and the risks of refusing, and not be impaired (alcohol, drugs, head injury, low sugar, low oxygen). A child can be A&Ox4 and still cannot legally refuse.",
+    "source": "https://www.hmpgloballearningnetwork.com/site/emsworld/article/1225508/new-approach-patient-refusals-make-sure-your-patient-cured"
+   },
+   {
+    "name": "CURED (refusal checklist)",
+    "kind": "acronym",
+    "expansion": [
+     "C: capacity",
+     "U: understanding",
+     "R: risks",
+     "E: education",
+     "D: decision / documentation"
+    ],
+    "remembers": "The pieces of a defensible informed refusal.",
+    "when": "When a patient with capacity refuses care: check each letter, then document each.",
+    "notes": "From two EMS World articles. The article page would not load for a direct read; the expansion is from search summaries of both articles, which agree. Much less universal than SAMPLE or OPQRST; other agencies use other refusal mnemonics (e.g. FEARS, ACDC). Capacity proper has four parts: understanding, appreciation, reasoning, expressing a choice.",
+    "source": "https://www.hmpgloballearningnetwork.com/site/emsworld/feature-story/cured-practice-documenting-legally-defensible-patient-refusal"
+   },
+   {
+    "name": "Says yes, can't say, law says",
+    "kind": "original",
+    "expansion": [
+     "Expressed: the patient says (or nods) yes",
+     "Implied: the patient can't say, and it is serious",
+     "Involuntary: the law says (court or police)"
+    ],
+    "remembers": "The three kinds of consent and who gives each.",
+    "when": "When sorting consent scenarios.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard published mnemonic for consent types was found.",
+    "source": ""
+   }
+  ],
+  "negligence-and-confidentiality": [
+   {
+    "name": "The 4 D's of negligence",
+    "kind": "acronym",
+    "expansion": [
+     "D: duty (to act)",
+     "D: dereliction (breach) of duty",
+     "D: direct cause (causation)",
+     "D: damages (real harm)"
+    ],
+    "remembers": "The four elements that must all be present for negligence.",
+    "when": "When judging a 'was this negligence?' scenario: if any D is missing, it is not negligence.",
+    "notes": "Standard in medical-malpractice teaching. Variant: the second D is 'deviation' instead of 'dereliction'. In general law the same four are called duty, breach, causation, damages; some states split causation into actual and proximate cause. Source is a law-firm explainer; the EMS application is in https://www.ems1.com/ems-products/consulting-management-and-legal-services/articles/negligence-explained-for-the-ems-professional-SJyiooSiHtmYsKg8",
+    "source": "https://mersonlaw.com/4-ds-of-medical-negligence/"
+   },
+   {
+    "name": "Hand over level or up, never down",
+    "kind": "original",
+    "expansion": "Ending care is only safe by handing over, with a report, to someone of equal or higher training; anything else is abandonment.",
+    "remembers": "The definition of abandonment.",
+    "when": "Whenever care changes hands.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard mnemonic found. Note for the workbook: HIPAA is the Health Insurance Portability and Accountability Act (one EMS acronym list wrongly expands it as 'Health Information ...').",
+    "source": ""
+   }
+  ],
+  "word-building": [
+   {
+    "name": "Read the end first",
+    "kind": "rhyme",
+    "expansion": "Suffix first, then prefix, then root: hepat-itis = inflammation of the liver.",
+    "remembers": "The order for decoding a medical word.",
+    "when": "Every unfamiliar term.",
+    "notes": "Standard method in medical-terminology courses (start at the suffix, then go to the beginning). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://open.maricopa.edu/medicalterminology2/"
+   },
+   {
+    "name": "Hyper is high, hypo is low (anchor words)",
+    "kind": "analogy",
+    "expansion": [
+     "hyper-: high or too much, as in hypertension (high blood pressure)",
+     "hypo-: low or too little, as in hypoglycemia (low blood sugar); hypodermic = under the skin"
+    ],
+    "remembers": "The commonly confused pair.",
+    "when": "Say each with its anchor word; write them carefully on reports.",
+    "notes": "Anchoring a prefix to a familiar word is the method Osmosis suggests. A common extra hook, 'hypO has an O like lOw', is folk usage with no source found.",
+    "source": "https://www.osmosis.org/blog/medical-terminology-made-easy-100-essential-terms-for-healthcare-students"
+   },
+   {
+    "name": "Tachy like tachometer",
+    "kind": "original",
+    "expansion": [
+     "tachy- = fast: a car's tachometer measures how fast the engine spins",
+     "brady- = slow: the opposite"
+    ],
+    "remembers": "tachy- versus brady- (tachycardia, bradycardia, tachypnea, bradypnea).",
+    "when": "When reading a heart or breathing rate word.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The tachometer link is real etymology (Greek tachys, swift). tachy-/brady- as opposites is confirmed by an open medical-terminology text: https://open.maricopa.edu/medicalterminology2/chapter/play/",
+    "source": ""
+   }
+  ],
+  "directions-and-positions": [
+   {
+    "name": "sUpine = face Up, prOne = face dOwn",
+    "kind": "picture",
+    "expansion": [
+     "supine: has a u, lying face up (on the back)",
+     "prone: has an o like down, lying face down"
+    ],
+    "remembers": "Supine versus prone.",
+    "when": "Whenever positioning or describing a patient.",
+    "notes": "Common study tip. Another version: supine, lying on your spine (folk, no source found). Both point the same way.",
+    "source": "https://www.yourdictionary.com/articles/prone-supine-difference"
+   },
+   {
+    "name": "Proximal = proximity, distal = distant",
+    "kind": "analogy",
+    "expansion": [
+     "proximal: nearer where the limb attaches",
+     "distal: farther along the limb"
+    ],
+    "remembers": "Proximal versus distal along a limb.",
+    "when": "Describing wounds and fractures on arms and legs.",
+    "notes": "Used on limbs; on the trunk use superior/inferior.",
+    "source": "https://ecampusontario.pressbooks.pub/macanatomy/chapter/directional-terms"
+   },
+   {
+    "name": "Medial = middle",
+    "kind": "analogy",
+    "expansion": "Medial is towards the midline (middle); lateral is out to the side.",
+    "remembers": "Medial versus lateral.",
+    "when": "Describing where on the body something is.",
+    "notes": "Folk tip with no specific source found; the URL is for the definitions, which match the lesson.",
+    "source": "https://ecampusontario.pressbooks.pub/macanatomy/chapter/directional-terms"
+   },
+   {
+    "name": "Fowler's: folded up to sit",
+    "kind": "original",
+    "expansion": "Fowler's = sitting up with the back raised (the stretcher folded up); semi-Fowler's = half-sitting, under 45 degrees.",
+    "remembers": "What Fowler's position looks like.",
+    "when": "When positioning a patient who is short of breath.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. Fowler is a surname (the surgeon George R. Fowler), so the word itself carries no meaning.",
+    "source": ""
+   }
+  ]
+ },
+ "maths": {
+  "vectors": [
+   {
+    "name": "Tip to tail",
+    "kind": "picture",
+    "expansion": "To add u + v, put the tail of v on the tip of u; the sum runs from the start of u to the tip of v.",
+    "remembers": "What vector addition looks like.",
+    "when": "Drawing any sum of vectors.",
+    "notes": "Also called head to tail, or the triangle rule; the parallelogram rule gives the same arrow. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Euclidean_vector"
+   }
+  ],
+  "dot-product": [
+   {
+    "name": "Multiply matching, then add",
+    "kind": "rhyme",
+    "expansion": "Pair the components, multiply each pair, add the products.",
+    "remembers": "How to compute a dot product.",
+    "when": "Every dot product, and later every matrix entry.",
+    "notes": "Plain description used in most courses, not a named mnemonic. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Dot_product"
+   },
+   {
+    "name": "The sign tells the angle",
+    "kind": "picture",
+    "expansion": [
+     "positive: under 90 degrees, pointing roughly the same way",
+     "zero: exactly 90 degrees (orthogonal)",
+     "negative: over 90 degrees, pointing roughly opposite"
+    ],
+    "remembers": "Reading the angle from the dot product's sign.",
+    "when": "Checking orthogonality and cos θ answers.",
+    "notes": "Follows from u·v = |u||v|cos θ. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Dot_product"
+   },
+   {
+    "name": "SOH CAH TOA",
+    "kind": "acronym",
+    "expansion": [
+     "SOH: sine = opposite / hypotenuse",
+     "CAH: cosine = adjacent / hypotenuse",
+     "TOA: tangent = opposite / adjacent"
+    ],
+    "remembers": "Right-triangle trig; CAH explains why cos θ appears in the dot product and in projection.",
+    "when": "When linking cos θ to 'how much of one arrow lies along the other'.",
+    "notes": "Classic school mnemonic. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Mnemonics_in_trigonometry"
+   }
+  ],
+  "projection": [
+   {
+    "name": "Projection is a shadow",
+    "kind": "analogy",
+    "expansion": "Shine light straight down onto the line through d: the shadow of v on the line is the projection; the drop from v's tip to its shadow is the leftover, at a right angle.",
+    "remembers": "What projection means and why the leftover is orthogonal.",
+    "when": "Every projection problem; draw the light rays perpendicular to the line.",
+    "notes": "Very common teaching picture (the lesson already uses it). The light must hit the line at a right angle, not a slant, or the 'shadow' is not the orthogonal projection. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Vector_projection"
+   }
+  ],
+  "matrices": [
+   {
+    "name": "RC Cola",
+    "kind": "acronym",
+    "expansion": [
+     "R: rows",
+     "C: columns"
+    ],
+    "remembers": "Sizes and entries are always rows first, then columns: 2 x 3, entry a(2,3).",
+    "when": "Whenever naming a size or an entry.",
+    "notes": "Widespread classroom mnemonic (after the soft drink); also 'RC like a remote-control car'.",
+    "source": "https://mathwords.com/d/dimensions_of_matrix.htm"
+   },
+   {
+    "name": "Rows of seats, columns hold up the roof",
+    "kind": "picture",
+    "expansion": "Rows run across like seats in a theatre; columns stand up and down like the pillars of a building.",
+    "remembers": "Which direction is a row and which a column.",
+    "when": "First lessons on matrices.",
+    "notes": "Common classroom picture; no canonical source.",
+    "source": ""
+   }
+  ],
+  "matrix-multiplication": [
+   {
+    "name": "Row by column; inside must match, outside is the answer",
+    "kind": "rhyme",
+    "expansion": [
+     "entry (i, j) = row i of A dotted with column j of B",
+     "(2 x 3)(3 x 4): the inner 3s match; the outer 2 x 4 is the size of AB"
+    ],
+    "remembers": "How to compute AB and whether it exists.",
+    "when": "Before every matrix product: write the sizes side by side and check the inner pair.",
+    "notes": "Standard way the rule is taught. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Matrix_multiplication"
+   },
+   {
+    "name": "Socks then shoes: read right to left",
+    "kind": "analogy",
+    "expansion": "(AB)x = A(Bx): the matrix nearest x acts first, like socks (B) going on before shoes (A).",
+    "remembers": "Order of the two steps in a product, and why AB and BA differ.",
+    "when": "Composition of transformations.",
+    "notes": "Socks-and-shoes is the standard picture for (AB)^-1 = B^-1 A^-1; using it for order of action is a small extension. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Matrix_multiplication"
+   }
+  ],
+  "derivatives": [
+   {
+    "name": "Rise over run",
+    "kind": "rhyme",
+    "expansion": "Slope = how far up divided by how far across.",
+    "remembers": "The meaning of slope and of the derivative.",
+    "when": "Any slope question.",
+    "notes": "Standard school phrase. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Slope"
+   },
+   {
+    "name": "Power rule: bring it down, take one off",
+    "kind": "rhyme",
+    "expansion": "d/dx xⁿ = n xⁿ⁻¹: the power comes down in front, then drops by one.",
+    "remembers": "Differentiating powers.",
+    "when": "Every polynomial derivative.",
+    "notes": "Standard phrasing. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://tutorial.math.lamar.edu/Classes/CalcI/DerivativeFormulas.aspx"
+   }
+  ],
+  "gradients": [
+   {
+    "name": "Freeze the others",
+    "kind": "rhyme",
+    "expansion": "For ∂f/∂x, treat every other variable as a frozen number and differentiate in x alone.",
+    "remembers": "How to take a partial derivative.",
+    "when": "Every partial derivative.",
+    "notes": "Standard explanation; the lesson says 'treat y as a plain number'. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://tutorial.math.lamar.edu/Classes/CalcIII/PartialDerivatives.aspx"
+   },
+   {
+    "name": "The gradient points uphill",
+    "kind": "picture",
+    "expansion": "On a hill map, ∇f is the arrow of steepest climb; to go down, walk the opposite way (−∇f).",
+    "remembers": "Direction of the gradient and why gradient descent subtracts it.",
+    "when": "Linking maths lesson 7 to ML lesson 3.",
+    "notes": "Standard picture; the gradient is also perpendicular to contour lines. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Gradient"
+   }
+  ],
+  "chain-rule": [
+   {
+    "name": "Outside, then inside",
+    "kind": "rhyme",
+    "expansion": "Derivative of the outside (leave the inside alone) times derivative of the inside.",
+    "remembers": "The chain rule for f(g(x)).",
+    "when": "Any function inside a function.",
+    "notes": "Standard phrasing in calculus courses. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://tutorial.math.lamar.edu/Classes/CalcI/ChainRule.aspx"
+   },
+   {
+    "name": "Gears: rates multiply",
+    "kind": "analogy",
+    "expansion": "If y turns 2 for each turn of u, and u turns 3 for each turn of x, y turns 6 for each turn of x.",
+    "remembers": "Why the slopes multiply.",
+    "when": "Explaining the rule and longer chains.",
+    "notes": "Rate analogies are standard (Wikipedia gives a car, bicycle and walker version credited to George Simmons). dy/du · du/dx looks like fractions cancelling: a useful picture, not literally true. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Chain_rule"
+   }
+  ]
+ },
+ "ml": {
+  "what-is-learning": [
+   {
+    "name": "E, T, P (Mitchell's definition)",
+    "kind": "acronym",
+    "expansion": [
+     "E: experience (the training data)",
+     "T: task (e.g. predict a price)",
+     "P: performance measure (e.g. error)"
+    ],
+    "remembers": "What it means for a program to learn: its performance P at task T improves with experience E.",
+    "when": "Framing any new ML problem.",
+    "notes": "Tom Mitchell, Machine Learning (1997); quoted in Andrew Ng's course. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://www.cs.cmu.edu/~tom/mlbook.html"
+   },
+   {
+    "name": "How much, or which one?",
+    "kind": "rhyme",
+    "expansion": [
+     "how much / how many (a number): regression",
+     "which one (a category): classification"
+    ],
+    "remembers": "Regression versus classification.",
+    "when": "Sorting tasks.",
+    "notes": "Common phrasing in introductory material; no canonical source.",
+    "source": ""
+   }
+  ],
+  "cost-function": [
+   {
+    "name": "Square it so over and under can't cancel",
+    "kind": "original",
+    "expansion": "Squaring makes every miss positive and punishes big misses more.",
+    "remembers": "Why the cost uses squared error, and why it is called least squares.",
+    "when": "Computing J(θ).",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard mnemonic found beyond the name 'least squares'.",
+    "source": ""
+   }
+  ],
+  "gradient-descent": [
+   {
+    "name": "Walking downhill in fog",
+    "kind": "analogy",
+    "expansion": "A hiker in thick fog feels the slope underfoot and steps downhill; the step length is the learning rate.",
+    "remembers": "What gradient descent does, and why it only finds the bottom of the valley it is in.",
+    "when": "Introducing the update rule.",
+    "notes": "Standard analogy; Wikipedia's gradient descent article explains it with people stuck in foggy mountains. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Gradient_descent"
+   },
+   {
+    "name": "Learning rate: too small crawls, too big bounces",
+    "kind": "rhyme",
+    "expansion": "α too small: tiny steps, slow; α too big: overshoots the bottom and can diverge.",
+    "remembers": "Choosing α.",
+    "when": "Tuning practice problems.",
+    "notes": "Standard teaching point (Andrew Ng's course plots both cases). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://cs229.stanford.edu/main_notes.pdf"
+   }
+  ],
+  "two-parameters": [
+   {
+    "name": "Compute both, then move both",
+    "kind": "original",
+    "expansion": "Work out both slopes from the old θ₀ and θ₁ first; only then update both (simultaneous update).",
+    "remembers": "The update-together rule.",
+    "when": "Every multi-parameter step by hand.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The rule is standard (Andrew Ng stresses 'simultaneous update' with temporary variables); the phrase is new.",
+    "source": ""
+   }
+  ],
+  "many-features": [
+   {
+    "name": "x₀ = 1 (the bias trick)",
+    "kind": "picture",
+    "expansion": "Glue a 1 to the front of every example so θ₀ becomes one more weight and h(x) = θᵀx.",
+    "remembers": "Why the intercept disappears into the dot product.",
+    "when": "Writing models in matrix form.",
+    "notes": "Standard notation in CS229. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://cs229.stanford.edu/main_notes.pdf"
+   },
+   {
+    "name": "Unscaled features make a long narrow valley",
+    "kind": "picture",
+    "expansion": "With one feature in the thousands and another in single digits, the cost bowl is a stretched ellipse and descent zigzags; scaling makes it round.",
+    "remembers": "Why feature scaling speeds up gradient descent.",
+    "when": "Before training on raw data.",
+    "notes": "Standard contour-plot picture from Andrew Ng's Machine Learning course. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://www.coursera.org/learn/machine-learning"
+   }
+  ],
+  "sigmoid": [
+   {
+    "name": "The squashing function",
+    "kind": "picture",
+    "expansion": "An S-curve that squashes any score into (0, 1); g(0) = 0.5, big positive gives near 1, big negative near 0.",
+    "remembers": "Shape and range of the sigmoid.",
+    "when": "Reading probabilities from scores.",
+    "notes": "'Squashing function' is standard terminology. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Sigmoid_function"
+   }
+  ],
+  "log-loss": [
+   {
+    "name": "Confident and wrong costs the most",
+    "kind": "original",
+    "expansion": "−ln p is near 0 when the truth got high probability and shoots up as that probability nears 0.",
+    "remembers": "The shape of the log loss.",
+    "when": "Reading the −ln p table.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. Common idea; no named mnemonic found.",
+    "source": ""
+   }
+  ],
+  "training-logistic": [
+   {
+    "name": "Same recipe, new h",
+    "kind": "original",
+    "expansion": "The update is the same 'error times x' as linear regression; only h changed (now the sigmoid of the score).",
+    "remembers": "That logistic and linear regression share the update form.",
+    "when": "Writing the training loop.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The fact itself is pointed out in the CS229 notes.",
+    "source": ""
+   }
+  ]
+ },
+ "kernels": {
+  "map": [
+   {
+    "name": "Two oxen or 1024 chickens?",
+    "kind": "analogy",
+    "expansion": "'If you were plowing a field, which would you rather use: two strong oxen or 1024 chickens?' A CPU is the oxen (a few strong cores), a GPU the chickens (many small ones); for map-style work the chickens win.",
+    "remembers": "Why a GPU has many small cores and suits one-thread-per-element work.",
+    "when": "Opening the kernels track.",
+    "notes": "Widely attributed to Seymour Cray (supercomputers versus parallel machines), but no primary source exists; say 'attributed to'. The twist is that for data-parallel work the chickens now win.",
+    "source": "https://todayinsci.com/C/Cray_Seymour/CraySeymour-Quotations.htm"
+   }
+  ],
+  "zip-launch": [
+   {
+    "name": "Blocks, then threads: street, then house",
+    "kind": "original",
+    "expansion": "kernel[blocks, threads]: the big unit comes first, like a street before a house number.",
+    "remembers": "Order of the two launch numbers.",
+    "when": "Every launch.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. Matches CUDA C's <<<grid, block>>> order.",
+    "source": ""
+   }
+  ],
+  "guards": [
+   {
+    "name": "Guard the door: if i < n",
+    "kind": "original",
+    "expansion": "Spare threads stop at the door and do nothing; only threads with an element walk in.",
+    "remembers": "Why kernels start with a bounds check.",
+    "when": "Any kernel where threads may outnumber data.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The idiom is standard in CUDA guides; no mnemonic found.",
+    "source": ""
+   }
+  ],
+  "blocks": [
+   {
+    "name": "Floor times rooms per floor, plus room",
+    "kind": "original",
+    "expansion": "global i = blockIdx.x × blockDim.x + threadIdx.x, like room number = floor × rooms per floor + room on that floor.",
+    "remembers": "The global index formula.",
+    "when": "Every multi-block kernel.",
+    "notes": "original: not a standard published mnemonic, written for this workbook.",
+    "source": ""
+   }
+  ],
+  "real-gpu": [
+   {
+    "name": "Copy in, compute, copy out",
+    "kind": "original",
+    "expansion": "Host to device copy, launch, device to host copy; the bus between them is a narrow bridge, so cross it as rarely as possible.",
+    "remembers": "The shape of a real GPU program and where time goes.",
+    "when": "Timing and memory exercises.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. Minimising host-device transfers is standard NVIDIA advice (CUDA C++ Best Practices Guide: https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/).",
+    "source": ""
+   }
+  ],
+  "grid-2d": [
+   {
+    "name": "Row-major is reading a book",
+    "kind": "analogy",
+    "expansion": "A 2D array is stored like text on a page: all of row 0, then row 1; element (r, c) is at r × width + c.",
+    "remembers": "Row-major layout.",
+    "when": "Indexing flattened arrays.",
+    "notes": "Common picture; the definition is standard. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Row-_and_column-major_order"
+   }
+  ],
+  "shared-memory": [
+   {
+    "name": "Warehouse and workbench",
+    "kind": "original",
+    "expansion": "Global memory is the far warehouse; shared memory is the block's workbench. Fetch once, then work from the bench; syncthreads means 'everyone has put their part on the bench'.",
+    "remembers": "Why shared memory saves reads, and what the barrier waits for.",
+    "when": "Load, sync, compute kernels.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard mnemonic found.",
+    "source": ""
+   }
+  ],
+  "pooling": [
+   {
+    "name": "Sliding window",
+    "kind": "picture",
+    "expansion": "A frame three wide slides along the array; each output is the sum inside the frame.",
+    "remembers": "What pooling computes and why neighbouring threads want the same inputs.",
+    "when": "Pooling and convolution puzzles.",
+    "notes": "Standard term rather than a mnemonic. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Pooling_layer"
+   }
+  ],
+  "dot": [
+   {
+    "name": "Map, then reduce",
+    "kind": "rhyme",
+    "expansion": "Each thread multiplies its pair (map); the products are then combined into one number (reduce).",
+    "remembers": "The two phases of a dot-product kernel.",
+    "when": "Any reduction.",
+    "notes": "Standard map/reduce vocabulary from parallel programming. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/MapReduce"
+   }
+  ],
+  "conv1d": [
+   {
+    "name": "Halo (ghost cells)",
+    "kind": "picture",
+    "expansion": "A block's tile plus a fringe of borrowed neighbours, like a halo round it.",
+    "remembers": "Why each block loads a few extra elements.",
+    "when": "Stencil and convolution kernels.",
+    "notes": "Halo / ghost cells is standard stencil-computing vocabulary. Caveat: the textbook 'flip and slide' convolution flips the filter; this lesson's ML-style convolution does not flip (strictly it is cross-correlation), so do not teach 'flip'. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Cross-correlation"
+   }
+  ],
+  "tree-sum": [
+   {
+    "name": "Tournament bracket",
+    "kind": "analogy",
+    "expansion": "Pairs play, the winners (sums) go to the next round; n values finish in log₂ n rounds.",
+    "remembers": "Tree reduction and why it takes log₂ n rounds.",
+    "when": "Tree sums.",
+    "notes": "Common picture; tree-based reduction is the approach in Mark Harris's NVIDIA talk 'Optimizing Parallel Reduction in CUDA'. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf"
+   }
+  ],
+  "axis-sum": [
+   {
+    "name": "The axis you sum over disappears",
+    "kind": "rhyme",
+    "expansion": "Summing a 4 x 6 array along axis 1 removes the 6 and leaves 4 totals, one per row.",
+    "remembers": "Which axis is which in a sum.",
+    "when": "Batch and axis reductions.",
+    "notes": "Common NumPy tip; no canonical source found.",
+    "source": ""
+   }
+  ],
+  "atomics": [
+   {
+    "name": "Two tellers, one bank balance",
+    "kind": "analogy",
+    "expansion": "Two threads both read 100, both add 10, both write 110: one deposit is lost. An atomic add makes read-add-write one step.",
+    "remembers": "Race conditions and why atomics fix them.",
+    "when": "Histograms and shared counters.",
+    "notes": "Classic race-condition example in operating-systems courses. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Race_condition"
+   }
+  ],
+  "matmul": [
+   {
+    "name": "Row by column, tile by tile",
+    "kind": "rhyme",
+    "expansion": "C[i, j] is row i of A dotted with column j of B; tiling brings one square of A and one of B onto the workbench at a time.",
+    "remembers": "Matmul and the idea of tiling.",
+    "when": "Naive and tiled matmul.",
+    "notes": "Row-by-column is standard; the tiled version follows the CUDA Programming Guide's shared-memory matrix-multiply example. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+   }
+  ]
+ },
+ "algorithms": {
+  "stable-matching-by-hand": [
+   {
+    "name": "Proposers go down, receivers trade up",
+    "kind": "rhyme",
+    "expansion": "In Gale-Shapley a proposer only moves down its list; a receiver, once engaged, only switches to someone better.",
+    "remembers": "The two monotone facts behind Gale-Shapley.",
+    "when": "Running it by hand and later in proofs.",
+    "notes": "Standard facts (Kleinberg-Tardos 1.1). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Gale%E2%80%93Shapley_algorithm"
+   }
+  ],
+  "stable-matching-proofs": [
+   {
+    "name": "Proposer-optimal, receiver-pessimal",
+    "kind": "rhyme",
+    "expansion": "Gale-Shapley gives every proposer its best possible stable partner and every receiver its worst.",
+    "remembers": "Which side the algorithm favours.",
+    "when": "True/false claims about Gale-Shapley.",
+    "notes": "Standard result; older texts say man-optimal / woman-pessimal. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Stable_marriage_problem"
+   }
+  ],
+  "big-o-definition": [
+   {
+    "name": "O is ≤, Ω is ≥, Θ is =",
+    "kind": "analogy",
+    "expansion": "Big-O is an upper bound (at most, eventually, up to a constant), Ω a lower bound, Θ both.",
+    "remembers": "What each symbol promises.",
+    "when": "Reading and writing bounds.",
+    "notes": "Standard analogy (CLRS 3.1). It is only an analogy: n is O(n²) even though n and n² are not 'equal-ish'. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Big_O_notation"
+   }
+  ],
+  "not-big-o-and-properties": [
+   {
+    "name": "The c and n₀ game",
+    "kind": "analogy",
+    "expansion": "To prove 'not O', your opponent picks any c and n₀; you must answer with one n ≥ n₀ where T(n) > c·f(n).",
+    "remembers": "The quantifier order in a 'not big-O' proof.",
+    "when": "Every 'not O' proof.",
+    "notes": "The prover-versus-adversary reading of quantifiers is common in proof courses; no single source.",
+    "source": ""
+   }
+  ],
+  "comparing-growth-rates": [
+   {
+    "name": "Logs lose to powers, powers lose to exponentials, exponentials lose to factorial",
+    "kind": "rhyme",
+    "expansion": "1 < log n < √n < n < n log n < n² < n³ < 2ⁿ < 3ⁿ < n!",
+    "remembers": "The growth-rate ladder.",
+    "when": "Ordering functions.",
+    "notes": "The ladder is standard; this sentence is a common summary rather than a named mnemonic. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Big_O_notation#Orders_of_common_functions"
+   }
+  ],
+  "running-time-of-code": [
+   {
+    "name": "Young Gauss's pairing",
+    "kind": "picture",
+    "expansion": "Write 1..n forwards and backwards; each column sums to n + 1, there are n columns, and that counts the sum twice: n(n + 1)/2.",
+    "remembers": "The sum 1 + 2 + ... + n.",
+    "when": "Nested loops whose inner count grows.",
+    "notes": "Famous, possibly embellished, anecdote. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Triangular_number"
+   }
+  ],
+  "bfs-dfs-graph-facts": [
+   {
+    "name": "BFS = queue, DFS = stack",
+    "kind": "rhyme",
+    "expansion": [
+     "BFS: queue, first in first out; spreads in layers like ripples in a pond",
+     "DFS: stack (or recursion), last in first out; goes deep down one path, then backtracks"
+    ],
+    "remembers": "Which data structure drives each search and the shape it explores.",
+    "when": "Running searches by hand.",
+    "notes": "Standard in every algorithms course. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Breadth-first_search"
+   }
+  ],
+  "bipartite-modelling": [
+   {
+    "name": "You can't 2-colour a triangle",
+    "kind": "picture",
+    "expansion": "Walk round an odd cycle alternating two colours and you arrive back at the start with the wrong colour: an odd cycle means not bipartite.",
+    "remembers": "The odd-cycle test.",
+    "when": "Proving a graph is not bipartite.",
+    "notes": "Standard fact; the phrase is a common way of saying it. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Bipartite_graph"
+   }
+  ],
+  "dags-topological-order": [
+   {
+    "name": "Getting dressed: socks before shoes",
+    "kind": "picture",
+    "expansion": "Clothes with 'must go on before' arrows form a DAG; any valid dressing order is a topological order.",
+    "remembers": "What a topological order is.",
+    "when": "Introducing DAGs.",
+    "notes": "Classic example in CLRS 22.4 (Professor Bumstead getting dressed). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Topological_sorting"
+   }
+  ],
+  "greedy-counterexamples": [
+   {
+    "name": "Free the room soonest",
+    "kind": "original",
+    "expansion": "Earliest finish first: always take the request that leaves the room free earliest.",
+    "remembers": "Why earliest finish is the right interval-scheduling rule.",
+    "when": "Comparing greedy rules.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard mnemonic found.",
+    "source": ""
+   }
+  ],
+  "exchange-argument": [
+   {
+    "name": "Bubble the optimum into greedy",
+    "kind": "original",
+    "expansion": "Swap one adjacent inverted pair at a time, never getting worse, until the optimal order has become the greedy order.",
+    "remembers": "The shape of an exchange argument.",
+    "when": "Writing the proof template.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. 'Exchange argument' is the standard name (Kleinberg-Tardos 4.2).",
+    "source": ""
+   }
+  ],
+  "shortest-paths-spanning-trees": [
+   {
+    "name": "Prim grows one tree, Kruskal merges a forest",
+    "kind": "rhyme",
+    "expansion": [
+     "Prim: one tree grows from a seed, always adding the cheapest edge leaving it",
+     "Kruskal: the cheapest edge anywhere that does not close a cycle; small trees merge",
+     "Dijkstra: grows like Prim but picks the node with the smallest total distance from s, not the cheapest single edge"
+    ],
+    "remembers": "Telling Prim, Kruskal and Dijkstra apart.",
+    "when": "Running them by hand.",
+    "notes": "Standard descriptions. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Minimum_spanning_tree"
+   }
+  ],
+  "mst-cut-cycle-proofs": [
+   {
+    "name": "Cut: lightest is in. Cycle: heaviest is out.",
+    "kind": "rhyme",
+    "expansion": [
+     "cut property: the cheapest edge crossing any cut is in every MST",
+     "cycle property: the most expensive edge on any cycle is in no MST"
+    ],
+    "remembers": "The two MST properties.",
+    "when": "MST proofs and true/false questions.",
+    "notes": "Standard statement; assumes all edge costs differ. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Minimum_spanning_tree"
+   }
+  ],
+  "recursion-trees-unrolling": [
+   {
+    "name": "Top-heavy, balanced, or bottom-heavy",
+    "kind": "picture",
+    "expansion": "Add up the work per level: if it shrinks, the root level wins; if it stays equal, multiply by the number of levels; if it grows, the leaves win.",
+    "remembers": "How to finish a recursion tree with a geometric series.",
+    "when": "Every recursion tree.",
+    "notes": "Standard reading of recursion trees; leads straight into the master theorem. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)"
+   }
+  ],
+  "master-theorem": [
+   {
+    "name": "Compare a with b^d",
+    "kind": "rhyme",
+    "expansion": [
+     "a < b^d: top wins, Θ(n^d)",
+     "a = b^d: tie, Θ(n^d log n)",
+     "a > b^d: leaves win, Θ(n^(log_b a))"
+    ],
+    "remembers": "The three cases of the simplified master theorem.",
+    "when": "Every recurrence of the form aT(n/b) + Θ(n^d).",
+    "notes": "The a vs b^d form is from Dasgupta, Papadimitriou and Vazirani, ch. 2; CLRS states a general version comparing f(n) with n^(log_b a). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)"
+   }
+  ],
+  "recurrence-induction-proofs": [
+   {
+    "name": "Same c in, same c out",
+    "kind": "original",
+    "expansion": "The inductive step must end with exactly the bound you assumed, same constant; c + 1 or 2c is a failed proof.",
+    "remembers": "The classic pitfall in substitution proofs.",
+    "when": "Checking the last line of the inductive step.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. CLRS 4.3 warns about this pitfall.",
+    "source": ""
+   }
+  ],
+  "divide-and-conquer-design": [
+   {
+    "name": "Divide, conquer, combine",
+    "kind": "rhyme",
+    "expansion": "Split into smaller pieces, solve each recursively, combine the answers.",
+    "remembers": "The three steps of every divide-and-conquer algorithm.",
+    "when": "Designing and analysing.",
+    "notes": "Standard CLRS phrasing (2.3.1). The related advice 'take the recursive leap of faith' (trust the call, design only the combine) is common in intro courses but has no single source. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm"
+   }
+  ],
+  "dp-recurrence-to-table": [
+   {
+    "name": "Recursion plus a memory",
+    "kind": "rhyme",
+    "expansion": "DP = the recursive formula + a table, so each subproblem is solved once; fill a cell only after the cells it reads.",
+    "remembers": "What DP is and the fill-order rule.",
+    "when": "Turning a recurrence into a table.",
+    "notes": "Standard summary (memoization). Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Dynamic_programming"
+   }
+  ],
+  "dp-greedy-fails-change": [
+   {
+    "name": "Coins 1, 3, 4 to make 6",
+    "kind": "picture",
+    "expansion": "Greedy: 4 + 1 + 1 = 3 coins; best: 3 + 3 = 2 coins.",
+    "remembers": "The smallest standard counterexample to greedy change-making.",
+    "when": "Showing why DP is needed.",
+    "notes": "Classic counterexample; US coins (1, 5, 10, 25) happen to be greedy-safe. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Change-making_problem"
+   }
+  ],
+  "dp-last-group": [
+   {
+    "name": "Where does the last group start?",
+    "kind": "original",
+    "expansion": "Fix the start j of the last group; everything before it is the same problem on items 1..j−1.",
+    "remembers": "The prefix-split recurrence pattern.",
+    "when": "Segmentation-style DPs.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. The pattern is Kleinberg-Tardos' segmented least squares (6.3).",
+    "source": ""
+   }
+  ],
+  "dp-adding-state": [
+   {
+    "name": "State = what the future needs to know",
+    "kind": "original",
+    "expansion": "Remember exactly what changes the cost of the rest, nothing more.",
+    "remembers": "How to choose extra state.",
+    "when": "When i alone is not enough.",
+    "notes": "original: not a standard published mnemonic, written for this workbook. No standard mnemonic found.",
+    "source": ""
+   }
+  ],
+  "network-flow-basics": [
+   {
+    "name": "Water in pipes, with an undo pipe",
+    "kind": "analogy",
+    "expansion": "Capacities are pipe widths; a residual back edge lets you push flow back, cancelling an earlier choice.",
+    "remembers": "Flow, conservation, and why residual graphs have backward edges.",
+    "when": "Running Ford-Fulkerson by hand.",
+    "notes": "The water analogy is standard; 'undo' for back edges is common teaching phrasing. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Maximum_flow_problem"
+   }
+  ],
+  "flow-reasoning": [
+   {
+    "name": "A chain is only as strong as its weakest link",
+    "kind": "analogy",
+    "expansion": "Max flow equals the capacity of the narrowest cut (max-flow min-cut).",
+    "remembers": "Max-flow min-cut, and why raising a capacity outside every minimum cut does not raise the flow.",
+    "when": "True/false capacity questions.",
+    "notes": "The proverb is old; using it for max-flow min-cut is a common teaching move. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem"
+   }
+  ],
+  "np-completeness-reductions": [
+   {
+    "name": "Reduce FROM the known hard problem TO the new one",
+    "kind": "rhyme",
+    "expansion": "To show Y is hard, show X ≤p Y for a known NP-complete X: 'if I could solve Y, I could solve X'. Read ≤p as 'no harder than'.",
+    "remembers": "The direction of a hardness reduction.",
+    "when": "Every NP-completeness proof.",
+    "notes": "The most common mistake in these proofs; standard warning in Kleinberg-Tardos ch. 8. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+    "source": "https://en.wikipedia.org/wiki/Polynomial-time_reduction"
+   }
+  ]
+ },
+ "emt_future": [
+  {
+   "name": "SAMPLE",
+   "kind": "acronym",
+   "expansion": [
+    "S: signs and symptoms",
+    "A: allergies",
+    "M: medications",
+    "P: past (pertinent) medical history",
+    "L: last oral intake",
+    "E: events leading up to the illness or injury"
+   ],
+   "remembers": "The patient history.",
+   "when": "History taking in every patient assessment.",
+   "notes": "Variants: L = last meal / last oral intake; E = events leading up / events prior. Same meaning.",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "OPQRST",
+   "kind": "acronym",
+   "expansion": [
+    "O: onset",
+    "P: provocation / palliation (what makes it worse or better)",
+    "Q: quality",
+    "R: region / radiation",
+    "S: severity (0-10)",
+    "T: time"
+   ],
+   "remembers": "Questions about pain or any chief complaint.",
+   "when": "Assessment of chest pain, abdominal pain, breathing trouble.",
+   "notes": "Variants: P = provokes; R = radiation, or region/radiation.",
+   "source": "https://en.wikipedia.org/wiki/List_of_medical_mnemonics"
+  },
+  {
+   "name": "AVPU",
+   "kind": "acronym",
+   "expansion": [
+    "A: alert",
+    "V: responds to verbal stimulus",
+    "P: responds to painful stimulus",
+    "U: unresponsive"
+   ],
+   "remembers": "Level of responsiveness.",
+   "when": "Primary assessment.",
+   "notes": "P is written 'pain' or 'painful'. Coarser than the Glasgow Coma Scale.",
+   "source": "https://pabau.com/blog/emt-patient-assessment-2/"
+  },
+  {
+   "name": "DCAP-BTLS",
+   "kind": "acronym",
+   "expansion": [
+    "D: deformities",
+    "C: contusions",
+    "A: abrasions",
+    "P: punctures / penetrations",
+    "B: burns",
+    "T: tenderness",
+    "L: lacerations",
+    "S: swelling"
+   ],
+   "remembers": "What to look and feel for on each body region in a trauma exam.",
+   "when": "Rapid trauma or detailed physical exam.",
+   "notes": "Some lists expand letters further (deformities and discolorations, abrasions and avulsions, swelling and symmetry).",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "ABC, and CAB for CPR",
+   "kind": "acronym",
+   "expansion": [
+    "A: airway",
+    "B: breathing",
+    "C: circulation"
+   ],
+   "remembers": "Order of the primary assessment; in cardiac arrest CPR uses C-A-B.",
+   "when": "Primary assessment (ABC); pulseless patient (CAB: compressions first).",
+   "notes": "Since the 2010 AHA guidelines, CPR for adults, children and infants (not newborns) starts with compressions: C-A-B; later AHA updates kept it. Trauma teaching increasingly puts major bleeding first (MARCH, XABC). The American Red Cross keeps A-B-C first for some hypoxic arrests.",
+   "source": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/executive-summary"
+  },
+  {
+   "name": "PASTE",
+   "kind": "acronym",
+   "expansion": [
+    "P: progression (or provocation)",
+    "A: associated chest pain",
+    "S: sputum",
+    "T: talking / tiring",
+    "E: exercise tolerance"
+   ],
+   "remembers": "Questions for a patient with breathing difficulty.",
+   "when": "Respiratory assessment.",
+   "notes": "Variants: P = provocation; E = exacerbation. Study-material level, less universal than OPQRST.",
+   "source": "https://ora.it.com/emt-respiratory-assessment/what-is-the-acronym-paste-for-emt"
+  },
+  {
+   "name": "AEIOU-TIPS",
+   "kind": "acronym",
+   "expansion": [
+    "A: alcohol",
+    "E: epilepsy (also electrolytes, encephalopathy)",
+    "I: insulin (diabetic problems)",
+    "O: opiates / overdose (also oxygen)",
+    "U: uremia (also underdose)",
+    "T: trauma (also temperature)",
+    "I: infection",
+    "P: poisoning (also psychiatric, psychogenic)",
+    "S: stroke (also shock)"
+   ],
+   "remembers": "Causes of altered mental status.",
+   "when": "Medical assessment of an altered patient.",
+   "notes": "Many variants per letter; teach the first word per letter and mention the extras.",
+   "source": "https://en.wikipedia.org/wiki/List_of_medical_mnemonics"
+  },
+  {
+   "name": "BE FAST",
+   "kind": "acronym",
+   "expansion": [
+    "B: balance",
+    "E: eyes (vision loss, double vision)",
+    "F: face drooping",
+    "A: arm weakness / drift",
+    "S: speech difficulty",
+    "T: time to call; note time last known well"
+   ],
+   "remembers": "Signs of stroke.",
+   "when": "Stroke screening.",
+   "notes": "Builds on the American Stroke Association's F.A.S.T.; B and E were added because FAST misses some strokes (2017 Stroke study). EMS stroke scales such as Cincinnati test face, arm, speech.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28082668/"
+  },
+  {
+   "name": "PEARRL",
+   "kind": "acronym",
+   "expansion": [
+    "P: pupils",
+    "E: equal",
+    "A: and",
+    "R: round",
+    "R: reactive to",
+    "L: light"
+   ],
+   "remembers": "The normal pupil finding.",
+   "when": "Neurologic exam and documentation.",
+   "notes": "Also written PERRL or PERRLA (A = accommodation).",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "PMS",
+   "kind": "acronym",
+   "expansion": [
+    "P: pulse",
+    "M: motor",
+    "S: sensory"
+   ],
+   "remembers": "Distal checks on a limb.",
+   "when": "Before and after splinting or any immobilisation.",
+   "notes": "Also called CMS / CSM (circulation, motor, sensation).",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "SOAP",
+   "kind": "acronym",
+   "expansion": [
+    "S: subjective",
+    "O: objective",
+    "A: assessment",
+    "P: plan"
+   ],
+   "remembers": "Structure of a patient care report narrative.",
+   "when": "Documentation.",
+   "notes": "",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "CHART(E)",
+   "kind": "acronym",
+   "expansion": [
+    "C: chief complaint",
+    "H: history",
+    "A: assessment",
+    "R: Rx (treatment)",
+    "T: transport",
+    "E: exceptions (some versions only)"
+   ],
+   "remembers": "Structure of a patient care report narrative.",
+   "when": "Documentation.",
+   "notes": "R may be 'Rx' or 'treatment'; T may be 'transport' or 'transfer of care'.",
+   "source": "https://www.montgomerycountymd.gov/mcfrs-psta/Resources/Files/ems/emt-class-resources/CHART-documentation.pdf"
+  },
+  {
+   "name": "RPM 30-2-Can Do (START triage)",
+   "kind": "acronym",
+   "expansion": [
+    "R: respirations over 30 = immediate (red)",
+    "P: perfusion: radial pulse absent or capillary refill over 2 s = immediate",
+    "M: mental status: can't follow simple commands = immediate"
+   ],
+   "remembers": "START (Simple Triage And Rapid Treatment) criteria for adults who cannot walk.",
+   "when": "Mass-casualty triage after the walking wounded are sent aside (green).",
+   "notes": "Adults only; JumpSTART for children uses breathing under 15 or over 45 as red. Some systems now use SALT triage instead.",
+   "source": "https://en.wikipedia.org/wiki/RPM-30-2-Can_Do"
+  },
+  {
+   "name": "Pediatric Assessment Triangle and TICLS",
+   "kind": "acronym",
+   "expansion": [
+    "Triangle: appearance, work of breathing, circulation to skin",
+    "TICLS ('tickles', for appearance): T: tone",
+    "I: interactiveness",
+    "C: consolability",
+    "L: look / gaze",
+    "S: speech / cry"
+   ],
+   "remembers": "The from-the-doorway look at a sick child.",
+   "when": "First seconds of any paediatric call.",
+   "notes": "I is sometimes 'interactability'.",
+   "source": "https://www.osmosis.org/answers/ticls-pediatric-assessment-acronym"
+  },
+  {
+   "name": "APGAR",
+   "kind": "acronym",
+   "expansion": [
+    "A: appearance (skin colour)",
+    "P: pulse",
+    "G: grimace (reflex irritability)",
+    "A: activity (muscle tone)",
+    "R: respiration"
+   ],
+   "remembers": "Newborn score at 1 and 5 minutes.",
+   "when": "Childbirth calls.",
+   "notes": "A backronym of Dr Virginia Apgar's name; each item scores 0-2, total 0-10.",
+   "source": "https://en.wikipedia.org/wiki/List_of_medical_mnemonics"
+  },
+  {
+   "name": "SLUDGEM",
+   "kind": "acronym",
+   "expansion": [
+    "S: salivation",
+    "L: lacrimation",
+    "U: urination",
+    "D: defecation",
+    "G: gastrointestinal distress",
+    "E: emesis",
+    "M: miosis"
+   ],
+   "remembers": "Signs of organophosphate / nerve-agent (cholinergic) poisoning.",
+   "when": "Toxicology and hazmat calls.",
+   "notes": "Also SLUDGE (no M). The 'killer B's' (bradycardia, bronchorrhea, bronchospasm) are the deadly signs.",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "DUMBELS",
+   "kind": "acronym",
+   "expansion": [
+    "D: diarrhea",
+    "U: urination",
+    "M: miosis",
+    "B: bradycardia (also bronchospasm, bronchorrhea)",
+    "E: emesis",
+    "L: lacrimation",
+    "S: salivation / sweating (one EMS list: seizures)"
+   ],
+   "remembers": "Same cholinergic toxidrome as SLUDGEM.",
+   "when": "Toxicology.",
+   "notes": "Spelled DUMBELS or DUMBBELLS with differing letters. Pick one version and teach it consistently.",
+   "source": "https://sites.lafayette.edu/lafems/ems-acronyms/"
+  },
+  {
+   "name": "MARCH",
+   "kind": "acronym",
+   "expansion": [
+    "M: massive hemorrhage",
+    "A: airway",
+    "R: respiration",
+    "C: circulation",
+    "H: head injury / hypothermia"
+   ],
+   "remembers": "Trauma priorities with bleeding control before airway.",
+   "when": "Trauma, especially severe bleeding.",
+   "notes": "From Tactical Combat Casualty Care; extended as MARCH PAWS (pain, antibiotics, wounds, splinting).",
+   "source": "https://openoregon.pressbooks.pub/emslabmanual/chapter/trauma-assessment-march/"
+  },
+  {
+   "name": "Rule of nines (adult)",
+   "kind": "picture",
+   "expansion": [
+    "head and neck 9%",
+    "each arm 9%",
+    "front of trunk 18%",
+    "back of trunk 18%",
+    "each leg 18%",
+    "genitals 1%"
+   ],
+   "remembers": "Estimating burned body surface area.",
+   "when": "Burn calls.",
+   "notes": "Children have a bigger head share (paediatric rule or Lund-Browder). Rule of palms: the patient's palm with fingers is about 1%. Source URL given from prior knowledge and not re-opened this session (web quota ran out); check before printing.",
+   "source": "https://en.wikipedia.org/wiki/Wallace_rule_of_nines"
+  },
+  {
+   "name": "GCS maximums: 4 eyes, Jackson 5, V6 engine",
+   "kind": "picture",
+   "expansion": [
+    "Eyes: 4 points",
+    "Verbal: 5 points",
+    "Motor: 6 points",
+    "Total 3-15"
+   ],
+   "remembers": "The maximum score of each Glasgow Coma Scale part.",
+   "when": "Neurologic assessment of head injury.",
+   "notes": "Informal: 'four eyes' and 'Jackson 5' appear on flashcards and a student forum; 'V6 engine' only on the forum. GCS is scored per part; its authors advise reporting the three parts, not only the total.",
+   "source": "https://forums.studentdoctor.net/threads/any-mnemonics-for-glagow-coma-scale.643384/"
+  },
+  {
+   "name": "Rights of medication administration",
+   "kind": "acronym",
+   "expansion": [
+    "right patient",
+    "right medication",
+    "right dose",
+    "right route",
+    "right time",
+    "right documentation"
+   ],
+   "remembers": "Checks before giving any drug.",
+   "when": "Every medication an EMT gives (oxygen, oral glucose, aspirin, epinephrine auto-injector, naloxone).",
+   "notes": "Lafayette EMS lists six: person, drug, dose, time, route, documentation. Maine EMS uses a five-rights skill sheet; lists elsewhere run to ten.",
+   "source": "https://sites.lafayette.edu/lafems/medications/"
+  },
+  {
+   "name": "MONA (outdated)",
+   "kind": "acronym",
+   "expansion": [
+    "M: morphine",
+    "O: oxygen",
+    "N: nitroglycerin",
+    "A: aspirin"
+   ],
+   "remembers": "Old chest-pain treatment list.",
+   "when": "Teach only as a warning.",
+   "notes": "Discouraged: AHA gives oxygen in ACS only for breathlessness, hypoxemia (SpO2 under 90-94% depending on guideline), heart failure or shock; morphine has been linked to worse outcomes; aspirin and nitro follow protocol. Do not teach MONA as a rule.",
+   "source": "https://www.ems1.com/cardiac-care/articles/say-bon-voyage-to-mona-for-treating-acs-9whbIrZTpHPDxjd4/"
+  },
+  {
+   "name": "RICE",
+   "kind": "acronym",
+   "expansion": [
+    "R: rest",
+    "I: ice",
+    "C: compression",
+    "E: elevation"
+   ],
+   "remembers": "Care for a soft-tissue injury.",
+   "when": "Sprains and strains.",
+   "notes": "Still in first-aid courses; some sports-medicine sources now question ice and prefer newer schemes. Follow the course text.",
+   "source": "https://en.wikipedia.org/wiki/List_of_medical_mnemonics"
+  }
+ ]
+}

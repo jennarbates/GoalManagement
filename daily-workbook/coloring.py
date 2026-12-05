@@ -380,6 +380,8 @@ EXTRA_CSS = f"""
   .kg-try {{ border:2px dashed #F4C87A; border-radius:14px; background:#FFFBEA; padding:6px 12px 4px; margin:8px 0 2px; }}
   .kg-try-head {{ display:flex; align-items:center; gap:6px; font-weight:800; font-size:13px; }}
   .kg-try-q {{ font-size:13.5px; margin:3px 0 2px; }}
+  .kg-act {{ margin:8px 0 2px; text-align:center; break-inside:avoid; }}
+  .kg-act svg {{ max-width:100%; }}
   .kg-pair {{ display:flex; gap:12px; align-items:flex-start; }}
   .kg-left {{ flex:1; min-width:0; }}
   .kg-right {{ flex:0 0 46%; }}
