@@ -92,21 +92,54 @@ specs = {
         "tall": {"a": [240, 60], "b": [140, 180], "c": [340, 180], "d": [140, 300], "e": [340, 300], "f": [240, 420]}},
 }
 
-LAYERS_A = {"a": {"color": "yellow", "tag": "L0"}, "b": {"color": "pink", "tag": "L1"}, "c": {"color": "pink", "tag": "L1"},
-            "d": {"color": "blue", "tag": "L2"}, "e": {"color": "teal", "tag": "L3"}}
-BEE_LAYERS = {"a": {"color": "yellow", "tag": "L0"}, "b": {"color": "pink", "tag": "L1"}, "c": {"color": "pink", "tag": "L1"},
-              "d": {"color": "blue", "tag": "L2"}, "e": {"color": "blue", "tag": "L2"}, "f": {"color": "teal", "tag": "L3"}}
+LAYERS_A = {n: {"color": "teal", "tag": t} for n, t in zip("abcde", ["L0", "L1", "L1", "L2", "L3"])}
+BEE_LAYERS = {n: {"color": "teal", "tag": t} for n, t in zip("abcdef", ["L0", "L1", "L1", "L2", "L2", "L3"])}
+
+
+# Node colours, the same in every video (ANIMATION_GUIDE.md): not seen (white), waiting in the queue or on the
+# stack, the node being checked now, and done.
+WAIT, NOW, DONE = "yellow", "coral", "teal"
+KEY = [["white", "not seen yet"], ["yellow", "waiting (queue or stack)"], ["coral", "being checked now"],
+       ["teal", "done"]]
+
+
+def Q(vals, x, y, **kw):
+    """A queue drawn the textbook way (structures.py): front at the left, back at the right."""
+    d = {"queue": list(vals), "x": x, "y": y}
+    d.update(kw)
+    return d
+
+
+def S(vals, x, y, **kw):
+    """A stack drawn the textbook way: a column on a fixed bottom, top pointer, push and pop."""
+    d = {"stack": list(vals), "x": x, "y": y}
+    d.update(kw)
+    return d
+
+
+def qs(vals, *steps, **kw):
+    """Set a queue's contents; steps (if given) are its states one operation at a time, ending at vals."""
+    d = {"queue": list(vals), "seq": [list(s) for s in steps] + [list(vals)] if steps else None, "gap": kw.pop("gap", None)}
+    d.update(kw)
+    return d
+
+
+def ss(vals, *steps, **kw):
+    d = {"stack": list(vals), "seq": [list(s) for s in steps] + [list(vals)] if steps else None}
+    d.update(kw)
+    return d
 
 beats = []
 B = beats.append
 
 # ------------------------------------------------------------------ opening
-B({"type": "talk", "backdrop": "park", "ribbon": "BFS and DFS, by hand", "behind": {"spec": "frog_graph"},
+
+B({"type": "talk", "backdrop": "park", "ribbon": "Searching a graph, by hand", "behind": {"spec": "frog_graph"},
    "guys": [{"guy": "bunny", "pose": "stand"}, {"guy": "snail", "pose": "stand"},
             {"guy": "frog", "pose": "wave", "face": "excited"},
             {"guy": "bee", "pose": "stand"}, {"guy": "cat", "pose": "stand"}],
    "lines": [
-       L("frog", "Hi, everybody! I'm Frog. Today we learn two ways to walk all over a graph: BFS and DFS."),
+       L("frog", "Hi, everybody! I'm Frog. Today we learn two ways to search a graph, by hand."),
        L("bunny", "I'm going to be super fast at both!", pose="jump", face={"bunny": "excited"}),
        L("snail", "I'm going to be slow at both.", face={"snail": "sleepy", "bunny": "happy"}, pose={"bunny": "stand"}),
        L("frog", "That's fine. One step at a time. So, what even is a graph?", pose="point", face={"snail": "happy"}),
@@ -244,12 +277,14 @@ B({"type": "talk", "backdrop": "classroom", "behind": {"spec": "frog_graph", "se
    ]})
 
 # ------------------------------------------------------------------ 5 BFS ripples
-B({"type": "scene", "section": "BFS: ripples in a pond", "spec": "frog_graph",
+B({"type": "scene", "section": "BFS: breadth-first search", "spec": "frog_graph",
    "vset": {"r0": {"radii": [42], "squash": 1.0}, "r1": {"radii": [42, 158], "squash": 1.0},
             "r2": {"radii": [42, 158, 262], "squash": 1.0}, "r3": {"radii": [42, 158, 262, 376], "squash": 1.0},
-            "bfs": {"x": 230, "y": -10}, "plop": {"x": 300, "y": 40}, "rl": {"x": 120, "y": 300}},
+            "bfs": {"x": 230, "y": -10}, "wide": {"x": 230, "y": -10}, "plop": {"x": 300, "y": 40},
+            "rl": {"x": 120, "y": 300}},
    "add": [guy("sun", 62, 230, 84, pose="hold_up", hold="megaphone", face="excited"),
            text("BFS = breadth-first search", 330, 24, size=13, id="bfs"),
+           text("breadth = width: search wide first", 330, 24, size=13, id="wide"),
            text("plop!", 150, 96, size=13, id="plop"),
            {"id": "r0", "ripple": [150, 142], "radii": [42], "squash": 0.45},
            {"id": "r1", "ripple": [150, 142], "radii": [42, 150], "squash": 0.45},
@@ -259,92 +294,143 @@ B({"type": "scene", "section": "BFS: ripples in a pond", "spec": "frog_graph",
            guy("bee", 322, 236, 44, pose="jump", face="excited"),
            guy("ladybug", 448, 206, 44, pose="jump", face="excited"),
            guy("bird", 566, 208, 44, pose="jump", face="excited", facing="left"),
-           text("ring = layer", 470, 24, size=13, id="rl")],
-   "hidden": ["bfs", "plop", "r0", "r1", "r2", "r3", "frog", "bee", "ladybug", "bird", "rl"],
+           text("layer = one ring", 470, 24, size=13, id="rl")],
+   "hidden": ["bfs", "wide", "plop", "r0", "r1", "r2", "r3", "frog", "bee", "ladybug", "bird", "rl"],
    "lines": [
        L("sun", "Hello! I'm Sun, and I'm loud!", pose={"sun": "cheer"}),
-       L("sun", "This is BFS: breadth-first search.", show=["bfs"], pose={"sun": "hold_up"}),
-       L("sun", "It starts at one node. Today, that's a.", set={"a": {"color": "yellow"}}),
+       L("sun", "Our first search is called breadth-first search. Its short name is BFS.", show=["bfs"],
+         pose={"sun": "hold_up"}),
+       L("sun", "Breadth means width. We search wide first: the whole ring of neighbours, before going any further out.",
+         hide=["bfs"], show=["wide", "r1"]),
+       L("sun", "It starts at one node. Today, that's a.", hide=["wide", "r1"], show=["bfs"]),
        L("sun", "Drop a pebble on a. Plop!", show=["plop", "r0"], face={"sun": "laughing"}),
-       L("sun", "That's ring zero. Layer zero.", hide=["plop"], set={"a": {"tag": "L0"}}, face={"sun": "excited"}),
+       L("sun", "That's ring zero. A layer is all the nodes in one ring, so a is in layer zero.", hide=["plop"],
+         show=["rl"], set={"a": {"color": "teal", "tag": "L0"}}, face={"sun": "excited"}),
        L("sun", "Now the ripple spreads.", hide=["r0"], show=["r1"]),
-       L("sun", "It reaches b...", set={"b": {"color": "pink", "tag": "L1"}}, show=["frog"]),
-       L("sun", "...and c. That's layer one!", set={"c": {"color": "pink", "tag": "L1"}}, show=["bee"]),
+       L("sun", "It reaches b...", set={"b": {"color": "teal", "tag": "L1"}}, show=["frog"]),
+       L("sun", "...and c. That's layer one!", set={"c": {"color": "teal", "tag": "L1"}}, show=["bee"]),
        L("frog", "Hop! I'm in layer one!", set={"frog": {"effects": ["sparkles"]}}),
        L("sun", "Next ring. Only new nodes count.", hide=["r1"], show=["r2"], set={"frog": {"effects": []}}),
        L("sun", "From b: nothing new.", set=hl("a-b", "b-c"), face={"sun": "thinking"}),
        L("sun", "From c: d is new. Layer two!", show=["ladybug"],
-         set=merge(unhl("a-b", "b-c"), hl("c-d"), {"d": {"color": "blue", "tag": "L2"}}), face={"sun": "excited"}),
+         set=merge(unhl("a-b", "b-c"), hl("c-d"), {"d": {"color": "teal", "tag": "L2"}}), face={"sun": "excited"}),
        L("sun", "Ring three reaches e. Layer three!", hide=["r2"], show=["r3", "bird"],
          set=merge(unhl("c-d"), hl("d-e"), {"e": {"color": "teal", "tag": "L3"}})),
        L("bird", "Tweet! Last one!", set={"bird": {"effects": ["notes"]}}),
-       L("sun", "Rings are layers. One whole ring, then the next.", show=["rl"], set=unhl("d-e"), pose={"sun": "point"}),
+       L("sun", "Rings are layers. One whole ring, then the next.", set=unhl("d-e"), pose={"sun": "point"}),
    ]})
-# ------------------------------------------------------------------ 6 BFS by hand
-QL, LL = 470, 470
-B({"type": "scene", "section": "BFS by hand, the careful way", "spec": {"w": 600, "h": 240, "backdrop": "classroom",
-   "tall": {"a": [200, 50], "b": [110, 150], "c": [290, 150], "d": [290, 250], "e": [290, 350]}, "items": [
-    node("a", 110, 125, 22), node("b", 190, 62, 22), node("c", 190, 188, 22),
-    node("d", 290, 125, 22), node("e", 390, 125, 22),
-    edge("a", "b"), edge("a", "c"), edge("b", "c"), edge("c", "d"), edge("d", "e"),
-    row([], QL, 36, label="queue", id="q", color="yellow"),
-    row([], LL, 88, label="L0", id="L0"), row([], LL, 126, label="L1", id="L1"),
-    row([], LL, 164, label="L2", id="L2"), row([], LL, 202, label="L3", id="L3"),
-    guy("bee", 40, 232, 64, pose="hold_up", hold="clipboard", face="happy")]},
-   "hidden": ["q", "L0", "L1", "L2", "L3"],
+# the queue, before BFS uses one
+QX, QY, QW = 112, 80, 72
+B({"type": "scene", "section": "A queue: first in, first out", "host": {"guy": "bee", "pose": "point"},
+   "spec": {"w": 600, "h": 300, "backdrop": "street", "items": [
+    {"text": "SHOP", "x": 52, "y": 170, "style": "sign", "size": 18, "post": 44, "id": "shop"},
+    Q([], QX, QY, cw=QW, cell=36, slots=4, size=15, id="q"),
+    guy("cat", 392, 262, 58, face="happy", facing="left"),
+    guy("bunny", 438, 262, 58, face="happy", facing="left"),
+    guy("frog", 484, 262, 58, face="happy", facing="left"),
+    guy("snail", 530, 262, 58, face="sleepy", facing="left"),
+    text("first in, first out", 300, 160, size=15, id="fifo")]},
+   "hidden": ["q", "fifo"],
    "lines": [
-       L("bee", "Buzz! I'm Bee. BFS by hand needs two lists."),
-       L("bee", "A queue of nodes waiting their turn...", show=["q"], pose={"bee": "point"}),
-       L("bee", "...and the layers.", show=["L0", "L1", "L2", "L3"]),
-       L("bee", "Start at a. Put it in the queue, and in layer zero.",
-         set={"a": {"color": "yellow"}, "q": rowset(["a"], QL), "L0": rowset(["a"], LL)}),
-       L("bee", "Now, take a out of the queue.", set={"a": {"tag": "scan"}, "q": rowset([], QL)}),
-       L("bee", "Check its neighbours in alphabet order, one at a time. First, b.", set=hl("a-b")),
-       L("bee", "b is new! Into the queue, and into layer one.",
-         set={"b": {"color": "pink"}, "q": rowset(["b"], QL, highlight=[0]), "L1": rowset(["b"], LL, highlight=[0])},
+       L("bee", "Buzz! I'm Bee. BFS keeps the nodes it still has to check in a queue. A queue is a line, like the line at a shop.",
+         show=["q"]),
+       L("bee", "Joining the back of the line is called enqueue. Cat enqueues first.",
+         set={"cat": {"x": 148}, "q": qs(["Cat"])}),
+       L("bee", "Cat is the front of the line, at the counter. Then Bunny enqueues, at the back.",
+         set={"bunny": {"x": 206}, "q": qs(["Cat", "Bunny"])}),
+       L("bee", "Then Frog enqueues.", set={"frog": {"x": 264}, "q": qs(["Cat", "Bunny", "Frog"])}),
+       L("snail", "And I enqueue at the back. As usual.",
+         set={"snail": {"x": 322}, "q": qs(["Cat", "Bunny", "Frog", "Snail"])}),
+       L("bee", "Leaving from the front is called dequeue. Cat is at the front, so Cat dequeues first.",
+         set={"cat": {"x": 70, "face": "excited"}, "q": qs(["Bunny", "Frog", "Snail"], gap=1)}),
+       L("bee", "Everyone shuffles forward. Bunny is the new front.", hide=["cat"],
+         set={"bunny": {"x": 148}, "frog": {"x": 206}, "snail": {"x": 264}, "q": qs(["Bunny", "Frog", "Snail"])}),
+       L("bee", "First in, first out. Cat came in first, so Cat went out first. Snail came in last, so she'll go out last.",
+         show=["fifo"], set={"snail": {"face": "sad"}}),
+       L("bee", "That's why BFS finishes a whole ring before the next: the nodes found first are checked first.",
          face={"bee": "excited"}),
-       L("bee", "Next, c. New too!",
-         set=merge(hl("a-c"), {"c": {"color": "pink"}, "q": rowset(["b", "c"], QL, highlight=[1]),
-                               "L1": rowset(["b", "c"], LL, highlight=[1])})),
-       L("bee", "a is done. Take out the next one: b.",
-         set=merge(unhl("a-b", "a-c"), {"a": {"tag": None}, "b": {"tag": "scan"}, "q": rowset(["c"], QL),
-                                        "L1": rowset(["b", "c"], LL)}), face={"bee": "happy"}),
-       L("bee", "b's first neighbour is a. Already seen.", set=hl("a-b"), face={"bee": "thinking"}),
-       L("bee", "Then c. Seen too. Nothing new from b.", set=merge(unhl("a-b"), hl("b-c"))),
-       L("bee", "Take out c.", set=merge(unhl("b-c"), {"b": {"tag": None}, "c": {"tag": "scan"}, "q": rowset([], QL)})),
-       L("bee", "a, seen. b, seen.", set=hl("a-c", "b-c")),
-       L("bee", "d... is new! Queue, and layer two.",
-         set=merge(unhl("a-c", "b-c"), hl("c-d"), {"d": {"color": "blue"}, "q": rowset(["d"], QL, highlight=[0]),
-                                                   "L2": rowset(["d"], LL, highlight=[0])}), face={"bee": "excited"}),
-       L("bee", "Take out d.", set=merge(unhl("c-d"), {"c": {"tag": None}, "d": {"tag": "scan"}, "q": rowset([], QL),
-                                                    "L2": rowset(["d"], LL)}), face={"bee": "happy"}),
-       L("bee", "c, seen.", set=hl("c-d")),
-       L("bee", "e... is new! Layer three.",
-         set=merge(unhl("c-d"), hl("d-e"), {"e": {"color": "teal"}, "q": rowset(["e"], QL, highlight=[0]),
-                                           "L3": rowset(["e"], LL, highlight=[0])}), face={"bee": "excited"}),
-       L("bee", "Take out e.", set=merge(unhl("d-e"), {"d": {"tag": None}, "e": {"tag": "scan"}, "q": rowset([], QL),
-                                                    "L3": rowset(["e"], LL)}), face={"bee": "happy"}),
-       L("bee", "Its only neighbour, d, is seen.", set=hl("d-e"), face={"bee": "thinking"}),
-       L("bee", "The queue is empty, so we're done!", set=merge(unhl("d-e"), {"e": {"tag": None}}),
-         face={"bee": "proud"}, pose={"bee": "cheer"}),
    ]})
-B({"type": "scene", "spec": "bee_graph", "set": {"a": {"color": "yellow"}},
+
+# ------------------------------------------------------------------ 6 BFS by hand
+BQX, BQY = 470, 50
+TX, TY = 430, 122
+B({"type": "scene", "section": "BFS by hand, with a queue", "spec": {"w": 760, "h": 350, "backdrop": "classroom",
+   "tall": {"a": [110, 60], "b": [50, 160], "c": [170, 160], "d": [170, 260], "e": [170, 360]}, "items": [
+    node("a", 70, 150, 22), node("b", 160, 80, 22), node("c", 160, 220, 22),
+    node("d", 260, 150, 22), node("e", 360, 150, 22),
+    edge("a", "b"), edge("a", "c"), edge("b", "c"), edge("c", "d"), edge("d", "e"),
+    Q([], BQX, BQY, cw=42, cell=34, slots=4, size=16, id="q"),
+    {"id": "tab", "table": [], "head": ["step", "queue, front to back", "layer"], "x": TX, "y": TY,
+     "colw": [44, 140, 110], "rowh": 22, "size": 13},
+    {"id": "key", "key": KEY, "x": 104, "y": 268, "size": 12},
+    guy("bee", 46, 342, 74, pose="hold_up", hold="clipboard", face="happy")]},
+   "vset": {"q": {"x": 300, "y": 60}, "tab": {"x": 240, "y": 132}, "key": {"x": 250, "y": 300},
+            "bee": {"x": 60, "y": 452}},
+   "hidden": ["q", "tab", "key"],
+   "lines": [
+       L("bee", "Now BFS by hand. I keep a queue, a table of the steps, and a colour for every node.",
+         show=["q", "tab"]),
+       L("bee", "White means not seen yet. Yellow, waiting in the queue. Coral, being checked now. Teal, done.",
+         show=["key"]),
+       L("bee", "Start at a. Enqueue a, and write it in layer zero.",
+         set={"a": {"color": WAIT}, "q": qs(["a"]), "tab": {"table": [["0", "a", "a: 0"]]}}),
+       L("bee", "Dequeue the front: a. Now we check its neighbours.",
+         set={"a": {"color": NOW}, "q": qs([])}, pose={"bee": "point"}),
+       L("bee", "In alphabet order. First, b. b is new, so enqueue it at the back. Layer one.",
+         set=merge(hl("a-b"), {"b": {"color": WAIT}, "q": qs(["b"]),
+                               "tab": {"table": [["0", "a", "a: 0"], ["1", "b", "b: 1"]]}}), face={"bee": "excited"}),
+       L("bee", "Next, c. New too! Enqueue it behind b.",
+         set=merge(hl("a-c"), {"c": {"color": WAIT}, "q": qs(["b", "c"]),
+                               "tab": {"table": [["0", "a", "a: 0"], ["1", "b, c", "b: 1, c: 1"]]}})),
+       L("bee", "a is done. Dequeue the front: b.",
+         set=merge(unhl("a-b", "a-c"), {"a": {"color": DONE}, "b": {"color": NOW}, "q": qs(["c"])}), face={"bee": "happy"}),
+       L("bee", "b's neighbours are a and c. Both already seen. Nothing to enqueue.",
+         set=merge(hl("a-b", "b-c"), {"tab": {"table": [["0", "a", "a: 0"], ["1", "b, c", "b: 1, c: 1"], ["2", "c", "-"]]}}),
+         face={"bee": "thinking"}),
+       L("bee", "b is done. Dequeue c.",
+         set=merge(unhl("a-b", "b-c"), {"b": {"color": DONE}, "c": {"color": NOW}, "q": qs([])}), face={"bee": "happy"}),
+       L("bee", "a, seen. b, seen. d is new! Enqueue d. Layer two.",
+         set=merge(hl("c-d"), {"d": {"color": WAIT}, "q": qs(["d"]),
+                               "tab": {"table": [["0", "a", "a: 0"], ["1", "b, c", "b: 1, c: 1"], ["2", "c", "-"],
+                                                 ["3", "d", "d: 2"]]}}), face={"bee": "excited"}),
+       L("bee", "c is done. Dequeue d.",
+         set=merge(unhl("c-d"), {"c": {"color": DONE}, "d": {"color": NOW}, "q": qs([])}), face={"bee": "happy"}),
+       L("bee", "c, seen. e is new! Enqueue e. Layer three.",
+         set=merge(hl("d-e"), {"e": {"color": WAIT}, "q": qs(["e"]),
+                               "tab": {"table": [["0", "a", "a: 0"], ["1", "b, c", "b: 1, c: 1"], ["2", "c", "-"],
+                                                 ["3", "d", "d: 2"], ["4", "e", "e: 3"]]}}), face={"bee": "excited"}),
+       L("bee", "d is done. Dequeue e. Its only neighbour, d, is seen.",
+         set=merge(unhl("d-e"), {"d": {"color": DONE}, "e": {"color": NOW}, "q": qs([]),
+                                 "tab": {"table": [["0", "a", "a: 0"], ["1", "b, c", "b: 1, c: 1"], ["2", "c", "-"],
+                                                   ["3", "d", "d: 2"], ["4", "e", "e: 3"], ["5", "empty", "-"]]}}),
+         face={"bee": "thinking"}),
+       L("bee", "e is done, and the queue is empty, so we're finished! Layers: a, then b and c, then d, then e.",
+         set={"e": {"color": DONE}}, face={"bee": "proud"}, pose={"bee": "cheer"}),
+   ]})
+B({"type": "scene", "spec": "bee_graph", "h": 320,
+   "add": [Q([], 200, 266, cw=40, cell=32, slots=4, size=16, id="q")],
    "card": {"text": "This is Bee's graph. Run BFS from a with a queue. Write every layer."},
    "lines": [
-       L("bee", "Your turn, on my bigger graph. Run BFS from a.", countdown=8),
-       L("fish", "Fish here, I'll answer! Take out a. b is new, and c is new. Layer one is b and c.",
+       L("bee", "Your turn, on my bigger graph. Run BFS from a with a queue, and write every layer.", countdown=8),
+       L("fish", "Fish here, I'll answer! Enqueue a. Dequeue a. b and c are new, so enqueue b, then c.",
          card={"kind": "a", "text": "L0 = [a]" + NL + "L1 = [b, c]"},
-         set=merge(hl("a-b", "a-c"), {"a": {"tag": "L0"}, "b": {"color": "pink", "tag": "L1"}, "c": {"color": "pink", "tag": "L1"}})),
-       L("fish", "Take out b. a is seen. d is new.",
-         set=merge(unhl("a-b", "a-c"), hl("b-d"), {"d": {"color": "blue", "tag": "L2"}}),
+         set=merge(hl("a-b", "a-c"), {"a": {"color": DONE, "tag": "L0"}, "b": {"color": WAIT, "tag": "L1"},
+                                      "c": {"color": WAIT, "tag": "L1"}, "q": qs(["b", "c"], ["a"], [], ["b"])})),
+       L("fish", "Dequeue b. a is seen. d is new: enqueue d.",
+         set=merge(unhl("a-b", "a-c"), hl("b-d"), {"b": {"color": DONE}, "d": {"color": WAIT, "tag": "L2"},
+                                                   "q": qs(["c", "d"], ["c"])}),
          card={"kind": "a", "text": "L0 = [a]" + NL + "L1 = [b, c]" + NL + "L2 = [d"}),
-       L("fish", "Take out c. a and d are seen. e is new. Layer two is d and e.",
-         set=merge(unhl("b-d"), hl("c-d", "c-e"), {"e": {"color": "blue", "tag": "L2"}}),
+       L("fish", "Dequeue c. a and d are seen. e is new: enqueue e. Layer two is d and e.",
+         set=merge(unhl("b-d"), hl("c-d", "c-e"), {"c": {"color": DONE}, "e": {"color": WAIT, "tag": "L2"},
+                                                   "q": qs(["d", "e"], ["d"])}),
          card={"kind": "a", "text": "L0 = [a]" + NL + "L1 = [b, c]" + NL + "L2 = [d, e]"}),
-       L("fish", "Take out d. f is new. Layer three is f.",
-         set=merge(unhl("c-d", "c-e"), hl("d-f"), {"f": {"color": "teal", "tag": "L3"}}),
+       L("fish", "Dequeue d. f is new: enqueue f. Layer three is f.",
+         set=merge(unhl("c-d", "c-e"), hl("d-f"), {"d": {"color": DONE}, "f": {"color": WAIT, "tag": "L3"},
+                                                   "q": qs(["e", "f"], ["e"])}),
          card={"kind": "a", "text": "L0 = [a]" + NL + "L1 = [b, c]" + NL + "L2 = [d, e]" + NL + "L3 = [f]"}),
-       L("fish", "e and f add nothing new. The queue is empty. Blub!", set=unhl("d-f"), face={"fish": "excited"}),
+       L("fish", "Dequeue e, then f. Nothing new. The queue is empty. Blub!",
+         set=merge(unhl("d-f"), {"e": {"color": DONE}, "f": {"color": DONE}, "q": qs([], ["f"])}),
+         face={"fish": "excited"}),
    ]})
 
 # ------------------------------------------------------------------ 7 layer = distance
@@ -361,12 +447,18 @@ B({"type": "scene", "section": "The layer number IS the distance", "spec": "bee_
 # ------------------------------------------------------------------ 8 BFS tree
 B({"type": "scene", "section": "The BFS tree, and the extra edges", "spec": "frog_graph", "set": LAYERS_A,
    "add": [guy("bird", 62, 230, 82, pose="point", face="excited"),
+           text("loop", 205, 140, size=13, id="loop"),
            text("glowing = BFS tree", 420, 28, id="glow")],
+   "hidden": ["loop", "glow"],
    "lines": [
-       L("bird", "Tweet! I'm Bird, and I love trees. In BFS, every node but the start was first found along one edge."),
-       L("bird", "b and c were found from a.", set=hl("a-b", "a-c")),
+       L("bird", "Tweet! I'm Bird, and I love trees. First, a loop, or cycle, is a path that comes back to where it started.",
+         set=hl("a-b", "b-c", "a-c"), show=["loop"]),
+       L("bird", "Like a, then b, then c, and back to a. A tree is a connected graph with no loops at all.",
+         face={"bird": "happy"}),
+       L("bird", "In BFS, every node but the start was first found along one edge. b and c were found from a.",
+         hide=["loop"], set=merge(unhl("b-c"), hl("a-b", "a-c")), face={"bird": "excited"}),
        L("bird", "d from c, and e from d.", set=hl("c-d", "d-e")),
-       L("bird", "Those glowing edges make the BFS tree. Tweet tweet!", show=["glow"], face={"bird": "laughing"}),
+       L("bird", "Those glowing edges make the BFS tree. No loops! Tweet tweet!", show=["glow"], face={"bird": "laughing"}),
        L("bird", "Any other edge is a non-tree edge. Here, that's just b to c.",
          set={"b-c": {"as": "rope", "dashed": True, "label": "extra"}}, face={"bird": "excited"}),
        L("bird", "b is in layer one, and so is c. Same layer."),
@@ -374,8 +466,8 @@ B({"type": "scene", "section": "The BFS tree, and the extra edges", "spec": "fro
    ]})
 B({"type": "scene", "section": "Why can't an extra edge skip a layer?", "spec": {"w": 600, "h": 240, "backdrop": "classroom", "items": [
     text("L0", 180, 30), text("L1", 290, 30), text("L2", 400, 30), text("L3", 510, 30),
-    node("s", 180, 110, 22, color="yellow"), node("u", 290, 110, 22, color="pink"),
-    node("v", 345, 195, 22, color="gray"),
+    node("s", 180, 110, 22, color=DONE), node("u", 290, 110, 22, color=NOW),
+    node("v", 345, 195, 22),
     edge("s", "u"), edge("u", "v"),
     guy("frog", 66, 232, 76, pose="think", face="thinking"),
     {"text": "X", "x": 510, "y": 114, "style": "big", "size": 46, "color": "red", "id": "X"}]},
@@ -383,34 +475,33 @@ B({"type": "scene", "section": "Why can't an extra edge skip a layer?", "spec": 
        L("frog", "Why can't it skip? Say u is in layer one, and v is u's neighbour. Where can v be?",
          show=["v", "u-v"], after=1.5),
        L("frog", "Scanning layer one looks at all of u's neighbours. So if v is still new, it goes into layer two.",
-         set=merge({"v": {"x": 400, "y": 110, "color": "blue"}}, hl("u-v")), face={"frog": "excited"},
+         set=merge({"v": {"x": 400, "y": 110, "color": WAIT}}, hl("u-v")), face={"frog": "excited"},
          pose={"frog": "point"}),
        L("frog", "If v was found earlier, it's in layer zero or one. So, layer two at the latest.",
-         set=merge(unhl("u-v"), {"v": {"x": 290, "y": 195, "color": "pink", "tag": "seen"}})),
+         set=merge(unhl("u-v"), {"v": {"x": 290, "y": 195, "color": DONE, "tag": "seen"}})),
        L("frog", "Layer three? Impossible. v was already written down.",
-         set={"v": {"x": 510, "y": 110, "color": "gray", "tag": None}, "u-v": {"highlight": None, "dashed": True}},
+         set={"v": {"x": 510, "y": 110, "color": "white", "tag": None}, "u-v": {"highlight": None, "dashed": True}},
          show=["X"], face={"frog": "determined"}),
    ]})
 B({"type": "talk", "backdrop": "pond", "behind": {"spec": "frog_graph", "set": LAYERS_A},
    "guys": [{"guy": "sun"}, {"guy": "bee"}, {"guy": "fish"}, {"guy": "bird"}],
    "lines": [
-       L("sun", "BFS recap! Spread out from s in rings!", pose="cheer",
+       L("sun", "Breadth-first search recap! Spread out from the start in rings!", pose="cheer",
          pic={"spec": {"w": 300, "h": 170, "items": [{"ripple": [150, 90], "radii": [30, 75, 125], "squash": 0.5},
-              node("s", 150, 90, 18, color="yellow")]}}),
-       L("bee", "Use a queue, and write down only new nodes.",
-         pic={"spec": {"w": 300, "h": 170, "items": [row(["b", "c", "d"], 90, 60, cell=40, label="queue"),
-              text("new only!", 150, 130, size=18)]}}),
+              node("a", 150, 90, 18, color=DONE)]}}),
+       L("bee", "Use a queue: enqueue new nodes at the back, dequeue from the front.",
+         pic={"spec": {"w": 300, "h": 170, "items": [Q(["b", "c", "d"], 80, 82, cw=40, cell=34, slots=3, size=16)]}}),
        L("fish", "The layer number is the distance.",
-         pic={"spec": {"w": 300, "h": 170, "items": [node("a", 40, 95, 18, color="yellow", tag="L0"), node("b", 115, 95, 18, color="pink", tag="L1"),
-              node("d", 190, 95, 18, color="blue", tag="L2"), node("e", 265, 95, 18, color="teal", tag="L3"),
+         pic={"spec": {"w": 300, "h": 170, "items": [node("a", 40, 95, 18, color=DONE, tag="L0"), node("b", 115, 95, 18, color=DONE, tag="L1"),
+              node("d", 190, 95, 18, color=DONE, tag="L2"), node("e", 265, 95, 18, color=DONE, tag="L3"),
               edge("a", "b"), edge("b", "d"), edge("d", "e")]}}),
        L("bird", "And extra edges never skip a layer. Tweet!", pose="cheer",
-         pic={"spec": {"w": 300, "h": 170, "items": [node("b", 80, 60, 20, color="pink", tag="L1"), node("c", 220, 60, 20, color="pink", tag="L1"),
-              node("d", 150, 135, 20, color="blue", tag="L2"), edge("b", "d"), edge("c", "d"), edge("b", "c", dashed=True)]}}),
+         pic={"spec": {"w": 300, "h": 170, "items": [node("b", 80, 60, 20, color=DONE, tag="L1"), node("c", 220, 60, 20, color=DONE, tag="L1"),
+              node("d", 150, 135, 20, color=DONE, tag="L2"), edge("b", "d"), edge("c", "d"), edge("b", "c", dashed=True)]}}),
    ]})
 
 # ------------------------------------------------------------------ 9 DFS cave
-CAVE = {"w": 600, "h": 240, "backdrop": "cave",
+CAVE = {"w": 760, "h": 240, "backdrop": "cave",
         "tall": {"s": [220, 50], "q": [220, 190], "p": [90, 310], "r": [350, 310]}, "items": [
     node("p", 120, 190, 20, as_="stone"), node("q", 280, 190, 20, as_="stone"), node("r", 440, 190, 20, as_="stone"),
     node("s", 280, 80, 20, as_="stone"),
@@ -420,51 +511,97 @@ CAVE = {"w": 600, "h": 240, "backdrop": "cave",
     {"id": "t2", "trail": [[310, 222], [415, 222]], "step": 13},
     {"id": "t3", "trail": [[296, 165], [296, 105]], "step": 13},
     {"id": "back", "arrow": [[420, 232], [320, 232]], "color": "coral", "width": 4},
-    text("dead end", 520, 120, style="sign", size=12, post=34, id="dead")]}
-B({"type": "scene", "section": "DFS: exploring a cave", "spec": CAVE,
-   "vset": {"back": {"arrow": [[332, 300], [242, 212]]}},
+    text("dead end", 510, 120, style="sign", size=12, post=34, id="dead"),
+    S([], 628, 226, cell=34, cw=62, slots=3, size=17, id="st"),
+    text("DFS = depth-first search", 380, 24, size=14, id="dfs"),
+    text("depth = how deep: go deep first", 380, 24, size=14, id="deep")]}
+B({"type": "scene", "section": "DFS: depth-first search", "spec": CAVE,
+   "vset": {"dfs": {"x": 260, "y": -20}, "deep": {"x": 260, "y": -20}},
+   "hidden": ["st", "dfs", "deep", "t1", "t2", "t3", "back", "dead"],
    "lines": [
-       L("ladybug", "Um... hi. I'm Ladybug. DFS, depth-first search, is like exploring a dark cave. Always go deeper."),
-       L("ladybug", "I start at p. Its first unvisited neighbour is q. So, to q.",
-         set={"p": {"color": "yellow"}, "q": {"color": "yellow"}, "lb": {"x": 320, "face": "determined"}},
+       L("ladybug", "Um... hi. I'm Ladybug. Our second search is called depth-first search. Its short name is DFS.",
+         show=["dfs"]),
+       L("ladybug", "Depth means how deep. We go as deep as we can down one path, before backing up. Like exploring a dark cave.",
+         hide=["dfs"], show=["deep"]),
+   ]})
+SX, SY = 280, 262
+B({"type": "scene", "section": "A stack: last in, first out", "host": {"guy": "ladybug", "pose": "point"},
+   "spec": {"w": 560, "h": 300, "backdrop": "kitchen", "items": [
+    S([], SX, SY, cell=40, cw=92, slots=4, size=20, id="st", label="stack", **{"as": "plates"}),
+    text("last in, first out", 460, 200, size=15, id="lifo")]},
+   "hidden": ["lifo"], "vset": {"st": {"x": 360}, "lifo": {"x": 360, "y": 290}},
+   "lines": [
+       L("ladybug", "To back up the right way, DFS keeps its path in a stack. Um, a stack is like a pile of plates."),
+       L("ladybug", "Putting a plate on top is called push. Push a.", set={"st": ss(["a"])}),
+       L("ladybug", "Push b. It goes on top of a.", set={"st": ss(["a", "b"])}),
+       L("ladybug", "Push c. The top is always the newest plate.", set={"st": ss(["a", "b", "c"])}, face={"ladybug": "excited"}),
+       L("ladybug", "Taking the top plate off is called pop. Pop: off comes c.", set={"st": ss(["a", "b"])},
+         face={"ladybug": "happy"}),
+       L("ladybug", "Pop again: b. Only the top is ever touched.", set={"st": ss(["a"])}),
+       L("ladybug", "Last in, first out. c went in last, so c came out first.", show=["lifo"]),
+       L("ladybug", "That's how DFS backs up: pop the stack, and you're back one step.", face={"ladybug": "excited"}),
+   ]})
+B({"type": "scene", "section": "DFS in a cave, with a stack", "spec": CAVE, "build": False,
+   "vset": {"back": {"arrow": [[332, 300], [242, 212]]}, "st": {"x": 480, "y": 340}},
+   "hidden": ["t1", "t2", "t3", "back", "dead", "dfs", "deep"],
+   "lines": [
+       L("ladybug", "I start at p. Push p on the stack.",
+         set={"p": {"color": NOW}, "st": ss(["p"])}),
+       L("ladybug", "p's first unvisited neighbour is q. Go into q, and push it.",
+         set={"p": {"color": WAIT}, "q": {"color": NOW}, "lb": {"x": 320, "face": "determined"}, "st": ss(["p", "q"])},
          show=["t1"]),
-       L("ladybug", "q's neighbours are p, r, s. p is visited. r is new. Deeper!",
-         set={"r": {"color": "yellow"}, "lb": {"x": 480}}, show=["t2"]),
+       L("ladybug", "q's neighbours are p, r, s. p is visited. r is new. Deeper! Push r.",
+         set={"q": {"color": WAIT}, "r": {"color": NOW}, "lb": {"x": 480}, "st": ss(["p", "q", "r"])}, show=["t2"]),
        L("ladybug", "Uh oh. r has nothing new. Dead end.", show=["dead"],
          set={"lb": {"pose": "stand", "face": "worried", "effects": ["sweat"]}}),
-       L("ladybug", "Stuck? Back up one step, to q, and try q's next way.", show=["back"],
-         set={"lb": {"x": 330, "facing": "left", "pose": "walk", "face": "happy", "effects": []}}),
-       L("ladybug", "That's s. Ooh, sparkly.", hide=["back"], show=["t3"],
-         set={"s": {"color": "yellow"}, "lb": {"x": 318, "y": 96, "facing": "right", "pose": "walk", "face": "excited", "effects": ["sparkles"]}}),
+       L("ladybug", "Stuck? Pop r off the stack. Now q is on top, so we're back at q.", show=["back"],
+         set={"r": {"color": DONE}, "q": {"color": NOW}, "st": ss(["p", "q"]),
+              "lb": {"x": 330, "facing": "left", "pose": "walk", "face": "happy", "effects": []}}),
+       L("ladybug", "q's next way is s. Push s. Ooh, sparkly.", hide=["back"], show=["t3"],
+         set={"q": {"color": WAIT}, "s": {"color": NOW}, "st": ss(["p", "q", "s"]),
+              "lb": {"x": 318, "y": 96, "facing": "right", "pose": "walk", "face": "excited", "effects": ["sparkles"]}}),
    ]})
 # ------------------------------------------------------------------ 10 DFS on Bee's graph
-B({"type": "scene", "section": "DFS on Bee's graph", "spec": "bee_graph", "backdrop": "cave",
+B({"type": "scene", "section": "DFS on Bee's graph", "spec": "bee_graph", "backdrop": "cave", "w": 720,
    "add": [guy("mushroom", 58, 232, 80, pose="hold_up", hold="rope", face="calm"),
-           text("a: b, c", 560, 40, style="board", size=14, width=120, id="nb")],
+           S([], 600, 226, cell=26, cw=54, slots=6, size=15, id="st"),
+           text("rope = stack", 470, 214, size=14, id="rs")],
+   "hidden": ["rs"],
+   "vset": {"st": {"x": 500, "y": 440}, "rs": {"x": 300, "y": 480}, "mushroom": {"x": 60, "y": 470}},
    "lines": [
-       L("mushroom", "Hello. I'm Mushroom. I hold the rope, so we can always climb back. Now, DFS on Bee's graph."),
-       L("mushroom", "At a, the neighbours are b, c. Go to b.", show=["nb"],
-         set={"a": {"color": "yellow"}, "b": {"color": "yellow"}, "a-b": {"as": "rope", "highlight": True}}),
-       L("mushroom", "At b, the neighbours are a and d. Skip the visited one. Go to d.",
-         set={"nb": {"text": "b: a, d"}, "d": {"color": "yellow"}, "b-d": {"as": "rope", "highlight": True}}),
-       L("mushroom", "And now we're at d.", set={"nb": {"text": "d: ?"}}),
+       L("mushroom", "Hello. I'm Mushroom. Now, depth-first search on Bee's graph. Start at a: push a.",
+         set={"a": {"color": NOW}, "st": ss(["a"])}),
+       L("mushroom", "My rope is the stack. Each node we go into is a knot on the rope: a push. Climbing back up is a pop.",
+         show=["rs"]),
+       L("mushroom", "At a, the neighbours are b, c. b is new. Go into b: push b.",
+         set={"a": {"color": WAIT}, "b": {"color": NOW}, "a-b": {"as": "rope", "highlight": True}, "st": ss(["a", "b"])}),
+       L("mushroom", "At b, the neighbours are a and d. Skip the visited one. Go into d: push d.",
+         set={"b": {"color": WAIT}, "d": {"color": NOW}, "b-d": {"as": "rope", "highlight": True}, "st": ss(["a", "b", "d"])}),
+       L("mushroom", "And now we're at d, on top of the stack."),
    ]})
-B({"type": "scene", "spec": "bee_graph", "backdrop": "cave", "build": False,
-   "set": {"a": {"color": "yellow", "tag": "1"}, "b": {"color": "yellow", "tag": "2"}, "d": {"color": "yellow", "tag": "3"},
+B({"type": "scene", "spec": "bee_graph", "backdrop": "cave", "build": False, "w": 720,
+   "add": [S(["a", "b", "d"], 600, 226, cell=26, cw=54, slots=6, size=15, id="st")],
+   "set": {"a": {"color": WAIT, "tag": "1"}, "b": {"color": WAIT, "tag": "2"}, "d": {"color": NOW, "tag": "3"},
            "a-b": {"as": "rope", "highlight": True}, "b-d": {"as": "rope", "highlight": True}},
    "card": {"text": "Finish the DFS from a. Write the order the nodes are visited in."},
    "lines": [
        L("mushroom", "Your turn. Finish the walk. In what order are the nodes visited?", countdown=8),
-       L("mushroom", "At d: b, c, f. b is visited, so go to c.",
+       L("mushroom", "At d: b, c, f. b is visited, so go into c. Push c.",
          card={"kind": "a", "text": "a, b, d, c"},
-         set={"c": {"color": "yellow", "tag": "4"}, "c-d": {"as": "rope", "highlight": True}}),
-       L("mushroom", "At c: a and d are visited. e is new. Go to e.",
+         set={"d": {"color": WAIT}, "c": {"color": NOW, "tag": "4"}, "c-d": {"as": "rope", "highlight": True},
+              "st": ss(["a", "b", "d", "c"])}),
+       L("mushroom", "At c: a and d are visited. e is new. Push e.",
          card={"kind": "a", "text": "a, b, d, c, e"},
-         set={"e": {"color": "yellow", "tag": "5"}, "c-e": {"as": "rope", "highlight": True}}),
-       L("mushroom", "At e: c is visited. f is new. Go to f.",
+         set={"c": {"color": WAIT}, "e": {"color": NOW, "tag": "5"}, "c-e": {"as": "rope", "highlight": True},
+              "st": ss(["a", "b", "d", "c", "e"])}),
+       L("mushroom", "At e: c is visited. f is new. Push f.",
          card={"kind": "a", "text": "a, b, d, c, e, f"},
-         set={"f": {"color": "yellow", "tag": "6"}, "e-f": {"as": "rope", "highlight": True}}),
-       L("mushroom", "At f, nothing is new, so we climb back up the rope to a. The order is a, b, d, c, e, f."),
+         set={"e": {"color": WAIT}, "f": {"color": NOW, "tag": "6"}, "e-f": {"as": "rope", "highlight": True},
+              "st": ss(["a", "b", "d", "c", "e", "f"])}),
+       L("mushroom", "At f, nothing is new. Pop f. Back at e, c, d, b, and a, nothing is new either, so we pop each one, climbing back up the rope.",
+         set={**{n: {"color": DONE} for n in "abcdef"},
+              "st": ss([], ["a", "b", "d", "c", "e"], ["a", "b", "d", "c"], ["a", "b", "d"], ["a", "b"], ["a"])}),
+       L("mushroom", "The stack is empty, so we're done. The order is a, b, d, c, e, f."),
    ]})
 
 # ------------------------------------------------------------------ 11 DFS extra edges
@@ -477,7 +614,8 @@ B({"type": "scene", "section": "DFS extra edges join family", "spec": {"w": 600,
     guy("bird", 120, 230, 84, pose="hold_up", hold="ladder", face="happy")]},
    "lines": [
        L("bird", "Tweet! More trees! The edges DFS stepped along make the DFS tree. Here's Frog's, hanging from a."),
-       L("bird", "a is b's parent, and b is c's parent. So a is c's grandparent.", show=["gp", "gc"]),
+       L("bird", "In a tree hanging from a, the node just above you is your parent. a is b's parent, and b is c's parent.", show=["gp", "gc"]),
+       L("bird", "So a is c's grandparent. Parents, grandparents and so on, all the way up, are your ancestors."),
        L("bird", "Frog's graph has one extra edge, a to c. It joins c to its own grandparent.", show=["ac"]),
        L("bird", "That's the DFS rule: a non-tree edge always joins a node to one of its ancestors. A parent, a grandparent, and so on."),
    ]})
@@ -493,21 +631,20 @@ B({"type": "scene", "spec": {"w": 600, "h": 240, "backdrop": "park", "items": [
        L("bird", "An edge between cousins can never be a DFS non-tree edge. Never!", show=["q-z", "X"]),
    ]})
 B({"type": "talk", "backdrop": "cave", "behind": {"spec": "bee_graph", "set": {
-       "a": {"color": "yellow", "tag": "1"}, "b": {"color": "yellow", "tag": "2"}, "d": {"color": "yellow", "tag": "3"},
-       "c": {"color": "yellow", "tag": "4"}, "e": {"color": "yellow", "tag": "5"}, "f": {"color": "yellow", "tag": "6"},
+       "a": {"color": DONE, "tag": "1"}, "b": {"color": DONE, "tag": "2"}, "d": {"color": DONE, "tag": "3"},
+       "c": {"color": DONE, "tag": "4"}, "e": {"color": DONE, "tag": "5"}, "f": {"color": DONE, "tag": "6"},
        "a-b": {"as": "rope", "highlight": True}, "b-d": {"as": "rope", "highlight": True}, "c-d": {"as": "rope", "highlight": True},
        "c-e": {"as": "rope", "highlight": True}, "e-f": {"as": "rope", "highlight": True}}},
    "guys": [{"guy": "ladybug"}, {"guy": "mushroom"}, {"guy": "bird"}],
    "lines": [
-       L("ladybug", "DFS recap! Always go deeper, to the first unvisited neighbour.",
-         pic={"spec": {"w": 300, "h": 170, "items": [node("p", 50, 40, 18, color="yellow", as_="stone"), node("q", 130, 85, 18, color="yellow", as_="stone"),
-              node("r", 210, 130, 18, color="yellow", as_="stone"), edge("p", "q", "rope", highlight=True), edge("q", "r", "rope", highlight=True),
+       L("ladybug", "Depth-first search recap! Always go deeper, to the first unvisited neighbour, and push it.",
+         pic={"spec": {"w": 300, "h": 170, "items": [node("p", 50, 40, 18, color=WAIT, as_="stone"), node("q", 130, 85, 18, color=WAIT, as_="stone"),
+              node("r", 210, 130, 18, color=NOW, as_="stone"), edge("p", "q", "rope", highlight=True), edge("q", "r", "rope", highlight=True),
               {"arrow": [[250, 60], [262, 135]], "color": "coral"}]}}),
-       L("mushroom", "Stuck? Back up one step, and use a stack to remember the way.",
-         pic={"spec": {"w": 300, "h": 170, "items": [{"row": ["r", "q", "p"], "x": 90, "y": 85, "cell": 44, "as": "plates"},
-              {"arrow": [[200, 120], [200, 45]], "color": "blue"}, text("back up", 250, 90, size=16)]}}),
+       L("mushroom", "Stuck? Pop the stack, and you're back one step.",
+         pic={"spec": {"w": 300, "h": 170, "items": [S(["p", "q", "r"], 130, 160, cell=26, cw=56, slots=3, size=15, op="pop")]}}),
        L("bird", "And extra edges join a node to its ancestor. Tweet!", pose="cheer",
-         pic={"spec": {"w": 300, "h": 170, "items": [node("a", 150, 25, 16, color="yellow"), node("b", 115, 80, 16), node("c", 150, 140, 16, color="pink"),
+         pic={"spec": {"w": 300, "h": 170, "items": [node("a", 150, 25, 16, color=DONE), node("b", 115, 80, 16, color=DONE), node("c", 150, 140, 16, color=DONE),
               edge("a", "b", highlight=True, hcolor="#F2B33D"), edge("b", "c", highlight=True, hcolor="#F2B33D"), edge("a", "c", dashed=True)]}}),
    ]})
 
@@ -520,7 +657,7 @@ B({"type": "scene", "section": "Snip it down to a tree", "spec": "frog_graph",
    "lines": [
        L("flower", "Hi, I'm Flower. Snip snip! Frog's graph has a loop: a, then b, then c, and back to a.",
          set=hl("a-b", "b-c", "a-c"), show=["loop"]),
-       L("flower", "A tree is a connected graph with no loops at all. So this isn't a tree. Not yet!",
+       L("flower", "Remember, a tree has no loops. So this isn't a tree. Not yet!",
          face={"flower": "thinking"}),
        L("flower", "A tree with n nodes has exactly n minus one edges. Here n is five, so a tree keeps four edges.",
          show=["nm"], face={"flower": "happy"}),
@@ -636,7 +773,7 @@ B({"type": "scene", "spec": "frog_graph", "build": False,
 B({"type": "scene", "section": "How fast are BFS and DFS?",
    "vset": {"l1": {"arrow": [[88, 92], [88, 168]]}, "l2": {"arrow": [[152, 168], [152, 92]]},
             "l3": {"arrow": [[88, 232], [88, 308]]}, "l4": {"arrow": [[152, 308], [152, 232]]},
-            "sum": {"x": 120, "y": 400}, "sun": {"x": 320, "y": 400, "facing": "left"}},
+            "sum": {"x": 120, "y": 400}, "bigo": {"x": 160, "y": 440}, "sun": {"x": 320, "y": 400, "facing": "left"}},
    "spec": {"w": 600, "h": 240, "backdrop": "lab", "tall": {"p": [120, 60], "q": [120, 200], "r": [120, 340]}, "items": [
     node("p", 220, 150, 22), node("q", 360, 150, 22), node("r", 500, 150, 22),
     edge("p", "q"), edge("q", "r"),
@@ -645,79 +782,49 @@ B({"type": "scene", "section": "How fast are BFS and DFS?",
     {"id": "l3", "arrow": [[376, 118], [484, 118]], "curve": 0.3, "color": "coral"},
     {"id": "l4", "arrow": [[484, 182], [376, 182]], "curve": 0.3, "color": "blue"},
     text("3 + 4 = 7", 360, 222, size=15, id="sum"),
+    text("n + 2m grows like O(m + n)", 360, 222, size=15, id="bigo"),
     guy("sun", 76, 230, 84, pose="hold_up", hold="stopwatch", face="excited")]},
+   "hidden": ["bigo"],
    "lines": [
        L("sun", "Speed check! Each node keeps a list of its neighbours. BFS and DFS visit each node once: three visits.",
          set={"p": {"color": "yellow", "tag": "1"}, "q": {"color": "yellow", "tag": "2"}, "r": {"color": "yellow", "tag": "3"}}),
        L("sun", "Plus two edges, so two more steps? Five?", face={"sun": "confused"}, set={k: {"tag": None} for k in "pqr"}),
        L("sun", "No, wait! Each edge is looked at twice, once from each end. Two edges, four looks.",
          show=["l1", "l2", "l3", "l4"], face={"sun": "surprised"}),
-       L("sun", "Seven steps. In general, n plus two m. That grows like m plus n, so we write big O of m plus n.",
-         show=["sum"], face={"sun": "excited"}, pose={"sun": "cheer"}),
+       L("sun", "Seven steps. In general, n plus two m.", show=["sum"], face={"sun": "excited"}),
+       L("sun", "Big O says how the work grows as the graph gets bigger, ignoring fixed numbers like that two. So we write big O of m plus n.",
+         hide=["sum"], show=["bigo"], pose={"sun": "cheer"}),
    ]})
 # ------------------------------------------------------------------ 16 memory trick
-B({"type": "scene", "section": "Memory trick: BFS = Queue, DFS = Stack", "host": {"guy": "bee", "pose": "point"},
-   "spec": {"w": 560, "h": 300, "backdrop": "street", "items": [
-    {"text": "SHOP", "x": 62, "y": 86, "style": "sign", "size": 18, "post": 60, "id": "shop"},
-    text("queue: a line at a shop", 260, 34, size=15, id="qtag"),
-    guy("cat", 392, 238, 62, face="happy", facing="left"),
-    guy("bunny", 438, 238, 62, face="happy", facing="left"),
-    guy("frog", 484, 238, 62, face="happy", facing="left"),
-    guy("snail", 530, 238, 62, face="sleepy", facing="left"),
-    {"id": "outarrow", "arrow": [[118, 150], [70, 150]], "color": "coral", "label": "out first"},
-    {"id": "inarrow", "arrow": [[392, 186], [350, 186]], "color": "blue", "label": "in"},
-    text("served first!", 92, 140, size=14, id="served"),
-    text("last in, last out", 260, 150, size=14, id="lastout"),
-    text("BFS: a whole ring, then the next", 300, 266, size=15, id="ring")]},
-   "hidden": ["qtag", "outarrow", "inarrow", "served", "lastout", "ring"],
+B({"type": "scene", "section": "Memory trick: BFS = queue, DFS = stack", "host": {"guy": "bee", "pose": "point"},
+   "spec": {"w": 600, "h": 320, "backdrop": "classroom", "items": [
+    Q(["b", "c", "d"], 150, 110, cw=46, cell=38, slots=4, size=18, id="q", label="BFS: queue"),
+    S(["a", "b", "c"], 480, 270, cell=34, cw=72, slots=4, size=18, id="st", label="DFS: stack"),
+    text("first in, first out", 236, 186, size=15, id="fifo"),
+    text("last in, first out", 480, 300, size=15, id="lifo"),
+    text("BFS = queue, DFS = stack", 250, 262, style="big", size=20, id="big")]},
+   "vset": {"q": {"x": 215, "y": 72}, "fifo": {"x": 290, "y": 146}, "st": {"x": 470, "y": 300},
+            "lifo": {"x": 250, "y": 220}, "big": {"x": 250, "y": 286}},
+   "hidden": ["q", "st", "fifo", "lifo", "big"],
    "lines": [
-       L("bee", "Buzz! Memory trick. BFS keeps its to-visit list in a queue, like a line at a shop.", show=["qtag"]),
-       L("bee", "Cat gets here first, and stands at the front.", set={"cat": {"x": 140}}, show=["inarrow"]),
-       L("bee", "Then Bunny. Then Frog.", set={"bunny": {"x": 196}, "frog": {"x": 252}}),
-       L("snail", "And me. At the back. As usual.", set={"snail": {"x": 308}}),
-       L("bee", "First in, first out. Cat came first, so Cat is served first.",
-         set={"cat": {"x": 76, "face": "excited"}}, show=["outarrow", "served"], hide=["inarrow"]),
-       L("bee", "Everyone steps forward.", hide=["cat", "served"],
-         set={"bunny": {"x": 140}, "frog": {"x": 196}, "snail": {"x": 252}}),
-       L("bee", "Snail came last, so she'll leave last. Sorry, Snail!", show=["lastout"],
-         set={"snail": {"face": "sad"}}),
-       L("bee", "That's why BFS finishes a whole ring before the next one.", show=["ring"], hide=["lastout"],
-         face={"bee": "excited"}),
-   ]})
-PLATE = 96
-def plate(v, x, y, pid, **kw):
-    return dict(row([v], x - PLATE / 2, y, cell=PLATE, **{"as": "plates"}, size=22, id=pid), **kw)
-B({"type": "scene", "host": {"guy": "bee", "pose": "point"},
-   "spec": {"w": 560, "h": 300, "backdrop": "kitchen", "items": [
-    text("stack: a pile of plates", 460, 30, size=15, id="stag"),
-    plate("a", 200, 186, "pa"), plate("b", 200, 144, "pb"), plate("c", 200, 102, "pc"), plate("d", 200, 60, "pd"),
-    {"id": "inarrow", "arrow": [[330, 40], [262, 52]], "curve": 0.2, "color": "blue", "label": "in"},
-    {"id": "outarrow", "arrow": [[262, 92], [360, 92]], "color": "coral", "label": "out first"},
-    text("DFS: newest node first", 280, 276, size=15, id="newest"),
-    text("BFS = queue, DFS = stack", 280, 276, style="big", size=22, id="big")]},
-   "hidden": ["stag", "pc", "pd", "inarrow", "outarrow", "newest", "big"],
-   "lines": [
-       L("bee", "DFS uses a stack, like my pile of plates.", show=["stag"]),
-       L("bee", "A new plate goes on top: c.", show=["pc", "inarrow"]),
-       L("bee", "Then d, on top of c.", show=["pd"], set={"inarrow": {"arrow": [[330, 20], [262, 32]]}}),
-       L("bee", "Last in, first out. d came last, so d comes off first.", hide=["inarrow"], show=["outarrow"],
-         set={"pd": {"x": 430, "y": 186, "highlight": [0], "color": "yellow"}}),
-       L("bee", "Then c. The newest plate always comes off first.",
-         set={"pc": {"x": 430, "y": 144, "highlight": [0], "color": "yellow"},
-              "outarrow": {"arrow": [[262, 134], [360, 134]]}}),
-       L("bee", "That's why DFS always dives into the newest node.", hide=["outarrow"], show=["newest"]),
-       L("bee", "So: BFS, queue. DFS, stack!", hide=["newest"], show=["big"], face="excited", pose="cheer"),
+       L("bee", "Memory trick! Breadth-first search uses a queue.", show=["q"]),
+       L("bee", "First in, first out: the nodes found first are checked first, so it finishes a whole ring before the next.",
+         show=["fifo"], set={"q": qs(["c", "d"])}),
+       L("bee", "Depth-first search uses a stack.", show=["st"]),
+       L("bee", "Last in, first out: the newest node is checked first, so it dives deep.", show=["lifo"],
+         set={"st": ss(["a", "b"])}),
+       L("bee", "So: BFS, queue. DFS, stack!", show=["big"], face="excited", pose="cheer"),
    ]})
 
 # ------------------------------------------------------------------ 17 finish
 B({"type": "board", "section": "You did it!", "guy": "frog", "pose": "point",
-   "text": ["BFS = rings, layer = distance", "BFS extra edges: same or next-door layers",
-            "DFS = go deep, back up when stuck", "DFS extra edges: ancestor-descendant",
+   "text": ["BFS, breadth-first: rings, layer = distance", "BFS extra edges: same or next-door layers",
+            "DFS, depth-first: go deep, back up when stuck", "DFS extra edges: ancestor-descendant",
             "remove m - n + 1 edges to get a tree", "bridge = edge on no cycle", "BFS, DFS take O(m + n)"],
    "lines": [
-       L("frog", "Look at everything you know now! BFS spreads in rings, and the ring tells you the distance.", write=1),
+       L("frog", "Look at everything you know now! Breadth-first search, BFS, spreads in rings, and the ring tells you the distance.", write=1),
        L("bird", "Its extra edges never skip a layer.", write=2),
-       L("ladybug", "DFS dives deep, and backs up when it's stuck.", write=3),
+       L("ladybug", "Depth-first search, DFS, dives deep, and backs up when it's stuck.", write=3),
        L("mushroom", "Its extra edges join family.", write=4),
        L("flower", "To get a tree, take m, subtract n, add one, and snip that many edges.", write=5),
        L("cloud", "A bridge sits on no loop.", write=6),
@@ -732,6 +839,39 @@ B({"type": "scene", "panel": 17,
        L("frog", "Bye! See you next class!"),
    ]})
 
+
+
+def light_ops(beats):
+    """Light the enqueue / dequeue / push / pop arrow for the whole line in which that operation happens, and put
+    it out again on the next line (ANIMATION_GUIDE.md: the operation is named on screen while it is said)."""
+    for b in beats:
+        items = []
+        if isinstance(b.get("spec"), dict):
+            items += b["spec"].get("items", [])
+        items += b.get("add", [])
+        now = {it["id"]: list(it.get("queue", it.get("stack", []))) for it in items
+               if it.get("id") and ("queue" in it or "stack" in it)}
+        kind = {it["id"]: ("queue" if "queue" in it else "stack") for it in items if it.get("id") in now}
+        lit = set()
+        for ln in b["lines"]:
+            st = ln.get("set") or {}
+            for key in list(now):
+                ch = st.get(key)
+                if ch and kind[key] in ch:
+                    vals = ch[kind[key]]
+                    before = (ch.get("seq") or [None, None])[-2] if ch.get("seq") and len(ch["seq"]) > 1 else now[key]
+                    grew = any(v not in before for v in vals)
+                    op = {"queue": ("enqueue", "dequeue"), "stack": ("push", "pop")}[kind[key]][0 if grew else 1]
+                    ch["op"] = op
+                    now[key] = list(vals)
+                    lit.add(key)
+                elif key in lit:
+                    st = ln.setdefault("set", {})
+                    st.setdefault(key, {})["op"] = None
+                    lit.discard(key)
+
+
+light_ops(beats)
 script = {"key": "bfs-dfs-graph-facts", "title": "BFS and DFS by hand, and reading facts off a graph",
           "specs": specs, "beats": beats}
 OUT.parent.mkdir(parents=True, exist_ok=True)
