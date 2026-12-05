@@ -23,3 +23,6 @@ daily-workbook/workbooks/*.log
 
 # Dated workbooks, print files and progress from before workbooks were numbered
 daily-workbook/workbooks/archive-dated/
+
+# Rendered lesson videos (videos/make_video.py)
+daily-workbook/videos/out/

@@ -1,0 +1,352 @@
+BFS and DFS by hand, and reading facts off a graph
+
+[0] (talk: Bunny, Snail, Frog, Bee, Cat)
+    Frog: Hi, everybody! I'm Frog. Today we learn two ways to walk all over a graph: BFS and DFS.
+    Bunny: I'm going to be super fast at both!
+    Snail: I'm going to be slow at both.
+    Frog: That's fine. One step at a time. So, what even is a graph?
+
+
+== A graph is dots and lines ==
+
+[1] (scene: frog_graph)
+    Frog: See these lily pads? In a graph, the dots are called nodes.
+    Frog: The planks joining them are called edges.
+    Frog: An edge is a two-way street. I can hop from b down to c, or from c back up to b.
+    Bunny: So a graph is just... dots and lines?
+    Frog: Yep! Two letters to know. n is how many nodes there are.
+    Frog: And m is how many edges.
+
+[2] (scene: frog_graph)
+    CARD: Your turn!: Count them! What are n and m?
+    Frog: Your turn. Count the pads and the planks. What are n and m?
+        (your turn: 4 s countdown)
+    CARD: Answer: n = 5 nodes / m = 5 edges
+    Frog: Five pads: a, b, c, d, e. So n is five.
+    Frog: Five planks, so m is five too.
+    Bunny: I got six nodes.
+    Frog: You counted me, Bunny. I'm a frog. Not a node.
+
+
+== Neighbours and degree ==
+
+[3] (scene: frog_graph)
+    Bunny: Hi! Bunny here. Two nodes joined by an edge are neighbours, like houses on the same street.
+    Bunny: Who are a's neighbours? Follow its roads. One goes to b...
+    Bunny: ...and two goes to c. So a's neighbours are b and c.
+    Bunny: A node's degree is how many neighbours it has. Count the roads touching it: a has degree two.
+    Cat: Okay, speedy. What about c? How many roads touch it?
+        (quiet 2.5 s)
+    Bunny: One to a, two to b, three to d. Neighbours a, b and d. Degree three!
+    Cat: Correct. I'm a little impressed.
+
+
+== Paths and distance ==
+
+[4] (scene: frog_graph)
+    Snail: Hello. I'm Snail. I'm slow, so I always want the shortest way.
+    Snail: A path walks along edges and never visits a node twice. Its length is how many edges you step on.
+    Snail: Bunny, go from a to e.
+    Bunny: Wheee! a, then b, then c, then d, then e! Phew.
+    Snail: He stepped on four edges, so that path has length four.
+    Snail: But look: a, then c, then d, then e. Only three steps.
+    Snail: Nothing is shorter, so the distance from a to e is three. Distance always means the shortest path.
+    Bunny: Show-off.
+    Snail: Quick one: what's the distance from b to d?
+        (quiet 2.5 s)
+    Snail: Two: b to c, then c to d. There's no road straight from b to d, so it can't be one.
+
+
+== In one piece, or in pieces? ==
+
+[5] (scene: inline scene)
+    Cat: Cat here. I love puzzles.
+    Cat: A graph is connected when every node can get to every other node.
+    Cat: So, can v get to z?
+        (quiet 1.5 s)
+    Snail: Nobody can get to me. There's no edge to z at all.
+    Cat: So it's not connected. It falls into pieces, and each piece is a connected component.
+    Cat: v, w and x make one piece.
+    Cat: And z, all by itself, is a piece too. Two components.
+    Snail: I'm a whole component. Nice.
+
+[6] (scene: inline scene)
+    CARD: Your turn!: How many connected components does Cat's graph have?
+    Cat: Your turn. How many pieces does my graph fall into?
+        (your turn: 5 s countdown)
+    CARD: Answer: p-q-r
+    Cat: Three. p, q and r are one piece.
+    CARD: Answer: p-q-r / s-t
+    Cat: s and t are another.
+    CARD: Answer: p-q-r / s-t / u on its own / = 3 components
+    Cat: And u, on its own, is the third.
+
+[7] (talk: Frog, Bunny, Snail, Cat)
+    Bunny: Recap! Dots are nodes, lines are edges, and a node's degree is how many edges touch it.
+    Snail: Distance is the length of the shortest path.
+    Cat: Connected means one piece. If not, count the components.
+    Frog: Now the fun part: searching!
+
+
+== BFS: ripples in a pond ==
+
+[8] (scene: frog_graph)
+    Sun: Hello! I'm Sun, and I'm loud!
+    Sun: This is BFS: breadth-first search.
+    Sun: It starts at one node. Today, that's a.
+    Sun: Drop a pebble on a. Plop!
+    Sun: That's ring zero. Layer zero.
+    Sun: Now the ripple spreads.
+    Sun: It reaches b...
+    Sun: ...and c. That's layer one!
+    Frog: Hop! I'm in layer one!
+    Sun: Next ring. Only new nodes count.
+    Sun: From b: nothing new.
+    Sun: From c: d is new. Layer two!
+    Sun: Ring three reaches e. Layer three!
+    Bird: Tweet! Last one!
+    Sun: Rings are layers. One whole ring, then the next.
+
+
+== BFS by hand, the careful way ==
+
+[9] (scene: inline scene)
+    Bee: Buzz! I'm Bee. BFS by hand needs two lists.
+    Bee: A queue of nodes waiting their turn...
+    Bee: ...and the layers.
+    Bee: Start at a. Put it in the queue, and in layer zero.
+    Bee: Now, take a out of the queue.
+    Bee: Check its neighbours in alphabet order, one at a time. First, b.
+    Bee: b is new! Into the queue, and into layer one.
+    Bee: Next, c. New too!
+    Bee: a is done. Take out the next one: b.
+    Bee: b's first neighbour is a. Already seen.
+    Bee: Then c. Seen too. Nothing new from b.
+    Bee: Take out c.
+    Bee: a, seen. b, seen.
+    Bee: d... is new! Queue, and layer two.
+    Bee: Take out d.
+    Bee: c, seen.
+    Bee: e... is new! Layer three.
+    Bee: Take out e.
+    Bee: Its only neighbour, d, is seen.
+    Bee: The queue is empty, so we're done!
+
+[10] (scene: bee_graph)
+    CARD: Your turn!: This is Bee's graph. Run BFS from a with a queue. Write every layer.
+    Bee: Your turn, on my bigger graph. Run BFS from a.
+        (your turn: 8 s countdown)
+    CARD: Answer: L0 = [a] / L1 = [b, c]
+    Fish: Fish here, I'll answer! Take out a. b is new, and c is new. Layer one is b and c.
+    CARD: Answer: L0 = [a] / L1 = [b, c] / L2 = [d
+    Fish: Take out b. a is seen. d is new.
+    CARD: Answer: L0 = [a] / L1 = [b, c] / L2 = [d, e]
+    Fish: Take out c. a and d are seen. e is new. Layer two is d and e.
+    CARD: Answer: L0 = [a] / L1 = [b, c] / L2 = [d, e] / L3 = [f]
+    Fish: Take out d. f is new. Layer three is f.
+    Fish: e and f add nothing new. The queue is empty. Blub!
+
+
+== The layer number IS the distance ==
+
+[11] (scene: bee_graph)
+    Fish: Blub! Now, the magic part. The layer number IS the distance from the start.
+    Fish: d is in layer two. And look: a, then b, then d. Two hops.
+    Fish: BFS finds everything one hop away, then everything two hops away, and so on. It never finds a node late.
+    Fish: So f, in layer three, is three hops from a. And e, in layer two, is two.
+
+
+== The BFS tree, and the extra edges ==
+
+[12] (scene: frog_graph)
+    Bird: Tweet! I'm Bird, and I love trees. In BFS, every node but the start was first found along one edge.
+    Bird: b and c were found from a.
+    Bird: d from c, and e from d.
+    Bird: Those glowing edges make the BFS tree. Tweet tweet!
+    Bird: Any other edge is a non-tree edge. Here, that's just b to c.
+    Bird: b is in layer one, and so is c. Same layer.
+    Bird: That's the BFS rule: a non-tree edge joins the same layer, or next-door layers. It never skips a layer.
+
+
+== Why can't an extra edge skip a layer? ==
+
+[13] (scene: inline scene)
+    Frog: Why can't it skip? Say u is in layer one, and v is u's neighbour. Where can v be?
+        (quiet 1.5 s)
+    Frog: Scanning layer one looks at all of u's neighbours. So if v is still new, it goes into layer two.
+    Frog: If v was found earlier, it's in layer zero or one. So, layer two at the latest.
+    Frog: Layer three? Impossible. v was already written down.
+
+[14] (talk: Sun, Bee, Fish, Bird)
+    Sun: BFS recap! Spread out from s in rings!
+    Bee: Use a queue, and write down only new nodes.
+    Fish: The layer number is the distance.
+    Bird: And extra edges never skip a layer. Tweet!
+
+
+== DFS: exploring a cave ==
+
+[15] (scene: inline scene)
+    Ladybug: Um... hi. I'm Ladybug. DFS, depth-first search, is like exploring a dark cave. Always go deeper.
+    Ladybug: I start at p. Its first unvisited neighbour is q. So, to q.
+    Ladybug: q's neighbours are p, r, s. p is visited. r is new. Deeper!
+    Ladybug: Uh oh. r has nothing new. Dead end.
+    Ladybug: Stuck? Back up one step, to q, and try q's next way.
+    Ladybug: That's s. Ooh, sparkly.
+
+
+== DFS on Bee's graph ==
+
+[16] (scene: bee_graph)
+    Mushroom: Hello. I'm Mushroom. I hold the rope, so we can always climb back. Now, DFS on Bee's graph.
+    Mushroom: At a, the neighbours are b, c. Go to b.
+    Mushroom: At b, the neighbours are a and d. Skip the visited one. Go to d.
+    Mushroom: And now we're at d.
+
+[17] (scene: bee_graph)
+    CARD: Your turn!: Finish the DFS from a. Write the order the nodes are visited in.
+    Mushroom: Your turn. Finish the walk. In what order are the nodes visited?
+        (your turn: 8 s countdown)
+    CARD: Answer: a, b, d, c
+    Mushroom: At d: b, c, f. b is visited, so go to c.
+    CARD: Answer: a, b, d, c, e
+    Mushroom: At c: a and d are visited. e is new. Go to e.
+    CARD: Answer: a, b, d, c, e, f
+    Mushroom: At e: c is visited. f is new. Go to f.
+    Mushroom: At f, nothing is new, so we climb back up the rope to a. The order is a, b, d, c, e, f.
+
+
+== DFS extra edges join family ==
+
+[18] (scene: inline scene)
+    Bird: Tweet! More trees! The edges DFS stepped along make the DFS tree. Here's Frog's, hanging from a.
+    Bird: a is b's parent, and b is c's parent. So a is c's grandparent.
+    Bird: Frog's graph has one extra edge, a to c. It joins c to its own grandparent.
+    Bird: That's the DFS rule: a non-tree edge always joins a node to one of its ancestors. A parent, a grandparent, and so on.
+
+[19] (scene: inline scene)
+    Bird: In this DFS tree, q and z hang on different branches. They're cousins.
+    Bird: An edge between cousins can never be a DFS non-tree edge. Never!
+
+[20] (talk: Ladybug, Mushroom, Bird)
+    Ladybug: DFS recap! Always go deeper, to the first unvisited neighbour.
+    Mushroom: Stuck? Back up one step, and use a stack to remember the way.
+    Bird: And extra edges join a node to its ancestor. Tweet!
+
+
+== Snip it down to a tree ==
+
+[21] (scene: frog_graph)
+    Flower: Hi, I'm Flower. Snip snip! Frog's graph has a loop: a, then b, then c, and back to a.
+    Flower: A tree is a connected graph with no loops at all. So this isn't a tree. Not yet!
+    Flower: A tree with n nodes has exactly n minus one edges. Here n is five, so a tree keeps four edges.
+    Flower: So how many snips? Take m, subtract n, then add one. Five minus five is zero, plus one is one. One snip!
+    Flower: Snip! b to c is gone.
+    Flower: Five nodes, four edges, no loops. Now it's a tree!
+    Flower: The edges you snip are exactly the non-tree edges. b to c was BFS's extra edge, remember?
+
+[22] (scene: bee_graph)
+    CARD: Your turn!: Bee's graph has n = 6 and m = 7. How many edges must go to make a tree?
+    Flower: Your turn. Bee's graph has six nodes and seven edges. How many snips make it a tree?
+        (your turn: 5 s countdown)
+    CARD: Answer: 7 - 6 + 1 = 2
+    Flower: Seven minus six is one, plus one makes two. Two snips.
+    Flower: Like the two BFS extra edges, c to d and e to f.
+
+
+== Weak spots: bridges and cut vertices ==
+
+[23] (scene: inline scene)
+    Cloud: Ooh, drama! I'm Cloud. A bridge is one edge that breaks the graph into pieces when you remove it.
+    Cloud: Watch. I cut p to q.
+    Bunny: Not broken! I just go round, through r.
+    Cloud: Right. He went round. p to q is on a loop, so it's not a bridge.
+
+[24] (scene: inline scene)
+    Cloud: Now I cut r to s.
+    Snail: I'm stuck. Again.
+    Cloud: r to s is on no loop, so it's a bridge. The test: an edge is a bridge exactly when it's on no cycle.
+
+[25] (scene: inline scene)
+    Cloud: A cut vertex is a node that breaks the graph when you remove it, with all its edges. Remove r!
+    Cloud: p and q on one side, s and t on the other. Two pieces. So r is a cut vertex.
+
+[26] (scene: frog_graph)
+    CARD: Your turn!: In Frog's graph, which nodes are cut vertices? Which edges are bridges?
+    Cloud: Your turn. In Frog's graph, find the cut vertices and the bridges.
+        (your turn: 8 s countdown)
+    CARD: Answer: cut vertices: c, d
+    Cloud: Remove c, and a and b lose d and e. Remove d, and e is cut off. So c and d are cut vertices.
+    CARD: Answer: cut vertices: c, d / bridges: c-d, d-e
+    Cloud: The bridges are c to d, and d to e. The other three edges are on the loop a, b, c.
+
+
+== How many snips to break it? ==
+
+[27] (scene: inline scene)
+    Cat: Puzzle! The fewest edges you must cut to split a graph is called its edge connectivity.
+    Cat: In this ring, every node has degree two. One snip... still one piece.
+    Cat: Snip both of q's edges, and q is all alone. Two snips.
+
+[28] (scene: inline scene)
+    Cat: Here's a trick that always works. Find the node with the fewest edges.
+    Cat: That's x. Its degree is two, the smallest.
+    Cat: Snip its first edge. One.
+    Cat: Snip its second edge. Two.
+    Cat: Now x is cut off. Two pieces!
+    Cat: So edge connectivity is never more than the smallest degree.
+
+[29] (scene: frog_graph)
+    Cat: And a graph with a bridge? What's Frog's edge connectivity?
+        (quiet 2 s)
+    Fish: Two? Like the ring?
+    Cat: Good guess, but no. One! d to e is a bridge, so one snip does it.
+
+
+== How fast are BFS and DFS? ==
+
+[30] (scene: inline scene)
+    Sun: Speed check! Each node keeps a list of its neighbours. BFS and DFS visit each node once: three visits.
+    Sun: Plus two edges, so two more steps? Five?
+    Sun: No, wait! Each edge is looked at twice, once from each end. Two edges, four looks.
+    Sun: Seven steps. In general, n plus two m. That grows like m plus n, so we write big O of m plus n.
+
+
+== Memory trick: BFS = Queue, DFS = Stack ==
+
+[31] (scene: inline scene)
+    Bee: Buzz! Memory trick. BFS keeps its to-visit list in a queue, like a line at a shop.
+    Bee: Cat gets here first, and stands at the front.
+    Bee: Then Bunny. Then Frog.
+    Snail: And me. At the back. As usual.
+    Bee: First in, first out. Cat came first, so Cat is served first.
+    Bee: Everyone steps forward.
+    Bee: Snail came last, so she'll leave last. Sorry, Snail!
+    Bee: That's why BFS finishes a whole ring before the next one.
+
+[32] (scene: inline scene)
+    Bee: DFS uses a stack, like my pile of plates.
+    Bee: A new plate goes on top: c.
+    Bee: Then d, on top of c.
+    Bee: Last in, first out. d came last, so d comes off first.
+    Bee: Then c. The newest plate always comes off first.
+    Bee: That's why DFS always dives into the newest node.
+    Bee: So: BFS, queue. DFS, stack!
+
+
+== You did it! ==
+
+[33] (board: BFS = rings, layer = distance / BFS extra edges: same or next-door layers / DFS = go deep, back up when stuck / DFS extra edges: ancestor-descendant / remove m - n + 1 edges to get a tree / bridge = edge on no cycle / BFS, DFS take O(m + n))
+    Frog: Look at everything you know now! BFS spreads in rings, and the ring tells you the distance.
+    Bird: Its extra edges never skip a layer.
+    Ladybug: DFS dives deep, and backs up when it's stuck.
+    Mushroom: Its extra edges join family.
+    Flower: To get a tree, take m, subtract n, add one, and snip that many edges.
+    Cloud: A bridge sits on no loop.
+    Sun: And both searches are big O of m plus n.
+
+[34] (scene: panel 17)
+    Frog: You did it! The worked examples on the next pages use exactly these steps.
+    Snail: And I even finished on time.
+    Bird: Tweet!
+    Frog: Bye! See you next class!
