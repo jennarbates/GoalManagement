@@ -25,6 +25,11 @@ CDN = "https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/{}.json"
 # Hanzi Writer's coordinate system: a 1024 box with y pointing up, baseline at 900.
 _FLIP = 'transform="translate(0,900) scale(1,-1)"'
 GRID_COLOR = "#F2B9B3"
+# The guide lines are GRID_COLOR at 80% (cross) and 36% (diagonals) on white,
+# written as solid colours: hundreds of see-through lines per page make the
+# PDF slow for a printer to process.
+GRID_CROSS = "#F5C7C2"
+GRID_DIAGONAL = "#FAE6E4"
 INK = "#3c3c3c"
 TRACE = "#E3E3E3"
 ACCENT = "#E56D5C"
@@ -59,9 +64,10 @@ def _grid(size: float) -> str:
     """田字格 guides: outer square, dashed center cross and diagonals."""
     s = 1024
     return (f'<rect x="8" y="8" width="{s-16}" height="{s-16}" rx="40" fill="white" stroke="{GRID_COLOR}" stroke-width="16"/>'
-            f'<g stroke="{GRID_COLOR}" stroke-width="7" stroke-dasharray="30 26" opacity="0.8">'
+            f'<g stroke="{GRID_CROSS}" stroke-width="7" stroke-dasharray="30 26">'
             f'<line x1="512" y1="24" x2="512" y2="1000"/><line x1="24" y1="512" x2="1000" y2="512"/>'
-            f'<line x1="40" y1="40" x2="984" y2="984" opacity="0.45"/><line x1="984" y1="40" x2="40" y2="984" opacity="0.45"/></g>')
+            f'<line x1="40" y1="40" x2="984" y2="984" stroke="{GRID_DIAGONAL}"/>'
+            f'<line x1="984" y1="40" x2="40" y2="984" stroke="{GRID_DIAGONAL}"/></g>')
 
 
 def box(char: str | None = None, size_in: float = 0.72, mode: str = "empty", radical: bool = False) -> str:

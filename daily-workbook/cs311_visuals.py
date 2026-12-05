@@ -136,6 +136,18 @@ def _mix(c, other, t):
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
 
 
+def _fade(c, opacity):
+    """The colour c looks like at this opacity on white paper, as a solid colour.
+
+    Diagrams used to fade shapes with the SVG opacity attribute. Each of those
+    becomes a transparency group in the PDF, which a printer is slow to process,
+    so the fading is mixed into the colour instead.
+    """
+    if opacity is None or not re.fullmatch(r"#[0-9a-fA-F]{6}", c or ""):
+        return c
+    return _mix("#ffffff", c, opacity)
+
+
 def _pal(color, default="gray"):
     if not color:
         color = default
@@ -263,39 +275,42 @@ class _Canvas:
             self.grow(*box)
 
     def rect(self, x, y, w, h, fill="none", stroke="none", sw=1.2, rx=6, dash=None, opacity=None):
+        fill = _fade(fill, opacity)
+        stroke = _fade(stroke, opacity)
         d = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
         self.raw(f'<rect x="{_f(x)}" y="{_f(y)}" width="{_f(w)}" height="{_f(h)}" rx="{_f(rx)}" '
-                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{o}/>', (x, y, x + w, y + h))
+                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>', (x, y, x + w, y + h))
 
     def circle(self, cx, cy, r, fill="#fff", stroke=NODE_STROKE, sw=1.6, dash=None, opacity=None):
+        fill = _fade(fill, opacity)
+        stroke = _fade(stroke, opacity)
         d = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
         self.raw(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="{fill}" stroke="{stroke}" '
-                 f'stroke-width="{sw}"{d}{o}/>', (cx - r, cy - r, cx + r, cy + r))
+                 f'stroke-width="{sw}"{d}/>', (cx - r, cy - r, cx + r, cy + r))
 
     def line(self, x1, y1, x2, y2, stroke=LINE, sw=1.5, dash=None, opacity=None, cap="round"):
+        stroke = _fade(stroke, opacity)
         d = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
         self.raw(f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" stroke="{stroke}" '
-                 f'stroke-width="{sw}" stroke-linecap="{cap}"{d}{o}/>',
+                 f'stroke-width="{sw}" stroke-linecap="{cap}"{d}/>',
                  (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
 
     def path(self, d, pts, stroke=LINE, sw=1.5, fill="none", dash=None, opacity=None):
+        fill = _fade(fill, opacity)
+        stroke = _fade(stroke, opacity)
         ds = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         self.raw(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" '
-                 f'stroke-linecap="round" stroke-linejoin="round"{ds}{o}/>', (min(xs), min(ys), max(xs), max(ys)))
+                 f'stroke-linecap="round" stroke-linejoin="round"{ds}/>', (min(xs), min(ys), max(xs), max(ys)))
 
     def text(self, x, y, s, size=12, anchor="middle", fill=INK, weight=400, opacity=None, italic=False):
+        fill = _fade(fill, opacity)
         w = _tw(s, size, weight)
         x0 = x - w / 2 if anchor == "middle" else (x - w if anchor == "end" else x)
-        o = f' opacity="{opacity}"' if opacity is not None else ""
         it = ' font-style="italic"' if italic else ""
         wt = f' font-weight="{weight}"' if weight != 400 else ""
         self.raw(f'<text x="{_f(x)}" y="{_f(y)}" font-size="{size}" text-anchor="{anchor}" '
-                 f'fill="{fill}"{wt}{o}{it}>{_tspans(s, size)}</text>',
+                 f'fill="{fill}"{wt}{it}>{_tspans(s, size)}</text>',
                  (x0, y - size * 0.8, x0 + w, y + size * 0.3))
         return w
 
