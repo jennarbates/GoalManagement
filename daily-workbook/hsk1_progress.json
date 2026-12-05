@@ -187,6 +187,7 @@
         "他",
         "她"
       ],
+      "recall_chars": [],
       "char_practice_char": "个",
       "dialogue_id": "and-you"
     },

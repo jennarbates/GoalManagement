@@ -7115,6 +7115,5535 @@
   },
   {
    "key": "bipartite-modelling",
+   "story": [
+    {
+     "guy": "bunny",
+     "prop": "flag",
+     "title": "Two teams today!",
+     "says": "Hi, it's Bunny! Today we learn to split things into two teams so that every 'must be apart' pair lands on different teams. We'll learn the name for graphs that can do it, the one thing that stops them (an odd cycle), a fast BFS test, and how to turn a word problem into a graph.",
+     "board": "two teams, every 'must be apart' pair split\n= is the graph bipartite?",
+     "try": {
+      "q": "Bunny's question in one line: what are we trying to do with the nodes today?",
+      "a": "Split them into two groups so that every edge goes between the two groups."
+     },
+     "act": {
+      "w": 600,
+      "h": 235,
+      "backdrop": "park",
+      "items": [
+       {
+        "text": "Team X",
+        "x": 120,
+        "y": 40,
+        "style": "sign",
+        "size": 15,
+        "post": 34
+       },
+       {
+        "text": "Team Y",
+        "x": 480,
+        "y": 40,
+        "style": "sign",
+        "size": 15,
+        "post": 34
+       },
+       {
+        "guy": "frog",
+        "x": 80,
+        "y": 215,
+        "size": 66,
+        "pose": "cheer",
+        "face": "excited"
+       },
+       {
+        "guy": "cat",
+        "x": 155,
+        "y": 215,
+        "size": 66,
+        "pose": "wave",
+        "face": "happy"
+       },
+       {
+        "guy": "bee",
+        "x": 445,
+        "y": 215,
+        "size": 66,
+        "pose": "wave",
+        "facing": "left",
+        "face": "happy"
+       },
+       {
+        "guy": "snail",
+        "x": 520,
+        "y": 215,
+        "size": 66,
+        "pose": "cheer",
+        "facing": "left",
+        "face": "excited"
+       },
+       {
+        "guy": "bunny",
+        "x": 300,
+        "y": 222,
+        "size": 96,
+        "pose": "hold_up",
+        "hold": "flag",
+        "face": "excited",
+        "bubble": "up",
+        "say": "Two teams! Every 'must be apart' pair gets split!",
+        "bubble_w": 200
+       }
+      ]
+     }
+    },
+    {
+     "guy": "frog",
+     "prop": "bridge",
+     "title": "Bipartite: every edge crosses",
+     "says": "A graph is bipartite if we can split its nodes into two sides, X and Y, so that every edge has one end in X and the other end in Y. Think of a river with a bridge for every edge: each bridge must cross the river. No edge may stay inside one side.",
+     "board": "bipartite: nodes split into X and Y\nevery edge: one end in X, one end in Y\nno edge inside X, no edge inside Y",
+     "visual": {
+      "type": "bipartite",
+      "left": [
+       "1",
+       "2",
+       "3"
+      ],
+      "right": [
+       "p",
+       "q"
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "p"
+       },
+       {
+        "from": "2",
+        "to": "p"
+       },
+       {
+        "from": "2",
+        "to": "q"
+       },
+       {
+        "from": "3",
+        "to": "q"
+       }
+      ],
+      "left_title": "X",
+      "right_title": "Y"
+     },
+     "try": {
+      "q": "The square a-b, b-c, c-d, d-a. Split it into X and Y so every edge crosses.",
+      "a": "X = [a, c], Y = [b, d]. Each of a-b, b-c, c-d, d-a has one end in each side. (Swapping X and Y is fine too.)"
+     },
+     "strip": [
+      {
+       "backdrop": "pond",
+       "caption": "Every edge goes from side X to side Y. Bipartite!",
+       "items": [
+        {
+         "text": "X",
+         "x": 70,
+         "y": 22,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "text": "Y",
+         "x": 240,
+         "y": 18,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "node": "1",
+         "x": 70,
+         "y": 70,
+         "as": "circle",
+         "label": "1",
+         "r": 16,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "2",
+         "x": 70,
+         "y": 150,
+         "as": "circle",
+         "label": "2",
+         "r": 16,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "p",
+         "x": 240,
+         "y": 50,
+         "as": "circle",
+         "label": "p",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "q",
+         "x": 240,
+         "y": 110,
+         "as": "circle",
+         "label": "q",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "r",
+         "x": 240,
+         "y": 170,
+         "as": "circle",
+         "label": "r",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "1",
+          "p"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "1",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "frog",
+         "x": 155,
+         "y": 212,
+         "size": 56,
+         "pose": "cheer",
+         "face": "excited",
+         "say": "All cross!",
+         "bubble": "up",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "pond",
+       "caption": "An edge inside one side breaks the rule.",
+       "items": [
+        {
+         "text": "X",
+         "x": 70,
+         "y": 22,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "text": "Y",
+         "x": 240,
+         "y": 18,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "node": "1",
+         "x": 70,
+         "y": 70,
+         "as": "circle",
+         "label": "1",
+         "r": 16,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "2",
+         "x": 70,
+         "y": 150,
+         "as": "circle",
+         "label": "2",
+         "r": 16,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "p",
+         "x": 240,
+         "y": 50,
+         "as": "circle",
+         "label": "p",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "q",
+         "x": 240,
+         "y": 110,
+         "as": "circle",
+         "label": "q",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "r",
+         "x": 240,
+         "y": 170,
+         "as": "circle",
+         "label": "r",
+         "r": 16,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "1",
+          "p"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "1",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "1",
+          "2"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "text": "X",
+         "x": 48,
+         "y": 112,
+         "style": "big",
+         "size": 26,
+         "color": "red"
+        },
+        {
+         "guy": "frog",
+         "x": 155,
+         "y": 212,
+         "size": 56,
+         "pose": "point",
+         "facing": "left",
+         "face": "worried",
+         "effects": [
+          "sweat"
+         ],
+         "say": "1-2 stays in X: not allowed!",
+         "bubble": "up",
+         "bubble_w": 110
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "flower",
+     "prop": "crayon",
+     "title": "Same idea with two crayons",
+     "says": "Here's the same idea with colours. A 2-colouring gives every node one of two colours so that the two ends of every edge get DIFFERENT colours. Colour side X blue and side Y yellow and you have one! So a graph is bipartite exactly when it has a 2-colouring.",
+     "board": "2-colouring: the two ends of every edge differ\nblue = side X, yellow = side Y\nbipartite <=> has a 2-colouring",
+     "try": {
+      "q": "Colour the path a-b-c-d-e with blue and yellow. Start with a blue.",
+      "a": "a blue, b yellow, c blue, d yellow, e blue. Every edge joins a blue and a yellow."
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Pick a colour for p: blue.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 50,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "q",
+         "x": 85,
+         "y": 50,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 130,
+         "y": 50,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 175,
+         "y": 50,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "flower",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "hold_up",
+         "face": "happy",
+         "say": "p is blue!",
+         "bubble": "right",
+         "bubble_w": 90,
+         "hold": "crayon"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Each neighbour gets the other colour.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 50,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "q",
+         "x": 85,
+         "y": 50,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "r",
+         "x": 130,
+         "y": 50,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "s",
+         "x": 175,
+         "y": 50,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "flower",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "point",
+         "face": "excited",
+         "say": "Next one: switch!",
+         "bubble": "right",
+         "bubble_w": 90,
+         "hold": "crayon"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Done: every edge joins blue and yellow.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 50,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "q",
+         "x": 85,
+         "y": 50,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "r",
+         "x": 130,
+         "y": 50,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "s",
+         "x": 175,
+         "y": 50,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "flower",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "cheer",
+         "face": "excited",
+         "say": "Every edge: 2 colours!",
+         "bubble": "right",
+         "bubble_w": 90,
+         "effects": [
+          "sparkles"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "snail",
+     "prop": "rope",
+     "title": "Cycles, and how long they are",
+     "says": "A cycle is a path that comes back to where it started. It uses at least 3 edges and never repeats a node on the way. Its length is its number of edges. An odd cycle has odd length: a triangle (3), a pentagon (5), and so on. A square (4) is an even cycle.",
+     "board": "cycle: back to the start, at least 3 edges, no repeated node\nlength = number of edges\nodd cycle: 3, 5, 7, ...",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "p",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "q",
+        "x": 0.13,
+        "y": 0
+       },
+       {
+        "id": "r",
+        "x": 0.26,
+        "y": 1
+       },
+       {
+        "id": "a",
+        "x": 0.4,
+        "y": 0
+       },
+       {
+        "id": "b",
+        "x": 0.6,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.6,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.4,
+        "y": 1
+       },
+       {
+        "id": "v",
+        "x": 0.87,
+        "y": 0
+       },
+       {
+        "id": "w",
+        "x": 1,
+        "y": 0.4
+       },
+       {
+        "id": "x",
+        "x": 0.95,
+        "y": 1
+       },
+       {
+        "id": "y",
+        "x": 0.78,
+        "y": 1
+       },
+       {
+        "id": "z",
+        "x": 0.74,
+        "y": 0.4
+       }
+      ],
+      "edges": [
+       {
+        "from": "p",
+        "to": "q"
+       },
+       {
+        "from": "q",
+        "to": "r"
+       },
+       {
+        "from": "r",
+        "to": "p"
+       },
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "b",
+        "to": "c"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "d",
+        "to": "a"
+       },
+       {
+        "from": "v",
+        "to": "w"
+       },
+       {
+        "from": "w",
+        "to": "x"
+       },
+       {
+        "from": "x",
+        "to": "y"
+       },
+       {
+        "from": "y",
+        "to": "z"
+       },
+       {
+        "from": "z",
+        "to": "v"
+       }
+      ],
+      "width": 320,
+      "height": 110,
+      "caption": "Length 3 (odd), length 4 (even), length 5 (odd)."
+     },
+     "try": {
+      "q": "Remember Frog's graph from last time (edges a-b, a-c, b-c, c-d, d-e)? Find its cycle. How long is it? Odd or even?",
+      "a": "a-b-c-a, length 3, so it is odd. (c-d and d-e are on no cycle.)"
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "A triangle: 3 edges, length 3. Odd.",
+       "items": [
+        {
+         "node": "a",
+         "x": 115,
+         "y": 40,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "pink",
+         "tag": "start"
+        },
+        {
+         "node": "b",
+         "x": 158,
+         "y": 108,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 72,
+         "y": 108,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "rope",
+         "label": "1"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "rope",
+         "label": "2"
+        },
+        {
+         "edge": [
+          "c",
+          "a"
+         ],
+         "as": "rope",
+         "label": "3"
+        },
+        {
+         "text": "3: odd",
+         "x": 150,
+         "y": 190,
+         "style": "tag",
+         "size": 14
+        },
+        {
+         "guy": "snail",
+         "x": 40,
+         "y": 212,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "A square: length 4. Even.",
+       "items": [
+        {
+         "node": "a",
+         "x": 80,
+         "y": 52,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "pink",
+         "tag": "start"
+        },
+        {
+         "node": "b",
+         "x": 150,
+         "y": 52,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 150,
+         "y": 118,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 80,
+         "y": 118,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "rope",
+         "label": "1"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "rope",
+         "label": "2"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "rope",
+         "label": "3"
+        },
+        {
+         "edge": [
+          "d",
+          "a"
+         ],
+         "as": "rope",
+         "label": "4"
+        },
+        {
+         "text": "4: even",
+         "x": 150,
+         "y": 190,
+         "style": "tag",
+         "size": 14
+        },
+        {
+         "guy": "snail",
+         "x": 40,
+         "y": 212,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "A pentagon: length 5. Odd.",
+       "items": [
+        {
+         "node": "a",
+         "x": 115,
+         "y": 40,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "pink",
+         "tag": "start"
+        },
+        {
+         "node": "b",
+         "x": 167,
+         "y": 75,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "c",
+         "x": 147,
+         "y": 130,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "d",
+         "x": 83,
+         "y": 130,
+         "as": "circle",
+         "label": "d",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "e",
+         "x": 63,
+         "y": 75,
+         "as": "circle",
+         "label": "e",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "rope",
+         "label": "1"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "rope",
+         "label": "2"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "rope",
+         "label": "3"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "rope",
+         "label": "4"
+        },
+        {
+         "edge": [
+          "e",
+          "a"
+         ],
+         "as": "rope",
+         "label": "5"
+        },
+        {
+         "text": "5: odd",
+         "x": 150,
+         "y": 190,
+         "style": "tag",
+         "size": 14
+        },
+        {
+         "guy": "snail",
+         "x": 40,
+         "y": 212,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "rope",
+         "face": "happy"
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "cat",
+     "prop": "paintbrush",
+     "title": "The triangle trouble",
+     "says": "Let me paint a triangle a, b, c. a is blue. b touches a, so b is yellow. c touches a, so c is yellow too. But b and c touch each other, and they are both yellow. Oh no! Three nodes that all touch each other can't fit into two colours.",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0.5,
+        "y": 0,
+        "color": "blue"
+       },
+       {
+        "id": "b",
+        "x": 0,
+        "y": 1,
+        "color": "yellow"
+       },
+       {
+        "id": "c",
+        "x": 1,
+        "y": 1,
+        "color": "yellow"
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "c",
+        "color": "coral",
+        "highlight": true
+       }
+      ],
+      "width": 200,
+      "height": 100
+     },
+     "try": {
+      "q": "Does it help if Cat starts with a yellow instead?",
+      "a": "No. Then b and c must both be blue, and the edge b-c joins two blues. Same clash, colours swapped."
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Paint a blue.",
+       "items": [
+        {
+         "node": "a",
+         "x": 135,
+         "y": 45,
+         "as": "circle",
+         "label": "a",
+         "r": 18,
+         "size": 14,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 95,
+         "y": 130,
+         "as": "circle",
+         "label": "b",
+         "r": 18,
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 175,
+         "y": 130,
+         "as": "circle",
+         "label": "c",
+         "r": 18,
+         "size": 14
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "cat",
+         "x": 32,
+         "y": 212,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "paintbrush",
+         "face": "happy",
+         "say": "a: blue!",
+         "bubble": "up",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "b and c both touch a, so both are yellow.",
+       "items": [
+        {
+         "node": "a",
+         "x": 135,
+         "y": 45,
+         "as": "circle",
+         "label": "a",
+         "r": 18,
+         "size": 14,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 95,
+         "y": 130,
+         "as": "circle",
+         "label": "b",
+         "r": 18,
+         "size": 14,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 175,
+         "y": 130,
+         "as": "circle",
+         "label": "c",
+         "r": 18,
+         "size": 14,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "cat",
+         "x": 32,
+         "y": 212,
+         "size": 56,
+         "pose": "point",
+         "hold": "paintbrush",
+         "face": "thinking",
+         "say": "b, c: yellow",
+         "bubble": "up",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "But b-c is an edge with two yellow ends!",
+       "items": [
+        {
+         "node": "a",
+         "x": 135,
+         "y": 45,
+         "as": "circle",
+         "label": "a",
+         "r": 18,
+         "size": 14,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 95,
+         "y": 130,
+         "as": "circle",
+         "label": "b",
+         "r": 18,
+         "size": 14,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 175,
+         "y": 130,
+         "as": "circle",
+         "label": "c",
+         "r": 18,
+         "size": 14,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "text": "CLASH!",
+         "x": 140,
+         "y": 180,
+         "style": "tag",
+         "size": 14,
+         "color": "red"
+        },
+        {
+         "guy": "cat",
+         "x": 32,
+         "y": 212,
+         "size": 56,
+         "pose": "shrug",
+         "face": "worried",
+         "effects": [
+          "sweat",
+          "exclaim"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "lightbulb",
+     "title": "Any odd cycle breaks it",
+     "says": "This is the tricky bit, go slow. Walk around any cycle: the colours must take turns, colour 1, colour 2, colour 1, ... After an odd number of steps you are back at the start but holding the OTHER colour. That's a contradiction. So a graph with an odd cycle has no 2-colouring: it is not bipartite.",
+     "board": "cycle v1, v2, ..., vk, back to v1, k odd\nv1, v3, v5, ... colour 1\nv2, v4, ... colour 2\nvk has colour 1, like v1, but vk-v1 is an edge!",
+     "try": {
+      "q": "Walk round the 5-cycle v1, v2, v3, v4, v5, back to v1, with v1 blue. What colour is v5? Why is that a problem?",
+      "a": "v2 yellow, v3 blue, v4 yellow, v5 blue. But v5-v1 is an edge with two blue ends: a clash.",
+      "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Around a 7-cycle: blue, yellow, blue, ...",
+       "items": [
+        {
+         "node": "1",
+         "x": 120,
+         "y": 52,
+         "as": "circle",
+         "label": "1",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "2",
+         "x": 168,
+         "y": 75,
+         "as": "circle",
+         "label": "2",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "3",
+         "x": 180,
+         "y": 125,
+         "as": "circle",
+         "label": "3",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "4",
+         "x": 147,
+         "y": 166,
+         "as": "circle",
+         "label": "4",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "5",
+         "x": 93,
+         "y": 166,
+         "as": "circle",
+         "label": "5",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "6",
+         "x": 60,
+         "y": 125,
+         "as": "circle",
+         "label": "6",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "node": "7",
+         "x": 72,
+         "y": 75,
+         "as": "circle",
+         "label": "7",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "1",
+          "2"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "3"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "3",
+          "4"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "4",
+          "5"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "5",
+          "6"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "6",
+          "7"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "7",
+          "1"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "bee",
+         "x": 34,
+         "y": 214,
+         "size": 58,
+         "pose": "point",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Odd places blue, even places yellow.",
+       "items": [
+        {
+         "node": "1",
+         "x": 120,
+         "y": 52,
+         "as": "circle",
+         "label": "1",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "2",
+         "x": 168,
+         "y": 75,
+         "as": "circle",
+         "label": "2",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "3",
+         "x": 180,
+         "y": 125,
+         "as": "circle",
+         "label": "3",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "4",
+         "x": 147,
+         "y": 166,
+         "as": "circle",
+         "label": "4",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "5",
+         "x": 93,
+         "y": 166,
+         "as": "circle",
+         "label": "5",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "6",
+         "x": 60,
+         "y": 125,
+         "as": "circle",
+         "label": "6",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "7",
+         "x": 72,
+         "y": 75,
+         "as": "circle",
+         "label": "7",
+         "r": 13,
+         "size": 13
+        },
+        {
+         "edge": [
+          "1",
+          "2"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "3"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "3",
+          "4"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "4",
+          "5"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "5",
+          "6"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "6",
+          "7"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "7",
+          "1"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "bee",
+         "x": 34,
+         "y": 214,
+         "size": 58,
+         "pose": "point",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "7 is odd, so 7 is blue, like 1. Edge 7-1 clashes!",
+       "items": [
+        {
+         "node": "1",
+         "x": 120,
+         "y": 52,
+         "as": "circle",
+         "label": "1",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "2",
+         "x": 168,
+         "y": 75,
+         "as": "circle",
+         "label": "2",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "3",
+         "x": 180,
+         "y": 125,
+         "as": "circle",
+         "label": "3",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "4",
+         "x": 147,
+         "y": 166,
+         "as": "circle",
+         "label": "4",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "5",
+         "x": 93,
+         "y": 166,
+         "as": "circle",
+         "label": "5",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "6",
+         "x": 60,
+         "y": 125,
+         "as": "circle",
+         "label": "6",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "7",
+         "x": 72,
+         "y": 75,
+         "as": "circle",
+         "label": "7",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "edge": [
+          "1",
+          "2"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "2",
+          "3"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "3",
+          "4"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "4",
+          "5"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "5",
+          "6"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "6",
+          "7"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "7",
+          "1"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "guy": "bee",
+         "x": 34,
+         "y": 214,
+         "size": 58,
+         "pose": "hold_up",
+         "hold": "lightbulb",
+         "face": "surprised",
+         "effects": [
+          "exclaim"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "fish",
+     "prop": "scale",
+     "title": "No odd cycle? Then it's bipartite",
+     "says": "Even cycles are fine: the colours take turns and come back just right. And the other way round is true too: a graph with NO odd cycle is always bipartite. The BFS test coming up proves it. So the two facts balance perfectly on my scale.",
+     "board": "odd cycle  =>  not bipartite\nno odd cycle  =>  bipartite\nbipartite  <=>  no odd cycle",
+     "try": {
+      "q": "Is a single cycle of 6 nodes bipartite? Is a tree (a connected graph with no cycles) bipartite?",
+      "a": "Yes to both. 6 is even, so colours alternate and come back right. A tree has no cycles at all, so it has no odd cycle.",
+      "lines": 2
+     },
+     "act": {
+      "w": 600,
+      "h": 235,
+      "backdrop": "classroom",
+      "items": [
+       {
+        "node": "a",
+        "x": 110,
+        "y": 90,
+        "as": "circle",
+        "label": "a",
+        "r": 15,
+        "size": 13,
+        "color": "blue"
+       },
+       {
+        "node": "b",
+        "x": 70,
+        "y": 150,
+        "as": "circle",
+        "label": "b",
+        "r": 15,
+        "size": 13,
+        "color": "yellow"
+       },
+       {
+        "node": "c",
+        "x": 150,
+        "y": 150,
+        "as": "circle",
+        "label": "c",
+        "r": 15,
+        "size": 13,
+        "color": "yellow"
+       },
+       {
+        "edge": [
+         "a",
+         "b"
+        ],
+        "as": "line"
+       },
+       {
+        "edge": [
+         "a",
+         "c"
+        ],
+        "as": "line"
+       },
+       {
+        "edge": [
+         "b",
+         "c"
+        ],
+        "as": "line",
+        "highlight": true,
+        "color": "red"
+       },
+       {
+        "node": "p",
+        "x": 450,
+        "y": 90,
+        "as": "circle",
+        "label": "p",
+        "r": 15,
+        "size": 13,
+        "color": "blue"
+       },
+       {
+        "node": "q",
+        "x": 510,
+        "y": 90,
+        "as": "circle",
+        "label": "q",
+        "r": 15,
+        "size": 13,
+        "color": "yellow"
+       },
+       {
+        "node": "r",
+        "x": 510,
+        "y": 150,
+        "as": "circle",
+        "label": "r",
+        "r": 15,
+        "size": 13,
+        "color": "blue"
+       },
+       {
+        "node": "s",
+        "x": 450,
+        "y": 150,
+        "as": "circle",
+        "label": "s",
+        "r": 15,
+        "size": 13,
+        "color": "yellow"
+       },
+       {
+        "edge": [
+         "p",
+         "q"
+        ],
+        "as": "line"
+       },
+       {
+        "edge": [
+         "q",
+         "r"
+        ],
+        "as": "line"
+       },
+       {
+        "edge": [
+         "r",
+         "s"
+        ],
+        "as": "line"
+       },
+       {
+        "edge": [
+         "s",
+         "p"
+        ],
+        "as": "line"
+       },
+       {
+        "text": "odd cycle: NOT bipartite",
+        "x": 110,
+        "y": 32,
+        "style": "sign",
+        "size": 12,
+        "post": 18
+       },
+       {
+        "text": "no odd cycle: bipartite",
+        "x": 480,
+        "y": 32,
+        "style": "sign",
+        "size": 12,
+        "post": 18
+       },
+       {
+        "guy": "frog",
+        "x": 185,
+        "y": 222,
+        "size": 62,
+        "face": "sad",
+        "effects": [
+         "sweat"
+        ]
+       },
+       {
+        "guy": "bunny",
+        "x": 555,
+        "y": 222,
+        "size": 62,
+        "pose": "cheer",
+        "facing": "left",
+        "face": "excited",
+        "effects": [
+         "sparkles"
+        ]
+       },
+       {
+        "guy": "fish",
+        "x": 300,
+        "y": 222,
+        "size": 100,
+        "pose": "hold_up",
+        "hold": "scale",
+        "face": "proud",
+        "bubble": "up",
+        "say": "Both ways true!",
+        "bubble_w": 110
+       }
+      ]
+     }
+    },
+    {
+     "guy": "sun",
+     "prop": "megaphone",
+     "title": "The BFS test: colour the ripples",
+     "says": "Remember my ripples? Run BFS from any node to get the layers L0, L1, L2, ... Colour the even layers (L0, L2, L4, ...) blue and the odd layers (L1, L3, ...) yellow. Then check every edge for two ends of the same colour.",
+     "board": "1. BFS from any node: layers L0, L1, L2, ...\n2. even layers blue, odd layers yellow\n3. check every edge",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "s",
+        "x": 0,
+        "y": 0.5,
+        "color": "blue",
+        "note": "L0",
+        "note_pos": "above"
+       },
+       {
+        "id": "a",
+        "x": 0.35,
+        "y": 0,
+        "color": "yellow",
+        "note": "L1",
+        "note_pos": "above"
+       },
+       {
+        "id": "b",
+        "x": 0.35,
+        "y": 1,
+        "color": "yellow",
+        "note": "L1",
+        "note_pos": "below"
+       },
+       {
+        "id": "c",
+        "x": 0.7,
+        "y": 0.5,
+        "color": "blue",
+        "note": "L2",
+        "note_pos": "above"
+       },
+       {
+        "id": "d",
+        "x": 1,
+        "y": 0.5,
+        "color": "yellow",
+        "note": "L3",
+        "note_pos": "above"
+       }
+      ],
+      "edges": [
+       {
+        "from": "s",
+        "to": "a"
+       },
+       {
+        "from": "s",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "c"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       }
+      ],
+      "width": 300,
+      "height": 120
+     },
+     "try": {
+      "q": "BFS from p gives L0 = [p], L1 = [q, r], L2 = [t], L3 = [u]. Which nodes are blue and which are yellow?",
+      "a": "Blue (even layers): p and t. Yellow (odd layers): q, r and u."
+     },
+     "strip": [
+      {
+       "backdrop": "pond",
+       "caption": "L0 = [s], even: blue.",
+       "items": [
+        {
+         "ripple": [
+          110,
+          95
+         ],
+         "radii": [
+          24
+         ],
+         "squash": 0.45
+        },
+        {
+         "node": "s",
+         "x": 110,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "a",
+         "x": 62,
+         "y": 145,
+         "as": "circle",
+         "label": "a",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "node": "b",
+         "x": 158,
+         "y": 145,
+         "as": "circle",
+         "label": "b",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "node": "c",
+         "x": 110,
+         "y": 192,
+         "as": "circle",
+         "label": "c",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 110,
+         "y": 238,
+         "as": "circle",
+         "label": "d",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 40,
+         "y": 100,
+         "size": 52,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "L0: blue!",
+         "bubble": "right",
+         "bubble_w": 64
+        }
+       ],
+       "w": 180,
+       "h": 260
+      },
+      {
+       "backdrop": "pond",
+       "caption": "L1 = [a, b], odd: yellow.",
+       "items": [
+        {
+         "ripple": [
+          110,
+          95
+         ],
+         "radii": [
+          24,
+          70
+         ],
+         "squash": 0.45
+        },
+        {
+         "node": "s",
+         "x": 110,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "a",
+         "x": 62,
+         "y": 145,
+         "as": "circle",
+         "label": "a",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "b",
+         "x": 158,
+         "y": 145,
+         "as": "circle",
+         "label": "b",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "c",
+         "x": 110,
+         "y": 192,
+         "as": "circle",
+         "label": "c",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "node": "d",
+         "x": 110,
+         "y": 238,
+         "as": "circle",
+         "label": "d",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 40,
+         "y": 100,
+         "size": 52,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "L1: yellow!",
+         "bubble": "right",
+         "bubble_w": 64
+        }
+       ],
+       "w": 180,
+       "h": 260
+      },
+      {
+       "backdrop": "pond",
+       "caption": "L2 = [c], even: blue.",
+       "items": [
+        {
+         "ripple": [
+          110,
+          95
+         ],
+         "radii": [
+          24,
+          70,
+          112
+         ],
+         "squash": 0.45
+        },
+        {
+         "node": "s",
+         "x": 110,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "a",
+         "x": 62,
+         "y": 145,
+         "as": "circle",
+         "label": "a",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "b",
+         "x": 158,
+         "y": 145,
+         "as": "circle",
+         "label": "b",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "c",
+         "x": 110,
+         "y": 192,
+         "as": "circle",
+         "label": "c",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "node": "d",
+         "x": 110,
+         "y": 238,
+         "as": "circle",
+         "label": "d",
+         "r": 15,
+         "size": 14
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 40,
+         "y": 100,
+         "size": 52,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "L2: blue!",
+         "bubble": "right",
+         "bubble_w": 64
+        }
+       ],
+       "w": 180,
+       "h": 260
+      },
+      {
+       "backdrop": "pond",
+       "caption": "L3 = [d], odd: yellow.",
+       "items": [
+        {
+         "ripple": [
+          110,
+          95
+         ],
+         "radii": [
+          24,
+          70,
+          112,
+          152
+         ],
+         "squash": 0.45
+        },
+        {
+         "node": "s",
+         "x": 110,
+         "y": 95,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "a",
+         "x": 62,
+         "y": 145,
+         "as": "circle",
+         "label": "a",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "b",
+         "x": 158,
+         "y": 145,
+         "as": "circle",
+         "label": "b",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "c",
+         "x": 110,
+         "y": 192,
+         "as": "circle",
+         "label": "c",
+         "r": 15,
+         "size": 14,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "node": "d",
+         "x": 110,
+         "y": 238,
+         "as": "circle",
+         "label": "d",
+         "r": 15,
+         "size": 14,
+         "color": "yellow",
+         "tag": "L3"
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 40,
+         "y": 100,
+         "size": 52,
+         "pose": "hold_up",
+         "hold": "megaphone",
+         "face": "excited",
+         "say": "L3: yellow!",
+         "bubble": "right",
+         "bubble_w": 64
+        }
+       ],
+       "w": 180,
+       "h": 260
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bird",
+     "prop": "binoculars",
+     "title": "Where can a clash hide?",
+     "says": "Tweet! Remember: in BFS every edge joins nodes in the SAME layer or in NEXT-DOOR layers. Next-door layers always have different colours, one even and one odd. So the only edge that can clash is an edge with both ends inside one layer. That's the only place I need to look!",
+     "board": "edge between next-door layers: colours differ, fine\nedge inside one layer: same colour, CLASH",
+     "try": {
+      "q": "True or false: after BFS, an edge from a node in L2 to a node in L3 can be a clash.",
+      "a": "False. L2 is blue and L3 is yellow, so its two ends always differ."
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "An edge between next-door layers: one blue end, one yellow end.",
+       "items": [
+        {
+         "text": "L0",
+         "x": 40,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L1",
+         "x": 100,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L2",
+         "x": 160,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L3",
+         "x": 220,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "node": "u",
+         "x": 100,
+         "y": 80,
+         "as": "circle",
+         "label": "u",
+         "r": 15,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "v",
+         "x": 160,
+         "y": 130,
+         "as": "circle",
+         "label": "v",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "edge": [
+          "u",
+          "v"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "green"
+        },
+        {
+         "text": "fine",
+         "x": 145,
+         "y": 95,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "guy": "bird",
+         "x": 255,
+         "y": 212,
+         "size": 62,
+         "pose": "hold_up",
+         "hold": "binoculars",
+         "facing": "left",
+         "face": "happy",
+         "say": "Next door: 2 colours!",
+         "bubble": "left",
+         "bubble_w": 90
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "An edge inside one layer: both ends the same colour. The only clash!",
+       "items": [
+        {
+         "text": "L0",
+         "x": 40,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L1",
+         "x": 100,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L2",
+         "x": 160,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "text": "L3",
+         "x": 220,
+         "y": 22,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "node": "x",
+         "x": 160,
+         "y": 80,
+         "as": "circle",
+         "label": "x",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "y",
+         "x": 160,
+         "y": 150,
+         "as": "circle",
+         "label": "y",
+         "r": 15,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "edge": [
+          "x",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "text": "CLASH",
+         "x": 210,
+         "y": 115,
+         "style": "tag",
+         "size": 12,
+         "color": "red"
+        },
+        {
+         "guy": "bird",
+         "x": 60,
+         "y": 212,
+         "size": 62,
+         "pose": "point",
+         "hold": "binoculars",
+         "face": "surprised",
+         "effects": [
+          "exclaim"
+         ],
+         "say": "Same layer!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "clipboard",
+     "title": "The BFS test by hand",
+     "says": "Out comes my checklist again! Write the layers. Then look at each edge and ask: are both ends in the same layer? If no edge is, the graph is bipartite, and the two sides are the even layers and the odd layers.",
+     "board": "1. layers by BFS\n2. any edge inside one layer?\n   no  -> bipartite: X = even layers, Y = odd layers\n   yes -> not bipartite",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0.5,
+        "color": "yellow"
+       },
+       {
+        "id": "b",
+        "x": 0.25,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.25,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.5,
+        "y": 0.5
+       },
+       {
+        "id": "e",
+        "x": 0.75,
+        "y": 0.5
+       },
+       {
+        "id": "f",
+        "x": 1,
+        "y": 0.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "d"
+       },
+       {
+        "from": "d",
+        "to": "e"
+       },
+       {
+        "from": "e",
+        "to": "f"
+       }
+      ],
+      "width": 300,
+      "height": 110
+     },
+     "try": {
+      "q": "Run the BFS test from a on Bee's new graph (edges a-b, a-c, b-d, c-d, d-e, e-f). Bipartite? If so, give the two sides.",
+      "a": "L0 = [a], L1 = [b, c], L2 = [d], L3 = [e], L4 = [f]. No edge lies inside a layer. Bipartite: X = [a, d, f], Y = [b, c, e].",
+      "lines": 3
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "1. Write the BFS layers from p.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 70,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "tag": "L0"
+        },
+        {
+         "node": "q",
+         "x": 95,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "tag": "L1"
+        },
+        {
+         "node": "r",
+         "x": 95,
+         "y": 100,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13,
+         "tag": "L1"
+        },
+        {
+         "node": "t",
+         "x": 150,
+         "y": 70,
+         "as": "circle",
+         "label": "t",
+         "r": 13,
+         "size": 13,
+         "tag": "L2"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "t"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "r",
+          "t"
+         ],
+         "as": "line"
+        },
+        {
+         "row": [
+          "p"
+         ],
+         "x": 125,
+         "y": 140,
+         "cell": 22,
+         "label": "L0"
+        },
+        {
+         "row": [
+          "q",
+          "r"
+         ],
+         "x": 136,
+         "y": 166,
+         "cell": 22,
+         "label": "L1"
+        },
+        {
+         "row": [
+          "t"
+         ],
+         "x": 125,
+         "y": 192,
+         "cell": 22,
+         "label": "L2"
+        },
+        {
+         "guy": "bee",
+         "x": 40,
+         "y": 212,
+         "size": 62,
+         "pose": "hold_up",
+         "hold": "clipboard",
+         "face": "thinking"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "2. Colour, then check each edge: none inside a layer.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 70,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "q",
+         "x": 95,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "r",
+         "x": 95,
+         "y": 100,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "t",
+         "x": 150,
+         "y": 70,
+         "as": "circle",
+         "label": "t",
+         "r": 13,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "green"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "green"
+        },
+        {
+         "edge": [
+          "q",
+          "t"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "green"
+        },
+        {
+         "edge": [
+          "r",
+          "t"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "green"
+        },
+        {
+         "guy": "bee",
+         "x": 40,
+         "y": 212,
+         "size": 62,
+         "pose": "point",
+         "hold": "clipboard",
+         "face": "happy",
+         "say": "No edge in a layer!",
+         "bubble": "up",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "3. Bipartite! Even layers X, odd layers Y.",
+       "items": [
+        {
+         "node": "p",
+         "x": 40,
+         "y": 70,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "q",
+         "x": 95,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "r",
+         "x": 95,
+         "y": 100,
+         "as": "circle",
+         "label": "r",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "t",
+         "x": 150,
+         "y": 70,
+         "as": "circle",
+         "label": "t",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "p",
+          "r"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "q",
+          "t"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "r",
+          "t"
+         ],
+         "as": "line"
+        },
+        {
+         "text": "X = [p, t]",
+         "x": 140,
+         "y": 150,
+         "style": "tag",
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "text": "Y = [q, r]",
+         "x": 140,
+         "y": 182,
+         "style": "tag",
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "guy": "bee",
+         "x": 40,
+         "y": 212,
+         "size": 62,
+         "pose": "cheer",
+         "face": "proud",
+         "effects": [
+          "sparkles"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "ladybug",
+     "prop": "ladder",
+     "title": "A clash hands us an odd cycle",
+     "says": "Tricky bit, go slow! Say edge x-y sits inside layer Lj. Climb up the BFS tree from x and from y, one layer per step, until the two climbs meet at a node z in layer Li. Each climb is j - i edges. Add the edge x-y and you get a cycle of length 2(j - i) + 1. That is always odd!",
+     "board": "x-y inside Lj, climbs meet at z in Li\nz up-to x: j - i edges\nz up-to y: j - i edges\ncycle = 2(j - i) + 1: ODD",
+     "try": {
+      "q": "x-y is an edge inside L4, and the climbs meet in L1. How long is the cycle? What if they meet in L3 instead?",
+      "a": "2(4 - 1) + 1 = 7. Meeting in L3: 2(4 - 3) + 1 = 3, a triangle. Both odd."
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "x-y sits inside layer L2.",
+       "items": [
+        {
+         "node": "z",
+         "x": 120,
+         "y": 45,
+         "as": "circle",
+         "label": "z",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "u",
+         "x": 75,
+         "y": 100,
+         "as": "circle",
+         "label": "u",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "w",
+         "x": 165,
+         "y": 100,
+         "as": "circle",
+         "label": "w",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "x",
+         "x": 75,
+         "y": 160,
+         "as": "circle",
+         "label": "x",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "node": "y",
+         "x": 165,
+         "y": 160,
+         "as": "circle",
+         "label": "y",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "edge": [
+          "z",
+          "u"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "z",
+          "w"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "u",
+          "x"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "w",
+          "y"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "x",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "guy": "ladybug",
+         "x": 30,
+         "y": 212,
+         "size": 54,
+         "pose": "point",
+         "face": "surprised",
+         "effects": [
+          "exclaim"
+         ]
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "Climb up from x and from y. They meet at z in L0.",
+       "items": [
+        {
+         "node": "z",
+         "x": 120,
+         "y": 45,
+         "as": "circle",
+         "label": "z",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "u",
+         "x": 75,
+         "y": 100,
+         "as": "circle",
+         "label": "u",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "w",
+         "x": 165,
+         "y": 100,
+         "as": "circle",
+         "label": "w",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "x",
+         "x": 75,
+         "y": 160,
+         "as": "circle",
+         "label": "x",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "node": "y",
+         "x": 165,
+         "y": 160,
+         "as": "circle",
+         "label": "y",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "edge": [
+          "z",
+          "u"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "z",
+          "w"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "u",
+          "x"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "w",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "x",
+          "y"
+         ],
+         "as": "line",
+         "color": "red"
+        },
+        {
+         "arrow": [
+          [
+           60,
+           150
+          ],
+          [
+           60,
+           110
+          ],
+          [
+           100,
+           52
+          ]
+         ],
+         "curve": 0.2,
+         "color": "coral",
+         "width": 3
+        },
+        {
+         "arrow": [
+          [
+           182,
+           150
+          ],
+          [
+           182,
+           110
+          ],
+          [
+           140,
+           52
+          ]
+         ],
+         "curve": 0.2,
+         "color": "coral",
+         "width": 3
+        },
+        {
+         "text": "2 up",
+         "x": 34,
+         "y": 190,
+         "style": "tag",
+         "size": 11
+        },
+        {
+         "text": "2 up",
+         "x": 180,
+         "y": 190,
+         "style": "tag",
+         "size": 11
+        },
+        {
+         "guy": "ladybug",
+         "x": 112,
+         "y": 212,
+         "size": 50,
+         "pose": "hold_up",
+         "hold": "ladder",
+         "face": "determined"
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "Cycle z-u-x-y-w-z: 2(2 - 0) + 1 = 5.",
+       "items": [
+        {
+         "node": "z",
+         "x": 120,
+         "y": 45,
+         "as": "circle",
+         "label": "z",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L0"
+        },
+        {
+         "node": "u",
+         "x": 75,
+         "y": 100,
+         "as": "circle",
+         "label": "u",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "w",
+         "x": 165,
+         "y": 100,
+         "as": "circle",
+         "label": "w",
+         "r": 14,
+         "size": 13,
+         "color": "yellow",
+         "tag": "L1"
+        },
+        {
+         "node": "x",
+         "x": 75,
+         "y": 160,
+         "as": "circle",
+         "label": "x",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "node": "y",
+         "x": 165,
+         "y": 160,
+         "as": "circle",
+         "label": "y",
+         "r": 14,
+         "size": 13,
+         "color": "blue",
+         "tag": "L2"
+        },
+        {
+         "edge": [
+          "z",
+          "u"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "z",
+          "w"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "u",
+          "x"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "w",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "x",
+          "y"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "text": "5 edges: odd!",
+         "x": 130,
+         "y": 200,
+         "style": "tag",
+         "size": 13
+        },
+        {
+         "guy": "ladybug",
+         "x": 30,
+         "y": 212,
+         "size": 50,
+         "pose": "cheer",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "mushroom",
+     "prop": "magnifier",
+     "title": "Catching an odd cycle by hand",
+     "says": "Let's catch one together. Find the edge inside a layer. Climb from both ends, one layer at a time, until the climbers meet. Write the loop: up one side, down the other, and across the clash edge. A 'no' answer must come with this odd cycle as proof, and a 'yes' with the colouring.",
+     "board": "1. find edge x-y inside a layer\n2. climb up from x and from y\n3. stop where they meet, at z\n4. cycle: z down to x, x-y, y up to z\nproof of NO = the odd cycle\nproof of YES = the colouring",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "s",
+        "x": 0,
+        "y": 0.5,
+        "color": "blue"
+       },
+       {
+        "id": "a",
+        "x": 0.25,
+        "y": 0.5
+       },
+       {
+        "id": "b",
+        "x": 0.55,
+        "y": 0
+       },
+       {
+        "id": "c",
+        "x": 0.55,
+        "y": 1
+       },
+       {
+        "id": "d",
+        "x": 0.9,
+        "y": 0
+       },
+       {
+        "id": "e",
+        "x": 0.9,
+        "y": 1
+       }
+      ],
+      "edges": [
+       {
+        "from": "s",
+        "to": "a"
+       },
+       {
+        "from": "a",
+        "to": "b"
+       },
+       {
+        "from": "a",
+        "to": "c"
+       },
+       {
+        "from": "b",
+        "to": "d"
+       },
+       {
+        "from": "c",
+        "to": "e"
+       },
+       {
+        "from": "d",
+        "to": "e"
+       }
+      ],
+      "width": 300,
+      "height": 110
+     },
+     "try": {
+      "q": "Mushroom's graph has edges s-a, a-b, a-c, b-d, c-e, d-e. Run the test from s. Bipartite? If not, give the odd cycle.",
+      "a": "L0 = [s], L1 = [a], L2 = [b, c], L3 = [d, e]. Edge d-e is inside L3. Climb: d to b to a, and e to c to a. They meet at a, in L1. Odd cycle a, b, d, e, c, back to a: 2(3 - 1) + 1 = 5 edges. Not bipartite.",
+      "lines": 4
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "1. Find an edge inside one layer: d-e.",
+       "items": [
+        {
+         "node": "s",
+         "x": 40,
+         "y": 45,
+         "as": "circle",
+         "label": "s",
+         "r": 12,
+         "size": 12,
+         "color": "blue"
+        },
+        {
+         "node": "a",
+         "x": 100,
+         "y": 30,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "b",
+         "x": 100,
+         "y": 75,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 155,
+         "y": 55,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12,
+         "color": "blue"
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 120,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "size": 12,
+         "color": "yellow",
+         "tag": "L3"
+        },
+        {
+         "node": "e",
+         "x": 185,
+         "y": 120,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12,
+         "color": "yellow",
+         "tag": "L3"
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "guy": "mushroom",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "hold_up",
+         "hold": "magnifier",
+         "face": "surprised",
+         "say": "d-e, both in L3!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "2. Climb up from d and from e: they meet at c.",
+       "items": [
+        {
+         "node": "s",
+         "x": 40,
+         "y": 45,
+         "as": "circle",
+         "label": "s",
+         "r": 12,
+         "size": 12,
+         "color": "blue"
+        },
+        {
+         "node": "a",
+         "x": 100,
+         "y": 30,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "b",
+         "x": 100,
+         "y": 75,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 155,
+         "y": 55,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12,
+         "color": "blue",
+         "tag": "meet"
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 120,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "size": 12,
+         "color": "yellow",
+         "tag": "L3"
+        },
+        {
+         "node": "e",
+         "x": 185,
+         "y": 120,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12,
+         "color": "yellow",
+         "tag": "L3"
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line",
+         "highlight": true
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line",
+         "color": "red"
+        },
+        {
+         "guy": "mushroom",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "point",
+         "face": "thinking",
+         "say": "d up to c, e up to c.",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "3. Loop c-d-e-c: 2(3 - 2) + 1 = 3 edges, odd.",
+       "items": [
+        {
+         "node": "s",
+         "x": 40,
+         "y": 45,
+         "as": "circle",
+         "label": "s",
+         "r": 12,
+         "size": 12,
+         "color": "blue"
+        },
+        {
+         "node": "a",
+         "x": 100,
+         "y": 30,
+         "as": "circle",
+         "label": "a",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "b",
+         "x": 100,
+         "y": 75,
+         "as": "circle",
+         "label": "b",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 155,
+         "y": 55,
+         "as": "circle",
+         "label": "c",
+         "r": 12,
+         "size": 12,
+         "color": "blue"
+        },
+        {
+         "node": "d",
+         "x": 130,
+         "y": 120,
+         "as": "circle",
+         "label": "d",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "node": "e",
+         "x": 185,
+         "y": 120,
+         "as": "circle",
+         "label": "e",
+         "r": 12,
+         "size": 12,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "s",
+          "a"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "s",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "c",
+          "e"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "coral"
+        },
+        {
+         "text": "odd cycle!",
+         "x": 158,
+         "y": 168,
+         "style": "tag",
+         "size": 12
+        },
+        {
+         "guy": "mushroom",
+         "x": 45,
+         "y": 212,
+         "size": 64,
+         "pose": "cheer",
+         "face": "proud",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "Proof of NO!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "sun",
+     "prop": "stopwatch",
+     "title": "How fast is the test?",
+     "says": "m is the number of edges and n the number of nodes. The test is one BFS, so it takes O(m + n). If the graph is in pieces, one BFS can't reach everything, so start a fresh BFS from each node not coloured yet. Still O(m + n) in total, since each node and edge is handled once.",
+     "board": "one BFS: O(m + n)\nin pieces: new BFS from each uncoloured node\ntotal still O(m + n)",
+     "try": {
+      "q": "A graph has 3 connected pieces, n = 100 nodes and m = 300 edges. How many BFS runs does the test start? About how many looks in total?",
+      "a": "3 runs, one per piece. About n + 2m = 100 + 600 = 700 looks, which is O(m + n).",
+      "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "BFS from a colours a's piece only.",
+       "items": [
+        {
+         "node": "a",
+         "x": 35,
+         "y": 70,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "blue",
+         "tag": "BFS 1"
+        },
+        {
+         "node": "b",
+         "x": 85,
+         "y": 45,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 85,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "node": "p",
+         "x": 150,
+         "y": 60,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "color": "gray"
+        },
+        {
+         "node": "q",
+         "x": 185,
+         "y": 110,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "color": "gray"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 60,
+         "y": 212,
+         "size": 60,
+         "pose": "hold_up",
+         "hold": "stopwatch",
+         "face": "happy",
+         "say": "p, q not reached!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Start a new BFS from a node not coloured yet.",
+       "items": [
+        {
+         "node": "a",
+         "x": 35,
+         "y": 70,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 85,
+         "y": 45,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 85,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "node": "p",
+         "x": 150,
+         "y": 60,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "color": "blue",
+         "tag": "BFS 2"
+        },
+        {
+         "node": "q",
+         "x": 185,
+         "y": 110,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "sun",
+         "x": 60,
+         "y": 212,
+         "size": 60,
+         "pose": "point",
+         "face": "excited",
+         "say": "Fresh BFS from p!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "All pieces done. Total work still O(m + n).",
+       "items": [
+        {
+         "node": "a",
+         "x": 35,
+         "y": 70,
+         "as": "circle",
+         "label": "a",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 85,
+         "y": 45,
+         "as": "circle",
+         "label": "b",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 85,
+         "y": 100,
+         "as": "circle",
+         "label": "c",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "node": "p",
+         "x": 150,
+         "y": 60,
+         "as": "circle",
+         "label": "p",
+         "r": 13,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "q",
+         "x": 185,
+         "y": 110,
+         "as": "circle",
+         "label": "q",
+         "r": 13,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line"
+        },
+        {
+         "text": "each node, each edge: once",
+         "x": 110,
+         "y": 145,
+         "style": "tag",
+         "size": 11
+        },
+        {
+         "guy": "sun",
+         "x": 60,
+         "y": 212,
+         "size": 60,
+         "pose": "cheer",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "O(m + n)!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "cat",
+     "prop": "puzzle",
+     "title": "Turning a problem into a graph",
+     "says": "Lots of puzzles are this same question in disguise! Nodes are the things to split. Draw an edge between two things that must be in DIFFERENT groups. Then ask: is this graph bipartite? The two sides are the two groups.",
+     "board": "node = a thing to split\nedge = 'these two must be apart'\nvalid split = a 2-colouring\nso: test for bipartite",
+     "try": {
+      "q": "Two work shifts. Cat can't share a shift with Frog, Frog can't share with Bee, and Bee can't share with Cat. Draw the graph. Is a split possible?",
+      "a": "Nodes Cat, Frog, Bee with edges Cat-Frog, Frog-Bee, Bee-Cat: a triangle, an odd cycle. Not bipartite, so no split works.",
+      "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "office",
+       "caption": "Guys next to each other in the line can't work together.",
+       "items": [
+        {
+         "guy": "frog",
+         "x": 30,
+         "y": 205,
+         "size": 46,
+         "face": "angry",
+         "effects": [
+          "anger"
+         ]
+        },
+        {
+         "guy": "bunny",
+         "x": 78,
+         "y": 205,
+         "size": 46,
+         "facing": "left",
+         "face": "angry"
+        },
+        {
+         "guy": "snail",
+         "x": 126,
+         "y": 205,
+         "size": 46,
+         "face": "angry",
+         "effects": [
+          "anger"
+         ]
+        },
+        {
+         "guy": "bird",
+         "x": 174,
+         "y": 205,
+         "size": 44,
+         "facing": "left",
+         "face": "angry"
+        },
+        {
+         "text": "can't share a shift",
+         "x": 102,
+         "y": 60,
+         "style": "sign",
+         "size": 12,
+         "post": 20
+        }
+       ]
+      },
+      {
+       "backdrop": "office",
+       "caption": "Nodes = the guys. Edges = 'must be apart'.",
+       "items": [
+        {
+         "node": "F",
+         "x": 32,
+         "y": 70,
+         "as": "box",
+         "label": "Frog",
+         "r": 19,
+         "size": 10
+        },
+        {
+         "node": "U",
+         "x": 82,
+         "y": 70,
+         "as": "box",
+         "label": "Bunny",
+         "r": 19,
+         "size": 10
+        },
+        {
+         "node": "S",
+         "x": 132,
+         "y": 70,
+         "as": "box",
+         "label": "Snail",
+         "r": 19,
+         "size": 10
+        },
+        {
+         "node": "D",
+         "x": 180,
+         "y": 70,
+         "as": "box",
+         "label": "Bird",
+         "r": 19,
+         "size": 10
+        },
+        {
+         "edge": [
+          "F",
+          "U"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "U",
+          "S"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "S",
+          "D"
+         ],
+         "as": "line"
+        },
+        {
+         "guy": "cat",
+         "x": 40,
+         "y": 212,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "puzzle",
+         "face": "thinking",
+         "say": "edge = must be apart",
+         "bubble": "right",
+         "bubble_w": 90
+        }
+       ]
+      },
+      {
+       "backdrop": "office",
+       "caption": "A 2-colouring is a split into two shifts.",
+       "items": [
+        {
+         "node": "F",
+         "x": 32,
+         "y": 70,
+         "as": "box",
+         "label": "Frog",
+         "r": 19,
+         "size": 10,
+         "color": "blue"
+        },
+        {
+         "node": "U",
+         "x": 82,
+         "y": 70,
+         "as": "box",
+         "label": "Bunny",
+         "r": 19,
+         "size": 10,
+         "color": "yellow"
+        },
+        {
+         "node": "S",
+         "x": 132,
+         "y": 70,
+         "as": "box",
+         "label": "Snail",
+         "r": 19,
+         "size": 10,
+         "color": "blue"
+        },
+        {
+         "node": "D",
+         "x": 180,
+         "y": 70,
+         "as": "box",
+         "label": "Bird",
+         "r": 19,
+         "size": 10,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "F",
+          "U"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "U",
+          "S"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "S",
+          "D"
+         ],
+         "as": "line"
+        },
+        {
+         "text": "shift 1: Frog, Snail",
+         "x": 102,
+         "y": 125,
+         "style": "tag",
+         "size": 11,
+         "color": "blue"
+        },
+        {
+         "text": "shift 2: Bunny, Bird",
+         "x": 102,
+         "y": 152,
+         "style": "tag",
+         "size": 11,
+         "color": "yellow"
+        },
+        {
+         "guy": "cat",
+         "x": 102,
+         "y": 214,
+         "size": 46,
+         "pose": "cheer",
+         "face": "excited",
+         "effects": [
+          "sparkles"
+         ]
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bunny",
+     "prop": "heart",
+     "title": "Friends and enemies",
+     "says": "Sometimes a pair must be in the SAME group. Then give each edge a label. A friend edge means 'same group'. An enemy edge means 'different groups'. Run BFS just the same: reaching w from u along a friend edge, w copies u's group; along an enemy edge, w gets the other group.",
+     "board": "friend edge: same group\nenemy edge: different groups\nw already has the wrong group? inconsistent",
+     "try": {
+      "q": "Friends: 1-2. Enemies: 2-3 and 1-4. Put 1 in group A. Where do 2, 3 and 4 go?",
+      "a": "2 in A (friend of 1). 3 in B (enemy of 2). 4 in B (enemy of 1). Every label is happy."
+     },
+     "strip": [
+      {
+       "backdrop": "park",
+       "caption": "Friends hug: same group.",
+       "items": [
+        {
+         "guy": "frog",
+         "x": 72,
+         "y": 205,
+         "size": 62,
+         "pose": "hug",
+         "face": "love",
+         "effects": [
+          "hearts"
+         ]
+        },
+        {
+         "guy": "cat",
+         "x": 134,
+         "y": 205,
+         "size": 62,
+         "pose": "hug",
+         "facing": "left",
+         "face": "love"
+        },
+        {
+         "text": "friend: same group",
+         "x": 108,
+         "y": 45,
+         "style": "tag",
+         "size": 12
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "Enemies keep apart: different groups.",
+       "items": [
+        {
+         "guy": "bee",
+         "x": 38,
+         "y": 205,
+         "size": 58,
+         "face": "angry",
+         "effects": [
+          "anger"
+         ]
+        },
+        {
+         "guy": "snail",
+         "x": 168,
+         "y": 205,
+         "size": 58,
+         "facing": "left",
+         "face": "angry",
+         "effects": [
+          "anger"
+         ]
+        },
+        {
+         "text": "enemy: different groups",
+         "x": 108,
+         "y": 45,
+         "style": "tag",
+         "size": 11
+        }
+       ]
+      },
+      {
+       "backdrop": "park",
+       "caption": "u is in A. Friend w copies A; enemy v gets B.",
+       "items": [
+        {
+         "node": "u",
+         "x": 102,
+         "y": 50,
+         "as": "circle",
+         "label": "u",
+         "r": 15,
+         "size": 13,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "node": "w",
+         "x": 40,
+         "y": 130,
+         "as": "circle",
+         "label": "w",
+         "r": 15,
+         "size": 13,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "node": "v",
+         "x": 165,
+         "y": 130,
+         "as": "circle",
+         "label": "v",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "edge": [
+          "u",
+          "w"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "u",
+          "v"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "guy": "bunny",
+         "x": 102,
+         "y": 214,
+         "size": 56,
+         "pose": "hold_up",
+         "hold": "heart",
+         "face": "happy"
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "frog",
+     "prop": "magnet",
+     "title": "Enemies flip, friends keep",
+     "says": "Walk around a cycle of labelled edges. A friend edge keeps your group. An enemy edge flips it. To arrive back at the start in the group you began in, you need an even number of flips. So a cycle with an odd number of enemy edges means the labels can't all be obeyed.",
+     "board": "friend: keep group     enemy: flip group\ncycle with an ODD number of enemy edges\n=> inconsistent",
+     "visual": {
+      "type": "graph",
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0.5,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 1,
+        "y": 1
+       },
+       {
+        "id": "3",
+        "x": 0,
+        "y": 1
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2",
+        "label": "enemy",
+        "dashed": true
+       },
+       {
+        "from": "2",
+        "to": "3",
+        "label": "enemy",
+        "dashed": true
+       },
+       {
+        "from": "3",
+        "to": "1",
+        "label": "friend"
+       }
+      ],
+      "width": 220,
+      "height": 100,
+      "caption": "Solid = friend, dashed = enemy."
+     },
+     "try": {
+      "q": "Frog's triangle has enemies 1-2 and 2-3 and friends 3-1. Consistent? What if 3-1 were an enemy edge too?",
+      "a": "Two enemy edges is even, so yes: 1 in A, 2 in B, 3 in A. With 3-1 an enemy too, there are 3 enemy edges, odd, so it is inconsistent.",
+      "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Start at p in group A.",
+       "items": [
+        {
+         "node": "p",
+         "x": 75,
+         "y": 40,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "node": "q",
+         "x": 155,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 155,
+         "y": 125,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 75,
+         "y": 125,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "s",
+          "p"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "guy": "frog",
+         "x": 35,
+         "y": 212,
+         "size": 54,
+         "pose": "hold_up",
+         "hold": "magnet",
+         "face": "happy",
+         "say": "Start in A",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "p-q enemy: flip to B. q-r friend: keep B.",
+       "items": [
+        {
+         "node": "p",
+         "x": 75,
+         "y": 40,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "node": "q",
+         "x": 155,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "node": "r",
+         "x": 155,
+         "y": 125,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "node": "s",
+         "x": 75,
+         "y": 125,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "s",
+          "p"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "guy": "frog",
+         "x": 35,
+         "y": 212,
+         "size": 54,
+         "pose": "point",
+         "hold": "magnet",
+         "face": "thinking",
+         "say": "Flip, then keep",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "r-s: flip to A. s-p: flip to B, not A. 3 enemies: odd!",
+       "items": [
+        {
+         "node": "p",
+         "x": 75,
+         "y": 40,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B?!"
+        },
+        {
+         "node": "q",
+         "x": 155,
+         "y": 40,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "node": "r",
+         "x": 155,
+         "y": 125,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "node": "s",
+         "x": 75,
+         "y": 125,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "edge": [
+          "s",
+          "p"
+         ],
+         "as": "line",
+         "highlight": true,
+         "dashed": true,
+         "label": "enemy",
+         "color": "red"
+        },
+        {
+         "guy": "frog",
+         "x": 35,
+         "y": 212,
+         "size": 54,
+         "pose": "shrug",
+         "face": "worried",
+         "effects": [
+          "sweat"
+         ],
+         "say": "Back in B!",
+         "bubble": "right",
+         "bubble_w": 70
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "flower",
+     "prop": "glue",
+     "title": "Or glue the friends together",
+     "says": "Here's another way. Friends must share a group, so glue each group of friends (and friends of friends) into one node. If two glued-together people are enemies, stop: inconsistent. Otherwise run the plain bipartite test on the enemy edges.",
+     "board": "1. glue friends into one node\n2. enemies inside one glued node? inconsistent\n3. else: bipartite test on the enemy edges",
+     "try": {
+      "q": "Friends: 1-2 and 2-3. Enemies: 3-4 and 1-4. Glue, then test. Consistent? Give the groups.",
+      "a": "Glue 1, 2, 3 into one node. Both enemy edges join that node to 4: two nodes, one edge, bipartite. Consistent: A = [1, 2, 3], B = [4].",
+      "lines": 2
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "Friends p-q and r-s. Enemies q-r and p-s (dashed).",
+       "items": [
+        {
+         "node": "p",
+         "x": 55,
+         "y": 45,
+         "as": "circle",
+         "label": "p",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "q",
+         "x": 55,
+         "y": 130,
+         "as": "circle",
+         "label": "q",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "r",
+         "x": 150,
+         "y": 45,
+         "as": "circle",
+         "label": "r",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "node": "s",
+         "x": 150,
+         "y": 130,
+         "as": "circle",
+         "label": "s",
+         "r": 15,
+         "size": 13
+        },
+        {
+         "edge": [
+          "p",
+          "q"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "r",
+          "s"
+         ],
+         "as": "line",
+         "label": "friend"
+        },
+        {
+         "edge": [
+          "q",
+          "r"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "edge": [
+          "p",
+          "s"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "guy": "flower",
+         "x": 115,
+         "y": 214,
+         "size": 50,
+         "pose": "hold_up",
+         "hold": "glue",
+         "face": "happy"
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Glue each pair of friends into one node.",
+       "items": [
+        {
+         "node": "pq",
+         "x": 55,
+         "y": 70,
+         "as": "box",
+         "label": "p q",
+         "r": 22,
+         "size": 12
+        },
+        {
+         "node": "rs",
+         "x": 165,
+         "y": 70,
+         "as": "box",
+         "label": "r s",
+         "r": 22,
+         "size": 12
+        },
+        {
+         "edge": [
+          "pq",
+          "rs"
+         ],
+         "as": "line",
+         "dashed": true,
+         "label": "enemy"
+        },
+        {
+         "guy": "flower",
+         "x": 40,
+         "y": 212,
+         "size": 54,
+         "pose": "point",
+         "hold": "glue",
+         "face": "excited",
+         "say": "Glued!",
+         "bubble": "right",
+         "bubble_w": 60
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Test the enemy edge: A = [p, q], B = [r, s].",
+       "items": [
+        {
+         "node": "pq",
+         "x": 55,
+         "y": 70,
+         "as": "box",
+         "label": "p q",
+         "r": 22,
+         "size": 12,
+         "color": "blue",
+         "tag": "A"
+        },
+        {
+         "node": "rs",
+         "x": 165,
+         "y": 70,
+         "as": "box",
+         "label": "r s",
+         "r": 22,
+         "size": 12,
+         "color": "yellow",
+         "tag": "B"
+        },
+        {
+         "edge": [
+          "pq",
+          "rs"
+         ],
+         "as": "line",
+         "dashed": true
+        },
+        {
+         "guy": "flower",
+         "x": 40,
+         "y": 212,
+         "size": 54,
+         "pose": "cheer",
+         "face": "proud",
+         "effects": [
+          "sparkles"
+         ],
+         "say": "Consistent!",
+         "bubble": "right",
+         "bubble_w": 80
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "bee",
+     "prop": "notebook",
+     "title": "Writing the full answer",
+     "says": "When a question says 'design an algorithm', graders want four parts. (a) The algorithm, step by step. (b) Why it works, in a sentence or two. (c) A proof: if it says yes, the answer really is yes, and if it says no, the answer really is no. (d) The running time, with the reason.",
+     "board": "(a) algorithm, step by step\n(b) why it works\n(c) proof: yes really yes, no really no\n(d) running time + reason",
+     "try": {
+      "q": "For the BFS bipartite test, what goes in part (c)?",
+      "a": "If it says yes, every edge was checked and joins two colours, so the colouring is a real 2-colouring. If it says no, the clash edge gives an odd cycle, and an odd cycle can't be 2-coloured.",
+      "lines": 3
+     },
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "classroom",
+      "items": [
+       {
+        "text": "(a) the algorithm, step by step\n(b) why it works\n(c) proof: yes really yes,\n     no really no\n(d) running time + reason",
+        "x": 400,
+        "y": 85,
+        "style": "board",
+        "size": 14,
+        "width": 300
+       },
+       {
+        "guy": "bee",
+        "x": 215,
+        "y": 205,
+        "size": 90,
+        "pose": "point",
+        "hold": "notebook",
+        "face": "excited",
+        "bubble": "up",
+        "say": "Four parts, every time!",
+        "bubble_w": 120
+       },
+       {
+        "guy": "cat",
+        "x": 330,
+        "y": 228,
+        "size": 52,
+        "pose": "sit",
+        "face": "happy",
+        "wear": [
+         "grad_cap"
+        ]
+       },
+       {
+        "guy": "frog",
+        "x": 410,
+        "y": 228,
+        "size": 52,
+        "pose": "sit",
+        "face": "thinking"
+       },
+       {
+        "guy": "snail",
+        "x": 490,
+        "y": 228,
+        "size": 52,
+        "pose": "sit",
+        "face": "happy"
+       },
+       {
+        "guy": "bird",
+        "x": 70,
+        "y": 225,
+        "size": 58,
+        "pose": "hold_up",
+        "hold": "pencil",
+        "face": "happy"
+       }
+      ]
+     }
+    },
+    {
+     "guy": "cat",
+     "prop": "crayon",
+     "title": "Memory trick: you can't 2-colour a triangle",
+     "says": "Here's the saying to keep: you can't 2-colour a triangle. Any odd cycle is a stretched-out triangle: walk round it taking turns with two colours and you come back on the wrong one. So bipartite means exactly: no odd cycle.",
+     "board": "you can't 2-colour a triangle\nodd cycle = stretched triangle\nbipartite <=> no odd cycle",
+     "try": {
+      "q": "Can you 2-colour a 7-cycle? A 10-cycle?",
+      "a": "7-cycle: no, 7 is odd. 10-cycle: yes, 10 is even."
+     },
+     "strip": [
+      {
+       "backdrop": "classroom",
+       "caption": "You can't 2-colour a triangle.",
+       "items": [
+        {
+         "node": "a",
+         "x": 180,
+         "y": 60,
+         "as": "circle",
+         "label": "a",
+         "r": 17,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 140,
+         "y": 140,
+         "as": "circle",
+         "label": "b",
+         "r": 17,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 220,
+         "y": 140,
+         "as": "circle",
+         "label": "c",
+         "r": 17,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "a",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "guy": "cat",
+         "x": 60,
+         "y": 210,
+         "size": 70,
+         "pose": "hold_up",
+         "hold": "crayon",
+         "face": "confused",
+         "effects": [
+          "question"
+         ],
+         "say": "Only 2 crayons? Can't!",
+         "bubble": "up",
+         "bubble_w": 100
+        }
+       ]
+      },
+      {
+       "backdrop": "classroom",
+       "caption": "Any odd cycle is a stretched triangle: the same clash.",
+       "items": [
+        {
+         "node": "a",
+         "x": 190,
+         "y": 50,
+         "as": "circle",
+         "label": "a",
+         "r": 14,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "b",
+         "x": 249,
+         "y": 90,
+         "as": "circle",
+         "label": "b",
+         "r": 14,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "c",
+         "x": 226,
+         "y": 155,
+         "as": "circle",
+         "label": "c",
+         "r": 14,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "node": "d",
+         "x": 154,
+         "y": 155,
+         "as": "circle",
+         "label": "d",
+         "r": 14,
+         "size": 13,
+         "color": "yellow"
+        },
+        {
+         "node": "e",
+         "x": 131,
+         "y": 90,
+         "as": "circle",
+         "label": "e",
+         "r": 14,
+         "size": 13,
+         "color": "blue"
+        },
+        {
+         "edge": [
+          "a",
+          "b"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "b",
+          "c"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "c",
+          "d"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "d",
+          "e"
+         ],
+         "as": "line"
+        },
+        {
+         "edge": [
+          "e",
+          "a"
+         ],
+         "as": "line",
+         "highlight": true,
+         "color": "red"
+        },
+        {
+         "guy": "cat",
+         "x": 60,
+         "y": 210,
+         "size": 70,
+         "pose": "point",
+         "face": "proud",
+         "say": "A stretched triangle!",
+         "bubble": "up",
+         "bubble_w": 100
+        }
+       ]
+      }
+     ],
+     "strip_size": {
+      "w": 640,
+      "h": 220
+     }
+    },
+    {
+     "guy": "frog",
+     "prop": "trophy",
+     "title": "You did it!",
+     "says": "Two teams, odd cycles, the BFS test and friend-and-enemy puzzles: you know them all now! The worked examples on the next pages use exactly these steps.",
+     "board": "bipartite = 2-colourable = no odd cycle\nBFS test: even layers blue, odd yellow\nclash = edge inside a layer\nclash -> odd cycle, length 2(j - i) + 1\nO(m + n), fresh BFS for each piece\nmodel: node = thing, edge = must be apart\nfriend: same, enemy: flip\nanswer: algorithm, why, proof, time",
+     "act": {
+      "w": 600,
+      "h": 240,
+      "backdrop": "stage",
+      "items": [
+       {
+        "text": "Two teams, no odd cycles!",
+        "x": 300,
+        "y": 40,
+        "style": "big",
+        "size": 26,
+        "width": 460
+       },
+       {
+        "guy": "bunny",
+        "x": 70,
+        "y": 220,
+        "size": 70,
+        "pose": "cheer",
+        "face": "excited",
+        "effects": [
+         "sparkles"
+        ]
+       },
+       {
+        "guy": "cat",
+        "x": 150,
+        "y": 220,
+        "size": 72,
+        "pose": "jump",
+        "face": "laughing"
+       },
+       {
+        "guy": "frog",
+        "x": 300,
+        "y": 222,
+        "size": 100,
+        "pose": "hold_up",
+        "hold": "trophy",
+        "face": "excited",
+        "effects": [
+         "sparkles"
+        ],
+        "wear": [
+         "party_hat"
+        ],
+        "say": "You did it!",
+        "bubble": "right",
+        "bubble_w": 100
+       },
+       {
+        "guy": "bee",
+        "x": 450,
+        "y": 220,
+        "size": 70,
+        "pose": "cheer",
+        "facing": "left",
+        "face": "laughing"
+       },
+       {
+        "guy": "ladybug",
+        "x": 530,
+        "y": 220,
+        "size": 66,
+        "pose": "jump",
+        "facing": "left",
+        "face": "excited",
+        "effects": [
+         "hearts"
+        ]
+       },
+       {
+        "prop": "confetti_popper",
+        "x": 210,
+        "y": 110,
+        "size": 46,
+        "rotate": -20
+       }
+      ]
+     }
+    }
+   ],
    "title": "Bipartite graphs, and turning a problem into a graph",
    "source": "K&T 3.4; homework 3 problem 3; challenge 2 problems 1 and 3",
    "why": {
