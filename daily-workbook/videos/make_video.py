@@ -233,20 +233,32 @@ class Video:
         return total / FPS
 
 
-def blink_at(f, seed):
-    return (f + seed * 37) % 83 < 3
+_IDLE = {}
 
 
-def bob_at(f, amp=4.0, period=40):
-    return int(round(amp * math.sin(2 * math.pi * f / period)))
+def _idle(seed):
+    if seed not in _IDLE:
+        import motion
+        _IDLE[seed] = motion.Idle(motion.seed_of("story", seed), 24 * 60 * 20)
+    return _IDLE[seed]
+
+
+def bob_at(f, amp=4.0, period=40, seed=0):
+    """Story mode's resting motion: a breath (seeded, never periodic, eased), at most 2 px, not a bounce."""
+    return -int(round(min(amp, 2.0) * _idle((seed, period)).at(f)[0]))
+
+
+def motion_mod():
+    import motion
+    return motion
 
 
 def talk_face(f, talking, base, seed):
+    """Story mode's face: the mouth follows the voice's loudness; random blinks otherwise (motion.py)."""
+    m = motion_mod().Motion(eyes=_idle(seed).at(f)[5])
     if talking is not None:
-        return "talk_open" if talking.loud(f) and ((f - talking.start) // FLAP) % 2 == 0 else "talk_shut"
-    if blink_at(f, seed) and base in ("happy", "excited", "proud", "talk_shut"):
-        return "blink"
-    return base
+        m.mouth = motion_mod().mouth_level(talking, f)
+    return m.face(base)
 
 
 def panel_backdrop(panel):

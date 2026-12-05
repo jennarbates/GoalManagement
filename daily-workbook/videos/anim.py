@@ -8,6 +8,7 @@ stage.py and cast.py are used as they are; this module only wraps them.
 """
 import math
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,7 @@ if str(REPO) not in sys.path:
 
 import cast
 import stage
+import structures
 
 W, H = 1280, 720
 CONTENT_H = 600
@@ -31,6 +33,34 @@ cast.FACES.setdefault("blink", dict(eyes="closed", mouth="smile", blush=True))
 
 APPEAR = {"guy": 1, "prop": 2, "node": 3, "edge": 4, "arrow": 5, "trail": 5, "ripple": 5, "text": 6, "row": 6,
           "bubble": 9}
+
+
+@contextmanager
+def posed(pose, rig):
+    """Lay motion (drop, lean, tilt, head_dx, stretch in figure units: motion.Motion.rig) onto a pose for one
+    cast.figure call: the pose's own numbers plus these, put back afterwards. drop < 0 raises the body while
+    the feet stay planted."""
+    key = pose if pose in cast.POSES else "stand"
+    saved = cast.POSES[key]
+    if rig:
+        drop, lean, tilt, hdx, _ = rig
+        P = dict(saved)
+        P["drop"] = P.get("drop", 0) + drop
+        P["lean"] = P.get("lean", 0) + lean
+        P["tilt"] = P.get("tilt", 0) + tilt
+        P["head_dx"] = P.get("head_dx", 0) + hdx
+        cast.POSES[key] = P
+    try:
+        yield
+    finally:
+        cast.POSES[key] = saved
+
+
+def stretched(svg, x, y, rig):
+    """Scale a drawn guy vertically about its feet (x, y) by the rig's stretch."""
+    if not rig or abs(rig[4] - 1) < 1e-4:
+        return svg
+    return f'<g transform="translate({x:.1f} {y:.1f}) scale(1 {rig[4]:.4f}) translate({-x:.1f} {-y:.1f})">{svg}</g>'
 
 
 def esc(s):
@@ -68,7 +98,10 @@ def scene_parts(spec, w, h):
     for i, it in enumerate(items):
         z = float(i)
         if "guy" in it:
-            svg, anc, bbox = stage._place_guy(it, cx)
+            rig = it.get("_rig")
+            with posed(it.get("pose", "stand"), rig):
+                svg, anc, bbox = stage._place_guy(it, cx)
+            svg = stretched(svg, it["x"], it["y"], rig)
             parts.append(Part("guy", svg, z, (it["x"], it["y"]), (APPEAR["guy"], i)))
             obstacles.append(bbox)
             if it.get("say") or it.get("think"):
@@ -113,6 +146,10 @@ def scene_parts(spec, w, h):
         elif "row" in it:
             svg, bbox = stage._row_item(it, cx)
             parts.append(Part("row", svg, z, _centre(bbox), (APPEAR["row"], i)))
+            obstacles.append(bbox)
+        elif structures.kind_of(it):
+            bbox = structures.bbox(it)
+            parts.append(Part("row", structures.draw(it), z, _centre(bbox), (APPEAR["row"], i)))
             obstacles.append(bbox)
     placed = []
     for k, b in enumerate(bubbles):
@@ -173,12 +210,13 @@ def empty_frame(x, y, w, h, number, r=14):
             + stage._text(x + 15, y + 20, str(number), 13, bold=True, fill="#8a7f75"))
 
 
-def guy_svg(name, x, y, size, pose="stand", face="happy", facing="right", hold=None, wear=(), effects=()):
-    """A cast member with feet at (x, y), size px tall, in video coordinates."""
+def guy_svg(name, x, y, size, pose="stand", face="happy", facing="right", hold=None, wear=(), effects=(), rig=None):
+    """A cast member with feet at (x, y), size px tall, in video coordinates; rig: motion.Motion.rig(size / 120)."""
     g = {"guy": name, "x": x, "y": y, "size": size, "pose": pose, "face": face, "facing": facing, "hold": hold,
          "wear": list(wear), "effects": list(effects)}
-    svg, _, _ = stage._place_guy(g, stage._Ctx(W, CONTENT_H, True))
-    return svg
+    with posed(pose, rig):
+        svg, _, _ = stage._place_guy(g, stage._Ctx(W, CONTENT_H, True))
+    return stretched(svg, x, y, rig)
 
 
 def text_lines(x, y, lines, size, fill=INK, bold=False, anchor="middle", lh=1.3, extra=""):

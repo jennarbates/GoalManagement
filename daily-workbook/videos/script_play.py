@@ -53,6 +53,7 @@ from pathlib import Path
 
 import anim
 import make_video as mv
+import motion
 import speech
 from anim import W, CONTENT_H
 
@@ -182,13 +183,11 @@ class Persona:
         return self.states[min(k, len(self.states) - 1)]
 
 
-def guy_face(f, says_active, name, base, seed):
-    talking = says_active if (says_active is not None and says_active.who == name) else None
-    return mv.talk_face(f, talking, base, seed)
-
-
-def bob_for(f, says_active, name, amp=3):
-    return mv.bob_at(f, amp) if (says_active is not None and says_active.who == name) else 0
+def live(troupe, name, f, talking, base, size, walking=False):
+    """(face, rig) for a guy drawn size px tall: breathing, blinks, weight shifts, listening and talking
+    (motion.py), laid on the base face and pose."""
+    m = troupe.at(name, f, talking, walking)
+    return m.face(base), m.rig(size / 120)
 
 
 # ---------------------------------------------------------------- scene model
@@ -272,6 +271,9 @@ def resolve_spec(script, lesson, b):
     spec.pop("caption", None)
     if b.get("backdrop"):
         spec["backdrop"] = b["backdrop"]
+    for dim in ("w", "h"):   # a beat can widen a shared scene (room for a queue or stack beside the graph)
+        if b.get(dim):
+            spec[dim] = b[dim]
     for it in spec.get("items", []):
         if "node" in it and b.get("node_as"):
             it["as"] = b["node_as"]
@@ -324,10 +326,21 @@ class SceneTrack:
         self.tall = False
         if VERTICAL and not card and self.base.get("tall"):
             self._tall(b)
+        elif VERTICAL and not card and (b.get("vset") or b.get("vshift")):
+            self._vset(b)   # no graph to re-arrange, but the beat still places things for the narrow box
         if card:
             self._card_fit(aspect or SCENE_CARD[2] / SCENE_CARD[3])
         elif VERTICAL:
             self._card_fit(aspect, restyle=False)
+
+    def _vset(self, b):
+        for items, _ in self.states:
+            for key, props in b.get("vset", {}).items():
+                if key in items.d:
+                    items.d[key].update(copy.deepcopy(props))
+            for key, (dx, dy) in b.get("vshift", {}).items():
+                if key in items.d:
+                    _shift(items.d[key], dx, dy)
 
     def _tall(self, b):
         """Vertical layout: put the nodes where spec["tall"] says (same nodes, edges and labels, re-arranged top to
@@ -394,6 +407,8 @@ class SceneTrack:
                 if "guy" in it and key in vis:
                     sz = it.get("size", 90)
                     extents.append((it["x"] - sz * 0.38, it["y"] - sz * 1.02, it["x"] + sz * 0.38, it["y"] + 4))
+                if key in vis and anim.structures.kind_of(it):
+                    extents.append(anim.structures.bbox(it))
                 if not restyle and key in vis and ("text" in it or "row" in it):
                     try:
                         bb = (anim.stage._text_item if "text" in it else anim.stage._row_item)(it, cx)[1]
@@ -499,8 +514,9 @@ def _shift(it, dx, dy):
         it["ripple"] = [r[0] + dx, r[1] + dy] + list(r[2:])
 
 
-def scene_svg(track, k, prog, faces, dys, backdrop_alpha=1.0, moving=None):
-    """The scene body for state k. prog: {key: pop progress}; faces/dys: {guy name: face / dy};
+def scene_svg(track, k, prog, faces, rigs, backdrop_alpha=1.0, moving=None, ds=None):
+    """The scene body for state k. prog: {key: pop progress}; faces/rigs: {guy name: face / motion rig};
+    ds: {key: (item before, eased progress)} for queues and stacks changing right now;
     moving: {guy key: (x, y, pose, facing, trail points or None)} for guys walking right now."""
     keyed = track.visible(k)
     moving = moving or {}
@@ -522,7 +538,10 @@ def scene_svg(track, k, prog, faces, dys, backdrop_alpha=1.0, moving=None):
     for key, it in keyed:
         if "guy" in it and it["guy"] in faces:
             it["face"] = faces[it["guy"]]
-            it["y"] = it["y"] + dys.get(it["guy"], 0) * it.get("size", 90) / 300
+            if it["guy"] in rigs:
+                it["_rig"] = rigs[it["guy"]]
+        if ds and key in ds:
+            it = dict(ds[key][2], _from=ds[key][0], _t=ds[key][1])
         items.append(it)
     spec = dict(track.base)
     spec["items"] = items
@@ -553,9 +572,10 @@ def backdrop_full(name):
     return f'<g transform="scale(2)">{anim.stage.BACKDROPS.get(name, anim.stage._bd_plain)(anim.stage._Ctx(W / 2, CONTENT_H / 2, True))}</g>'
 
 
-def host_svg(host, face, dy, size=380, x=215):
-    return anim.guy_svg(host["guy"], x, CONTENT_H - 10 + dy, size, host.get("pose", "stand"), face,
-                        host.get("facing", "right"), host.get("hold"), host.get("wear", ()), host.get("effects", ()))
+def host_svg(host, face, rig, size=380, x=215):
+    return anim.guy_svg(host["guy"], x, CONTENT_H - 10, size, host.get("pose", "stand"), face,
+                        host.get("facing", "right"), host.get("hold"), host.get("wear", ()), host.get("effects", ()),
+                        rig=rig)
 
 
 def card_svg(card, box, cd):
@@ -701,6 +721,7 @@ def talk_beat(v, b, ctx, name):
     says, end = schedule(v, lines, t_in + 8, ctx["names"])
     nframes = end + 10
     changes = change_frames(says)
+    troupe = motion.Troupe(("talk", ctx["n"]), says, nframes)
     ribbon, top = "", 40
     if b.get("ribbon"):
         ribbon, rb = anim.ribbon(W / 2, 70 if VERTICAL else 52, b["ribbon"], 40 if VERTICAL else 34, 1000 if not VERTICAL else 960)
@@ -743,26 +764,23 @@ def talk_beat(v, b, ctx, name):
             if walking:
                 pose = "walk"
                 facing = "right" if start_x[i] < xs[i] else "left"
-                dy = -abs(math.sin(f * 0.7)) * 8
+                dy = -motion.walk_hop(f + 3 * i, 8)
             else:
+                dy = 0
                 if nm == speaker:
                     pose = p.get("pose") or talk_pose(talking.line, first_line.get(nm) == cur_i and k == cur_i + 1)                         if "pose" not in p else p["pose"]
                     others = [xs[j] for j, gg in enumerate(guys) if gg["guy"] != nm]
                     mid = sum(others) / len(others) if others else W / 2
                     facing = "right" if mid >= xs[i] else "left"
-                    dy = bob_for(f, talking, nm, 5)
                 else:
                     pose = p.get("pose", g.get("pose", "stand"))
                     tx = sx if sx is not None else W / 2
                     facing = "right" if tx >= xs[i] else "left"
-                    dy = 0
-                    if talking is not None and talking.start <= f < talking.start + 8:
-                        dy = -4 * math.sin(math.pi * (f - talking.start) / 8)
             base = p.get("face", g.get("face", "happy"))
             if nm != speaker and excited and "face" not in p:
                 base = "excited"
-            face = guy_face(f, talking, nm, base, i * 3)
-            st.append((round(x, 1), pose, face, facing, round(dy, 1)))
+            face, rig = live(troupe, nm, f, talking, base, g.get("size", size), walking)
+            st.append((round(x, 1), pose, face, facing, round(dy, 1), rig))
         j = k - 1
         pic = None
         if j in pics:
@@ -772,14 +790,14 @@ def talk_beat(v, b, ctx, name):
         def svg():
             out = [back, behind, ribbon]
             for i, g in enumerate(guys):
-                x, pose, face, facing, dy = st[0][i]
+                x, pose, face, facing, dy, rig = st[0][i]
                 hold = g.get("hold")
                 if hold is None and TALK_PROPS.get(g["guy"]):
                     hold = {"left": TALK_PROPS[g["guy"]]}
                 if pose == "walk" and isinstance(hold, str):
                     hold = {"left": hold}
                 out.append(anim.guy_svg(g["guy"], x, feet + dy, g.get("size", size), pose, face, facing,
-                                        hold, g.get("wear", ()), g.get("effects", ())))
+                                        hold, g.get("wear", ()), g.get("effects", ()), rig=rig))
             if st[1]:
                 cx, cy, cw, ch, head, inner = pics[st[1][0]]
                 out.append(thought_cloud(cx, cy, cw, ch, head, inner, st[1][1]))
@@ -904,8 +922,46 @@ def moving_at(moves, f):
         trail = None
         if m["trail"]:
             trail = [(round(p[0], 1), round(p[1] + 8, 1)) for p in pts[: i + 1]] + [(round(x, 1), round(y + 8, 1))]
-        hop = 0 if done else -abs(math.sin(f * 0.9)) * 4
+        hop = 0 if done else -motion.walk_hop(f, 4)
         out[m["key"]] = (round(x, 1), round(y + hop, 1), None if done else m["pose"], facing if not done else None, trail)
+    return out
+
+
+DS_FRAMES = 16   # a queue / stack / table change slides over this many frames
+
+
+def ds_at(track, k, changes, f, says=None):
+    """{key: (item before, eased progress, item to draw)} for queues, stacks and tables changing at state k
+    right now. A queue or stack with "seq" (its states one operation at a time, the last = its final contents)
+    steps through them across the line, so every single enqueue / dequeue / push / pop is seen."""
+    if k < 1:
+        return {}
+    prev = dict(track.visible(k - 1))
+    out = {}
+    for key, it in track.visible(k):
+        kind = anim.structures.kind_of(it)
+        if not kind or key not in prev or prev[key] == it:
+            continue
+        if prev[key].get(kind) == it.get(kind):   # only a label or the lit arrow changed: nothing moves
+            continue
+        seq = it.get("seq")
+        if seq and says is not None and kind in ("queue", "stack"):
+            s_ = says[k - 1]
+            n = len(seq)
+            span = max(DS_FRAMES * n, (s_.end - s_.start) * 0.8)
+            times = [s_.start + i * span / n for i in range(n)]
+            i = max([j for j in range(n) if times[j] <= f] or [0])
+            t = (f - times[i]) / DS_FRAMES
+            if i == n - 1 and t >= 1:
+                continue
+            frm = prev[key] if i == 0 else dict(it, **{kind: seq[i - 1]})
+            frm = {kk: vv for kk, vv in frm.items() if kk != "seq"}
+            out[key] = (frm, round(min(1.0, max(0.0, t)), 3), dict(it, **{kind: seq[i]}))
+            continue
+        t = (f - changes[k - 1] - 2) / DS_FRAMES
+        if t >= 1:
+            continue
+        out[key] = ({kk: vv for kk, vv in prev[key].items() if kk != "seq"}, round(max(0.0, t), 3), it)
     return out
 
 
@@ -942,6 +998,7 @@ def scene_beat(v, b, ctx, name):
     says, end = schedule(v, lines, done + 4, ctx["names"])
     nframes = end + 12
     changes = change_frames(says)
+    troupe = motion.Troupe(("scene", ctx["n"]), says, nframes)
     rib = banner(ctx["section"])
     seed = ctx["n"]
     if track:
@@ -968,7 +1025,9 @@ def scene_beat(v, b, ctx, name):
     for k in range(1, len(says) + 1):
         moved = {m["key"] for m in moves[k]}
         new, changed = pops[k - 1]
-        pops[k - 1] = (new, changed - moved)
+        cur = dict(track.visible(k)) if track else {}
+        slid = {key for key in changed if anim.structures.kind_of(cur.get(key, {}))}
+        pops[k - 1] = (new, changed - moved - slid)
 
     def draw(f, talking):
         k = state_index(changes, f)
@@ -986,36 +1045,39 @@ def scene_beat(v, b, ctx, name):
                 for key in changed:
                     prog[key] = min(1.0, 0.6 + 0.4 * (f - t0 + 1) / mv.POP)
             prog = {key: round(p, 3) for key, p in prog.items() if p < 1.0}
-            faces, dys = {}, {}
+            faces, rigs = {}, {}
             pers = persona.at(k)
+            gitems = {it["guy"]: (key, it) for key, it in track.visible(k) if "guy" in it}
             for i, nm in enumerate(track.guys(k)):
                 if host and nm == host["guy"]:
                     continue
+                key, it = gitems[nm]
                 base = pers.get(nm, {}).get("face")
                 if base is None:
-                    base = next((it.get("face", "happy") for _, it in track.visible(k) if it.get("guy") == nm), "happy")
-                faces[nm] = guy_face(f, talking, nm, base, seed + i)
-                dys[nm] = bob_for(f, talking, nm, 4)
+                    base = it.get("face", "happy")
+                walking = key in moving and moving[key][2] is not None
+                faces[nm], rigs[nm] = live(troupe, nm, f, talking, base, it.get("size", 90) * s, walking)
+            ds = ds_at(track, k, changes, f, says)
         else:
-            faces, dys = {}, {}
+            faces, rigs, ds = {}, {}, {}
         ba = min(1.0, (f + 1) / mv.FADE) if build else 1.0
         hstate = None
         if host:
             p = persona.at(k).get(host["guy"], {})
-            hface = guy_face(f, talking, host["guy"], p.get("face", host.get("face", "happy")), seed + 7)
-            hdy = bob_for(f, talking, host["guy"], 3)
-            hstate = (hface, hdy, p.get("pose", host.get("pose", "stand")))
+            hface, hrig = live(troupe, host["guy"], f, talking, p.get("face", host.get("face", "happy")), lay["host"][1])
+            hstate = (hface, hrig, p.get("pose", host.get("pose", "stand")))
         cstate = None
         if cam:
             who = says[k - 1].who if k > 0 and says[k - 1].who in anim.cast.CHARS else first_who
             if who:
                 cp = persona.at(k).get(who, {})
                 ctalk = talking is not None and talking.who == who
-                cstate = (who, guy_face(f, talking, who, cp.get("face", "happy"), seed + 11),
-                          bob_for(f, talking, who, 4), "point" if ctalk else cp.get("pose", "stand"))
+                cface, crig = live(troupe, who, f, talking, cp.get("face", "happy"), cam[1])
+                cstate = (who, cface, crig, "point" if ctalk else cp.get("pose", "stand"))
         card = cards[k]
         cd = countdown_at(says, f)
-        state = (k, tuple(sorted(prog.items())), tuple(sorted(faces.items())), tuple(sorted(dys.items())),
+        state = (k, tuple(sorted(prog.items())), tuple(sorted(faces.items())), tuple(sorted(rigs.items())),
+                 tuple(sorted((key, x[1], repr(x[0].get('queue', x[0].get('stack'))), repr(x[2].get('queue', x[2].get('stack'))), repr(x[2].get('table'))) for key, x in ds.items())),
                  round(ba, 2), hstate, cd, cstate, tuple(sorted((key, (m[0], m[1], m[2], m[3], len(m[4] or ()))) for key, m in moving.items())))
 
         def svg():
@@ -1025,12 +1087,12 @@ def scene_beat(v, b, ctx, name):
                 h["pose"] = hstate[2]
                 out.append(host_svg(h, hstate[0], hstate[1], lay["host"][1], lay["host"][0]))
             if cstate:
-                who, cface, cdy, cpose = cstate
+                who, cface, crig, cpose = cstate
                 prop = TALK_PROPS.get(who)
                 out.append(host_svg({"guy": who, "pose": cpose, "hold": {"left": prop} if prop else None,
-                                     "facing": "left" if cam[0] > W * 0.6 else "right"}, cface, cdy, cam[1], cam[0]))
+                                     "facing": "left" if cam[0] > W * 0.6 else "right"}, cface, crig, cam[1], cam[0]))
             if track:
-                body = scene_svg(track, k, prog, faces, dys, ba, moving)
+                body = scene_svg(track, k, prog, faces, rigs, ba, moving, ds)
                 fb = anim.frame_box(0, 0, track.w, track.h, body, track.w, track.h)
                 out.append(f'<g transform="translate({ox:.1f} {oy:.1f}) scale({s:.4f})">{fb}</g>')
                 if cd and not card:
@@ -1059,7 +1121,7 @@ def board_beat(v, b, ctx, name):
     hx, hsize = (540, 560) if VERTICAL else (215, 380)
     size = anim.board_size(text, bw - 88, bh - 88)
     host = {"guy": b["guy"], "pose": b.get("pose", "point"), "hold": b.get("hold")}
-    seed = ctx["n"]
+    troupe = motion.Troupe(("board", ctx["n"]), says, nframes)
 
     def draw(f, talking):
         k = state_index(changes, f)
@@ -1070,16 +1132,15 @@ def board_beat(v, b, ctx, name):
         # whoever is speaking stands at the board (the beat's "guy" before the first line)
         who = says[k - 1].who if k > 0 and says[k - 1].who in anim.cast.CHARS else host["guy"]
         p = persona.at(k).get(who, {})
-        face = guy_face(f, talking, who, p.get("face", "happy"), seed)
-        dy = bob_for(f, talking, who, 3)
+        face, rig = live(troupe, who, f, talking, p.get("face", "happy"), hsize)
         pose = p.get("pose", host["pose"])
         hold = TALK_PROPS.get(who) if who != host["guy"] else host.get("hold")
 
         def svg():
             board = anim.chalkboard(bx, by, bw, bh, text, shown, app, size)
             h = {"guy": who, "pose": pose, "hold": {"left": hold} if isinstance(hold, str) else hold}
-            return anim.content_svg(rib + board + host_svg(h, face, dy, hsize, hx))
-        return (shown, round(app, 2), who, face, dy, pose), svg
+            return anim.content_svg(rib + board + host_svg(h, face, rig, hsize, hx))
+        return (shown, round(app, 2), who, face, rig, pose), svg
 
     record(v, name, says)
     v.shot(name, nframes, draw, says, sub_at=sub_at_fn(says))

@@ -9,6 +9,10 @@ narrator SAYS. Follow it in every script, and teach speech.py's cleaner the same
 - Single letters must sound like the letter. The engine may respell for the voice (a lone "a" is spoken as
   "eigh" so it isn't read as "uh"; "I" as a name, not the pronoun), but the script text just says "a".
 
+- Define every term and abbreviation out loud the first time it comes up, before using it: say the full name
+  and what it means in plain words ("BFS stands for breadth-first search: we search wide first"), with the full
+  name on screen as it's said. Repeat the full name once in recaps.
+
 ## Principles (from spoken-maths practice: MathSpeak, ClearSpeak, Chang's Handbook for Spoken Mathematics)
 1. Grouping is the real danger, not word choice. "x plus y squared" can mean two different things. Make the
    grouping audible: "x plus y, all squared", "a over the quantity b plus c", or just reword it.
