@@ -12,19 +12,26 @@ matching practice problem (same index in the topic's "problems" and
   * Random: dealt from a shuffled deck of every question (each one comes up
     before any repeats), never from a topic this workbook's course-order
     questions cover and never the same as the last workbook's.
-  * Review: REVIEW_PER_DAY questions you already did in course order, one
-    from a couple of workbooks ago and one from further back (spaced review).
-    Only the "on your own" part is printed: can you still do it cold?
+  * Review: REVIEW_PER_DAY questions you already did in course order. Only
+    the "on your own" part is printed: can you still do it cold? Each topic
+    is a card in srs.py, named "cs311:<topic key>". Every "on your own" part
+    has tick boxes, the ticks decide when the topic is due again, and a review
+    prints one of its questions you already did (one you missed, if any).
+    Workbooks built before srs.py keep the random pair they were printed with.
 
 Problems live in cs311_problems.json, so add more there at any time. No
-network, no model, no saved state: everything is a function of the workbook
-number (1, 2, 3, ...), so it never falls behind a calendar.
+network, no model. The course-order and random questions are a function of
+the workbook number (1, 2, 3, ...), so they never fall behind a calendar.
 """
 from __future__ import annotations
 
 import json
 import random
+from datetime import date
 from pathlib import Path
+
+import progression
+import srs
 
 PROBLEMS_FILE = Path(__file__).resolve().parent / "cs311_problems.json"
 COURSE_NAME = "CS311 Algorithms"
@@ -33,6 +40,7 @@ COURSE_PER_DAY = 6                # course-order questions per workbook
 # They still come up now and then as the random review question.
 COURSE_SKIP = {"stable-matching"}
 REVIEW_PER_DAY = 2                # past course-order questions to redo each workbook
+TRACK = "cs311"
 _SHUFFLE_SEED = 311
 
 
@@ -82,21 +90,63 @@ def random_question(n: int, topics: list[dict]) -> tuple[int, int]:
     return prev
 
 
-def review_questions(n: int, topics: list[dict],
-                     exclude: set[tuple[int, int]] = frozenset()) -> list[tuple[tuple[int, int], int]]:
-    """Up to REVIEW_PER_DAY past course-order questions, each with the workbook it was in.
+def card_id(topics: list[dict], ti: int) -> str:
+    return f"{TRACK}:{topics[ti]['key']}"
 
-    The first comes from two workbooks ago (the last one in workbook 2), the
-    next from four or more back (or anything earlier when there isn't that
-    much history yet).
-    """
-    past = n - 1
-    if past <= 0:
-        return []
+
+def _done_before(n: int, topics: list[dict]) -> dict[tuple[int, int], int]:
+    """Every course-order question of workbooks before n, with the most recent workbook it was in."""
     done = {}
     for k in range(n - 1, 0, -1):
         for q in course_order_questions(k, topics):
-            done.setdefault(q, k)  # most recent workbook it was in
+            done.setdefault(q, k)
+    return done
+
+
+def review_questions(n: int, topics: list[dict], exclude: set[tuple[int, int]] = frozenset(),
+                     today: date | None = None) -> list[tuple[tuple[int, int], int]]:
+    """Up to REVIEW_PER_DAY past course-order questions, each with the workbook it was in.
+
+    A recorded workbook gets the questions it was printed with, one from before
+    srs.py its original random pair, and a new one the topics srs.py says are
+    due (never a topic this workbook is teaching), one question each.
+    """
+    done = _done_before(n, topics)
+    if not done:
+        return []
+    index = {card_id(topics, ti): ti for ti in range(len(topics))}
+    state = srs.load_state()
+    saved = srs.printed(n, state)
+    if saved is not None:
+        picks = [(index[card], qi) for card, qi in map(srs.split_item, saved) if card in index]
+        picks = [q for q in picks if q not in exclude]
+    elif n <= progression.last_built():
+        return _legacy_review(n, done, exclude)
+    else:
+        busy = {ti for ti, _ in exclude}
+        seen = {}
+        for ti, qi in sorted(done, key=done.get):
+            if ti not in busy and (ti, qi) not in exclude:
+                seen.setdefault(card_id(topics, ti), []).append(qi)
+        cards = srs.pick_cards(list(seen), REVIEW_PER_DAY, today or date.today(), state,
+                               before=n, seed=f"{TRACK}-review-{n}")
+        picks = []
+        # One question per due topic; while few topics have been taught, the
+        # spare slots take a second question from the same topics.
+        while len(picks) < REVIEW_PER_DAY and any(seen[c] for c in cards):
+            for c in cards:
+                if seen[c] and len(picks) < REVIEW_PER_DAY:
+                    qi = srs.pick_variant(c, seen[c], state, f"{c}-review-{n}")
+                    seen[c].remove(qi)
+                    picks.append((index[c], qi))
+    return [(q, done[q]) for q in picks if q in done]
+
+
+def _legacy_review(n: int, done: dict, exclude: set) -> list[tuple[tuple[int, int], int]]:
+    """The review of workbooks built before srs.py: one question from two
+    workbooks ago (the last one in workbook 2), the next from four or more back
+    (or anything earlier when there isn't that much history yet)."""
+    past = n - 1
     rng = random.Random(f"workbook-{n}-review")
     recent = [q for q, k in done.items() if n - k == min(2, past)]
     older = [q for q, k in done.items() if n - k >= 4]
@@ -132,22 +182,41 @@ def _question(topics: list[dict], ti: int, qi: int, kind: str) -> dict:
         "question_count": count,
         "worked": t["problems"][qi],
         "practice": t["practice"][qi],
+        "srs_id": srs.item_id(card_id(topics, ti), qi),
     }
 
 
-def daily_set(n: int | None = None) -> dict:
+def graded_items(day: dict) -> list[dict]:
+    """The tick-box questions of one daily_set(), in printed order: the "on your
+    own" part of each course-order question, of the random one, then the reviews."""
+    day = day or {}
+    questions = (list(day.get("course_order") or []) + ([day["random"]] if day.get("random") else [])
+                 + list(day.get("review") or []))
+    return [{"id": q["srs_id"],
+             "label": f"cs311 · {q['topic']} Q{q['question_number']} · "
+                      + ("redo it cold" if q["kind"] == "review" else "on your own"),
+             "problem": q["practice"]["problem"]}
+            for q in questions]
+
+
+def srs_items(n: int) -> list[dict]:
+    """Workbook n's graded questions, for "python srs.py grade"."""
+    return graded_items(daily_set(n))
+
+
+def daily_set(n: int | None = None, today: date | None = None) -> dict:
     """Workbook n's course-order questions (a list), random question and reviews.
 
-    n defaults to the next workbook to be built.
+    n defaults to the next workbook to be built. `today` is the day the review
+    is chosen for.
     """
     if n is None:
-        import progression
         n = progression.next_number()
     n = max(1, n)
     topics = load_topics()
     course = course_order_questions(n, topics)
     rti, rqi = random_question(n, topics)
-    review = review_questions(n, topics, exclude=set(course) | {(rti, rqi)})
+    review = review_questions(n, topics, exclude=set(course) | {(rti, rqi)}, today=today)
     return {
         "course": COURSE_NAME,
         "workbook": n,

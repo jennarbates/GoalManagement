@@ -9,12 +9,17 @@ How the section teaches (based on common advice for learning LeetCode):
     on a separate page, then the solution.
   * A fixed method on paper: UMPIRE (Understand, Match, Plan, Implement,
     Review, Evaluate).
-  * Spaced repetition: problems come back 3, 7, 14 and 30 workbooks later
-    to re-solve from memory.
+  * Spaced repetition: each problem is a card in srs.py, named "lc:<id>".
+    Tick how the solve went (missed = needed the solution, hard = needed a
+    hint, got it = alone) and it comes back to re-solve from memory 3, 7, 14
+    and 30 days after each success, then at doubling gaps. At most
+    REVIEWS_PER_DAY re-solves are printed in one workbook, the most overdue first.
 
-Settings live in leetcode_plan.json. To move up a level, change "level" (once
-leetcode_bank.LEVELS has that level). Progress lives in leetcode_progress.json:
-{"by_workbook": {"1": problem id, ...}}, keyed by workbook number, not date.
+Settings live in leetcode_plan.json: "review_after" is that ladder of days. To
+move up a level, change "level" (once leetcode_bank.LEVELS has that level).
+Progress lives in leetcode_progress.json: {"by_workbook": {"1": problem id, ...}},
+keyed by workbook number, not date. Workbooks built before srs.py keep the
+re-solves they were printed with (from 3, 7, 14 and 30 workbooks earlier).
 
     python3 leetcode.py            # the next workbook's problem and reviews
     python3 leetcode.py status     # progress through the current level
@@ -23,16 +28,20 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import leetcode_bank
 import progression
+import srs
 
 HERE = Path(__file__).resolve().parent
 PLAN_FILE = HERE / "leetcode_plan.json"
 PROGRESS_FILE = HERE / "leetcode_progress.json"
 
 DEFAULT_PLAN = {"level": "easy", "minutes": 25, "review_after": [3, 7, 14, 30]}
+TRACK = "lc"
+REVIEWS_PER_DAY = 2       # a re-solve is a whole problem, so only a couple per workbook
 
 
 def load_plan() -> dict:
@@ -63,7 +72,48 @@ def _all_problems() -> dict:
     return {p["id"]: p for problems in leetcode_bank.LEVELS.values() for p in problems}
 
 
-def daily_set(n: int | None = None, mark: bool = True) -> dict:
+def card_id(problem_id: str) -> str:
+    return f"{TRACK}:{problem_id}"
+
+
+def srs_ladders() -> dict:
+    return {TRACK: load_plan()["review_after"]}
+
+
+def _reviews(n: int, pid: str | None, by_wb: dict, by_id: dict, plan: dict, today: date | None) -> list[dict]:
+    """Earlier problems to re-solve in workbook n, each with how long ago it was new."""
+    first = {}
+    for k, old in sorted((int(k), v) for k, v in by_wb.items() if k.isdigit()):
+        if k < n and old in by_id and old != pid:
+            first.setdefault(old, k)
+    state = srs.load_state()
+    saved = srs.printed(n, state)
+    if saved is not None:
+        picks = [c.split(":", 1)[1] for c in (srs.split_item(i)[0] for i in saved) if c.startswith(TRACK + ":")]
+    elif n <= progression.last_built():
+        picks = [by_wb.get(str(n - ago)) for ago in plan["review_after"]]
+    else:
+        picks = [c.split(":", 1)[1] for c in srs.pick_cards(
+            [card_id(old) for old in first], REVIEWS_PER_DAY, today or date.today(), state,
+            before=n, seed=f"{TRACK}-review-{n}")]
+    return [{**by_id[old], "workbooks_ago": n - first[old]} for old in picks if old in first]
+
+
+def graded_items(day: dict) -> list[dict]:
+    """The tick-box questions of one daily_set(): the new problem, then the re-solves."""
+    day = day or {}
+    new = [day["problem"]] if day.get("problem") else []
+    return [{"id": srs.item_id(card_id(p["id"]), 0), "label": f"leetcode · {what}",
+             "problem": f"#{p['lc']} {p['title']}"}
+            for what, problems in (("new problem", new), ("re-solve", day.get("reviews", []))) for p in problems]
+
+
+def srs_items(n: int) -> list[dict]:
+    """Workbook n's graded problems, for "python srs.py grade"."""
+    return graded_items(daily_set(n, mark=False))
+
+
+def daily_set(n: int | None = None, mark: bool = True, today: date | None = None) -> dict:
     """Workbook n's new problem (next in roadmap order) plus any re-solves due.
 
     n defaults to the next workbook to be built. Rebuilding a workbook gives
@@ -92,11 +142,7 @@ def daily_set(n: int | None = None, mark: bool = True) -> dict:
         earlier = [by_id[i]["pattern"] for k, i in by_wb.items() if int(k) < n and i in by_id]
         new_pattern = problem["pattern"] not in earlier
 
-    reviews = []
-    for ago in plan["review_after"]:
-        old = by_wb.get(str(n - ago))
-        if old in by_id and old != pid:
-            reviews.append({**by_id[old], "workbooks_ago": ago})
+    reviews = _reviews(n, pid, by_wb, by_id, plan, today)
 
     position = next((i for i, p in enumerate(problems, 1) if problem and p["id"] == problem["id"]), None)
     return {

@@ -10,6 +10,12 @@ chapter, and a Vocabolario page with that day's words. Each exercise's answers
 are printed upside down right under it, so they can be checked straight away
 without being read by accident.
 
+Every workbook also opens with "Parole da ricordare": words from earlier days
+to write in Italian from memory, with tick boxes. srs.py chooses them (due ones
+first) and reschedules each word from the ticks. A word's card is named
+"it:<chapter>.<vocabulary group>.<position>". The list keeps coming after the
+last day of the course has been printed.
+
 Progress lives in italian_progress.json: {"by_workbook": {"workbook number": day_number}}.
 Set ITALIAN_PROGRESS_FILE (or italian.PROGRESS_FILE) to use another file.
 
@@ -30,8 +36,11 @@ import os
 import re
 import sys
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
+
+import srs
 
 HERE = Path(__file__).resolve().parent
 COURSE_FILE = HERE / "italian_course.json"
@@ -45,6 +54,9 @@ MINUTES = "60–90"
 ATTRIBUTION_HTML = ("Adapted from <i>Tutt* a tavola!</i> Volume 1 by Stacy Giufre and Melina Masterson, "
                     "CC BY-NC 4.0")
 ATTRIBUTION = re.sub(r"</?i>", "", ATTRIBUTION_HTML)
+TRACK = "it"
+RECALL_PER_DAY = 12       # earlier words to write from memory in each workbook
+RECALL_GROUP = "Italian · parole da ricordare"
 SAY_ALOUD = "Short on time? Say your answer aloud instead."
 WEEKDAYS_IT = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 
@@ -160,8 +172,52 @@ def save_progress(p: dict) -> None:
     _progress_path().write_text(json.dumps(p, indent=2) + "\n", encoding="utf-8")
 
 
-def daily_set(workbook: int | None = None, mark: bool = True) -> dict:
-    """The next unprinted day of the course (the same one when a workbook is rebuilt).
+def _word_card(chapter: int, group: int, position: int) -> str:
+    return f"{TRACK}:{chapter}.{group}.{position}"
+
+
+def recall_words(workbook: int, today: date | None = None) -> list[dict]:
+    """Words from days printed in earlier workbooks, to write from memory in this one.
+
+    A recorded workbook gets the words it was printed with, one from before
+    srs.py gets none, and a new one gets what srs.py picks.
+    """
+    import progression
+    course = load_course()
+    plan = plan_days(course)
+    chapters = {c["number"]: c for c in course["chapters"]}
+    words = {}
+    for wb, day in sorted((int(k), v) for k, v in load_progress()["by_workbook"].items() if k.isdigit()):
+        if wb < workbook and isinstance(day, int) and 1 <= day <= len(plan):
+            for chapter, group in plan[day - 1]["vocab"]:
+                for position, item in enumerate(chapters[chapter]["vocab"][group]["items"]):
+                    words[_word_card(chapter, group, position)] = item
+    state = srs.load_state()
+    saved = srs.printed(workbook, state)
+    if saved is not None:
+        cards = [srs.split_item(i)[0] for i in saved if i.startswith(TRACK + ":")]
+    elif workbook <= progression.last_built():
+        cards = []
+    else:
+        cards = srs.pick_cards(list(words), RECALL_PER_DAY, today or date.today(), state,
+                               before=workbook, seed=f"{TRACK}-recall-{workbook}")
+    return [{"id": srs.item_id(c, 0), **words[c]} for c in cards if c in words]
+
+
+def graded_items(day_set: dict) -> list[dict]:
+    """The tick-box questions of one daily_set(): its words to recall."""
+    return [{"id": w["id"], "label": RECALL_GROUP, "problem": f'{w["en"]}  ({w["it"]})', "group": RECALL_GROUP}
+            for w in (day_set or {}).get("recall", [])]
+
+
+def srs_items(n: int) -> list[dict]:
+    """Workbook n's graded words, for "python srs.py grade"."""
+    return graded_items({"recall": recall_words(n)})
+
+
+def daily_set(workbook: int | None = None, mark: bool = True, today: date | None = None) -> dict:
+    """The next unprinted day of the course (the same one when a workbook is rebuilt),
+    plus "recall": earlier words to write from memory.
 
     workbook is the workbook number it goes in (default: the next one to be
     built). Returns {"done": True, ...} once every day has been printed.
@@ -174,6 +230,7 @@ def daily_set(workbook: int | None = None, mark: bool = True) -> dict:
     plan = plan_days(course)
     progress = load_progress()
     by_wb = progress["by_workbook"]
+    recall = recall_words(workbook, today)
 
     n = by_wb.get(key)
     if not isinstance(n, int) or not 1 <= n <= len(plan):
@@ -181,11 +238,11 @@ def daily_set(workbook: int | None = None, mark: bool = True) -> dict:
         n = next((p["day"] for p in plan if p["day"] not in done), None)
         if n is None:
             return {"done": True, "day": None, "total_days": len(plan),
-                    "title": course["title"], "attribution": ATTRIBUTION}
+                    "title": course["title"], "attribution": ATTRIBUTION, "recall": recall}
         if mark:
             by_wb[key] = n
             save_progress(progress)
-    return day_set_for(n, course, plan)
+    return {**day_set_for(n, course, plan), "recall": recall}
 
 
 def day_set_for(n: int, course: dict | None = None, plan: list | None = None) -> dict:
@@ -735,6 +792,18 @@ def _vocab_units(vocab: list[dict]) -> list[Unit]:
     return units
 
 
+def _recall_unit(words: list[dict]) -> list[Unit]:
+    """Earlier words to write in Italian from memory, with tick boxes for srs.py."""
+    if not words:
+        return []
+    rows = [{"ask": w["en"], "answer": w["it"]} for w in words]
+    wraps = any(len(w["en"]) > 26 or len(w["it"]) > 16 for w in words)
+    height = 74 + math.ceil(len(rows) / srs.RECALL_COLUMNS) * (srs.RECALL_ROW_PX + (14 if wraps else 0))
+    return [Unit('<div class="card it-recall"><div class="mini-title">Parole da ricordare</div>'
+                 f'<div class="rc-note">Words from earlier days: write the Italian. {esc(srs.RECALL_NOTE)}</div>'
+                 f'{srs.recall_grid(rows)}</div>', height)]
+
+
 def lesson_units(ds: dict) -> list[Unit]:
     secs = ds["sections"]
     checks = "".join(f'<span class="it-todo"><span class="it-box"></span>{esc(s["id"])} {s["title"]}</span>'
@@ -752,6 +821,7 @@ def lesson_units(ds: dict) -> list[Unit]:
           'under each exercise: finish it, then turn the page around to check. A missing accent is close, but still '
           'learn where it goes. Circle the choice in multiple-choice questions.</div></div>',
         66 + 24 + 30 + flow_h(todo_w, CONTENT_W - 32, 24) + 58 + 14)]
+    units.extend(_recall_unit(ds.get("recall") or []))
 
     for s in secs:
         label = f"Italiano · capitolo {s['chapter']}"
@@ -781,12 +851,13 @@ def lesson_units(ds: dict) -> list[Unit]:
     return units
 
 
-def _done_pages() -> dict:
+def _done_pages(recall: list[dict] | None = None) -> dict:
     page = ('<div class="page flow"><div class="frame"><div class="it-sheet">'
             + section_title("Italiano · Tutt* a tavola!", "Finito! 🎉", esc(load_course()["volume"]))
             + '<div class="card"><div class="mini-title">You’ve printed every day of the Quaderno.</div>'
               '<div class="footer-note">Review the chapter vocabularies, redo the exercises you marked as shaky, '
               'or tell Claude you’re ready for the next chapters.</div></div>'
+            + "".join(u.html for u in _recall_unit(recall or []))
             + f'</div><div class="it-foot">{ATTRIBUTION_HTML}</div></div></div>')
     return {"css": CSS, "lesson_pages": [page], "answer_pages": []}
 
@@ -799,7 +870,7 @@ def render(day_set: dict) -> dict:
     lesson_pages; answer_pages is always empty (kept for older callers).
     """
     if day_set.get("done"):
-        return _done_pages()
+        return _done_pages(day_set.get("recall"))
     n = day_set["day"]
     lesson = pack(lesson_units(day_set))
     total = len(lesson)
@@ -808,7 +879,7 @@ def render(day_set: dict) -> dict:
     return {"css": CSS, "lesson_pages": lesson_pages, "answer_pages": []}
 
 
-CSS = """
+CSS = "<style>" + srs.RECALL_CSS + "</style>" + """
 <style>
   /* Italian (italian.py). Sized for the workbook's printed page. */
   .page.flow .frame:has(> .it-sheet) { min-height:10.1in; position:relative; }
