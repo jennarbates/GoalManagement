@@ -1,12 +1,14 @@
-"""Maths, machine learning and EMT lessons, one of each per workbook.
+"""Maths, machine learning, EMT and kernel programming lessons, one of each per workbook.
 
-Three tracks run side by side, each with its own lesson file:
+Four tracks run side by side, each with its own lesson file:
 
   maths   linalg_lessons.json   linear algebra, then calculus and probability,
                                 each paired with a use in computer science
   ml      ml_lessons.json       machine learning from nothing
   emt     emt_lessons.json      emergency medical technician course, one small
                                 idea per workbook
+  kernels kernel_lessons.json   GPU kernel programming in Python with Numba,
+                                after GPU-Puzzles, then matmul and MLIR-AIR
 
 A lesson is printed as four pages:
 
@@ -16,6 +18,14 @@ A lesson is printed as four pages:
                 each with tick boxes: missed, hard, got it
   4. apply      a small task that puts the idea to work, and a few lines of
                 Python to run at the computer
+
+A worked example may carry "code": lines of a program printed as written
+(the kernels track shows its real Numba kernels this way). It is not run.
+
+A worked example, practice problem or application task may carry "visual":
+a drawing spec for cs311_visuals.render (graphs, matchings, intervals,
+arrays, trees, tables), and a practice problem or task may set "lines", how
+many lines to leave for writing (proofs need more than the default).
 
 A lesson with a "coloring" entry gets two more pages: a line drawing to colour
 in (see coloring()), then a guide to why the picture matters and what each
@@ -99,6 +109,25 @@ TRACKS = {
         "ideas_title": "The ideas, from scratch",
         "apply_label": "on a call",
     },
+    "kernels": {
+        "file": "kernel_lessons.json",
+        "subject": "kernel programming",
+        "start": 4,
+        "intro_note": "What it is for, then every idea from nothing. Python plays the GPU until lesson 5; after that, your RTX 2060 does.",
+        "recall_prompt": "Before reading on: what do you already know or guess about this? A guess counts.",
+        "ideas_title": "The ideas, from scratch",
+        "apply_label": "at the GPU",
+    },
+    "algorithms": {
+        "file": "algorithms_lessons.json",
+        "subject": "algorithms",
+        "start": 4,
+        "skip": 6,  # stable matching and big-O, already known; starts at graphs
+        "intro_note": "CS311, one skill at a time: what it is for, every idea from nothing, then the exact kind of question the homework asks.",
+        "recall_prompt": "Before reading on: what do you already know or guess about this? A half-remembered rule counts.",
+        "ideas_title": "The ideas, from scratch",
+        "apply_label": "homework style",
+    },
 }
 
 _TOKEN = re.compile(r"\{([vmt]):([^{}]*)\}")
@@ -111,8 +140,16 @@ def load_lessons(track: str = "maths") -> list[dict]:
 
 
 def lesson_index(n: int, track: str = "maths") -> int:
-    """Which lesson (0-based) workbook n teaches; negative before the track started."""
-    return n - TRACKS[track]["start"]
+    """Which lesson (0-based) workbook n teaches; negative before the track started.
+    A track with "skip": k starts at lesson k + 1 and never teaches or reviews the first k."""
+    if n < TRACKS[track]["start"]:
+        return -1
+    return n - TRACKS[track]["start"] + skipped(track)
+
+
+def skipped(track: str) -> int:
+    """How many lessons at the start of a track are left out because they are already known."""
+    return TRACKS[track].get("skip", 0)
 
 
 def card_id(track: str, lesson: dict) -> str:
@@ -125,7 +162,7 @@ def _legacy_picks(n: int, lessons: list[dict], track: str, taught: int) -> list[
     lesson, the other from anything older (or the previous lesson again while
     there is only one to draw on). A function of the workbook number alone."""
     rng = random.Random(f"{track}-review-{n}")
-    pools = [[taught - 1]] + [list(range(taught - 1)) or [taught - 1]] * (REVIEW_PER_DAY - 1)
+    pools = [[taught - 1]] + [list(range(skipped(track), taught - 1)) or [taught - 1]] * (REVIEW_PER_DAY - 1)
     picks: list[tuple[int, int]] = []
     for pool in pools[:REVIEW_PER_DAY]:
         options = [(li, pi) for li in pool
@@ -145,7 +182,7 @@ def review_problems(n: int, lessons: list[dict], track: str = "maths",
     lessons srs.py says are due, one problem each.
     """
     taught = min(lesson_index(n, track), len(lessons))
-    if taught <= 0:
+    if taught <= skipped(track):
         return []
     state = srs.load_state()
     index = {card_id(track, lesson): li for li, lesson in enumerate(lessons)}
@@ -157,7 +194,7 @@ def review_problems(n: int, lessons: list[dict], track: str = "maths",
         picks = _legacy_picks(n, lessons, track, taught)
     else:
         budget = REVIEW_PER_DAY if lesson_index(n, track) < len(lessons) else REVIEW_ONLY
-        candidates = [card_id(track, lesson) for lesson in lessons[:taught]]
+        candidates = [card_id(track, lesson) for lesson in lessons[skipped(track):taught]]
         picks = []
         for card in srs.pick_cards(candidates, budget, today or date.today(), state,
                                    before=n, seed=f"{track}-review-{n}"):
@@ -176,7 +213,7 @@ def _review_entry(n: int, track: str, lesson: dict, li: int, variant: int, state
     term to explain ("kind": "term"). A problem of a lesson that keeps slipping
     carries the lesson's first worked example as "relearn"."""
     card = card_id(track, lesson)
-    entry = {"lesson": lesson["title"], "from_workbook": TRACKS[track]["start"] + li,
+    entry = {"lesson": lesson["title"], "from_workbook": TRACKS[track]["start"] + li - skipped(track),
              "srs_id": srs.item_id(card, variant)}
     if variant >= TERM_BASE:
         terms = lesson.get("refresher", [])

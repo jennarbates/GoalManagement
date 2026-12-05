@@ -107,7 +107,7 @@ def show_status(s: dict) -> None:
     print(f"Last printed: {'workbook ' + str(s['last_printed']) if s['last_printed'] else '—'}")
     print(f"Last result:  {s['last_result']}")
     print(f"SD card:      {'ok' if s['sd_ok'] else 'NOT FOUND'}, {s['free_bytes'] / 1e9:.1f} GB free")
-    print("Queued:       " + (", ".join(str(int(n[:-5])) for n in files) or "none"))
+    print("Queued:       " + (", ".join(n[:-5] for n in files) or "none"))
 
 
 def push(host: str) -> int:

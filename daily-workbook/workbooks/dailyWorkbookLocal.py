@@ -89,6 +89,11 @@ try:
 except ImportError:
     local_llm = story_writer = None
 import print_ready
+import coloring
+try:
+    import critters
+except ImportError:
+    critters = None
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -125,7 +130,6 @@ MODEL_STORIES = os.environ.get("WORKBOOK_MODEL_STORIES", "0") == "1"
 DATA_DIR        = Path(__file__).resolve().parent.parent
 OUTPUT_DIR      = Path(__file__).resolve().parent
 PROGRESS_FILE   = DATA_DIR / "hsk1_progress.json"
-PARKING_LOT_FILE = Path(__file__).resolve().parent.parent / "parking_lot.txt"  # daily-workbook/parking_lot.txt
 
 MAX_TOKENS      = 1800
 MAX_JSON_RETRIES = 1
@@ -792,6 +796,8 @@ def generate_algorithms_page(ctx: dict) -> dict:
     """CS311: this workbook's course-order questions + one random question (cs311.py)."""
     if cs311 is None:
         return {}
+    if linalg and ctx["day_num"] >= linalg.TRACKS["algorithms"]["start"]:
+        return {}  # the algorithms lessons (linalg.py) have taken over
     return cs311.daily_set(ctx["day_num"])
 
 
@@ -825,20 +831,8 @@ def generate_chores_page(ctx: dict) -> dict:
     }
 
 
-def _load_parking_lot() -> list[str]:
-    """Read parking lot ideas from parking_lot.txt, one idea per line."""
-    try:
-        lines = PARKING_LOT_FILE.read_text(encoding="utf-8").splitlines()
-        items = [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
-        if items:
-            return items
-    except FileNotFoundError:
-        pass
-    return ["Add ideas to parking_lot.txt — one per line"]
-
-
-def generate_admin_parking(ctx: dict) -> dict:
-    """One life admin task (they take turns) + parking lot for ideas."""
+def generate_admin_task(ctx: dict) -> dict:
+    """One life admin task; they take turns."""
 
     admin_tasks = [
         "Reply to any unread emails that have been sitting more than 3 days",
@@ -849,12 +843,7 @@ def generate_admin_parking(ctx: dict) -> dict:
         "Pick one CS311 lecture to rewatch or review during your online time",
     ]
 
-    parking_items = _load_parking_lot()
-
-    return {
-        "admin_task": rotate(admin_tasks),
-        "parking_items": random.sample(parking_items, min(2, len(parking_items))),
-    }
+    return {"admin_task": rotate(admin_tasks)}
 
 
 def _recent_story_picks(progress: dict, day_num: int, days: int = 3) -> tuple[list, list]:
@@ -1128,10 +1117,12 @@ def generate_workbook_content() -> dict:
     wb["_linalg"]     = linalg.daily_set(ctx["day_num"], "maths") if linalg else {}
     wb["_ml"]         = linalg.daily_set(ctx["day_num"], "ml") if linalg else {}
     wb["_emt"]        = linalg.daily_set(ctx["day_num"], "emt") if linalg else {}
+    wb["_kernels"]    = linalg.daily_set(ctx["day_num"], "kernels") if linalg else {}
+    wb["_algos"]      = linalg.daily_set(ctx["day_num"], "algorithms") if linalg else {}
     wb["_italian"]   = italian.daily_set(ctx["day_num"]) if italian else {}
     wb["_reading"]    = generate_reading_page(ctx)
     wb["chores_page"] = generate_chores_page(ctx)
-    wb["_admin_parking"] = generate_admin_parking(ctx)
+    wb["_admin"] = generate_admin_task(ctx)
     wb["_offline"] = offline_plan.general_summary() if offline_plan else {}
     wb.update(build_chinese_pages(ctx))
     wb.update(generate_reflection_and_back(ctx))
@@ -1428,7 +1419,6 @@ STYLES = """
   .exercise-card { border:2px dashed #A8C4D8; border-radius:16px; background:#EFF7FF; padding:12px 14px; margin-bottom:10px; }
   .dinner-card { border:2px dashed #F4C87A; border-radius:16px; background:#FFFBF0; padding:12px 14px; margin-bottom:10px; }
   .admin-card { border:2px dashed #90C0B0; border-radius:16px; background:#F0FFF8; padding:12px 14px; margin-bottom:10px; }
-  .parking-card { border:2px dashed #C8C8C8; border-radius:16px; background:#F9F9F9; padding:12px 14px; margin-bottom:10px; }
   .article-title { font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:700; line-height:1.25; color:#2b2b2b; margin:4px 0 6px; }
   .article-byline { font-family:Menlo,Monaco,monospace; font-size:10.5px; color:#8a7a6a; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; }
   .article-body { font-family:Georgia,'Times New Roman',serif; font-size:12.5px; line-height:1.6; color:#2f2f2f; }
@@ -1617,7 +1607,7 @@ STYLES = """
     .cycle-card, .cycle-block, .cycle-alert, .cycle-emotional,
     .dog-block, .morning-checklist, .one-thing-box, .brain-dump-box,
     .stretch-card, .exercise-card, .dinner-card,
-    .admin-card, .parking-card, .offline-card, .algo-card, .algo-intro, .walk-step, .prompt-card, .lc-card, .hz-card, .evening-dog,
+    .admin-card, .offline-card, .algo-card, .algo-intro, .walk-step, .prompt-card, .lc-card, .hz-card, .evening-dog,
     .vocab-card, .check-card, .dialogue-card, .gloss-card, .wa-row, .rad-row, .phrase-row,
     .doodle-cloud, .sticker-slot {
       page-break-inside: avoid !important;
@@ -1692,16 +1682,17 @@ def page_footer_label() -> str:
     return workbook_label()
 
 
-def page_number_style() -> str:
-    """Stamp 'Workbook 3 · 3 / 54' in the bottom margin of every printed sheet.
+def page_number_style(book_title: str = "") -> str:
+    """Stamp 'Workbook 3 · EMT · 3 / 14' in the bottom margin of every printed sheet.
 
     Uses @page margin boxes, so it numbers physical sheets — including the
     extra sheets that .flow pages (articles, worked problems) spill onto — and
-    the workbook number keeps them apart when several are printed and bound
-    together.
+    the workbook number and book title keep them apart when several are
+    printed and bound together.
     """
+    label = page_footer_label() + (f" · {book_title}" if book_title else "")
     return ("<style>@page { @bottom-right {"
-            f" content: \"{page_footer_label()} · \" counter(page) \" / \" counter(pages);"
+            f" content: \"{label} · \" counter(page) \" / \" counter(pages);"
             " font-family: Menlo, Monaco, monospace; font-size: 8pt; color: #8a7a6a;"
             " vertical-align: middle; } }</style>")
 
@@ -1715,7 +1706,7 @@ LC_TICK_BOXES = ('<div class="srs-ticks">how it went: <span><i></i>missed (neede
 
 
 def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
-    """One lesson track from linalg.py (maths, machine learning or EMT): why and the ideas,
+    """One lesson track from linalg.py (maths, machine learning, EMT or kernels): why and the ideas,
     worked examples, practice with spaced review, then a task that puts it to work.
     One printed page each."""
     if not la or not linalg:
@@ -1736,15 +1727,33 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
             print(f"⚠ Linear algebra picture skipped: {e}")
             return ""
 
+    def visual(spec):
+        if not spec or not cs311_visuals:
+            return ""
+        try:
+            return f'<div class="viz">{cs311_visuals.render(spec)}</div>'
+        except Exception as e:  # a bad picture shouldn't sink the whole workbook
+            print(f"⚠ Lesson drawing skipped: {e}")
+            return ""
+
+    def teacher(seed):
+        """Which little guy teaches this bit: fixed by the text, so a rebuild picks the same one."""
+        return critters.NAMES[sum(map(ord, seed)) % len(critters.NAMES)] if critters else ""
+
     def problem_card(pr, label, lines, extra="", hint=True, ticks=False):
+        guy = teacher(label + pr.get("problem", ""))
+        face = critters.critter(guy, 36) if guy else ""
+        asks = f"{guy.title()} asks · " if guy else ""
+        hint_label = f"{guy.title()}'s hint, only if you're stuck" if guy else "Hint (only if you're stuck)"
         return f"""
   <div class="card algo-card algo-own">
-    <div class="algo-num">{esc(label)}</div>{extra}
+    <div class="algo-num kg-ask">{face}{esc(asks + label)}</div>{extra}
     <div class="algo-problem">{m(pr.get("problem", ""))}</div>
-    {blank_lines(lines)}
+    {visual(pr.get("visual"))}
+    {blank_lines(pr.get("lines") or lines)}
     {TICK_BOXES if ticks else ""}
     {upside("Answer (after you've written yours)", pr.get("answer"))}
-    {upside("Hint (only if you're stuck)", pr.get("hint")) if hint else ""}
+    {upside(hint_label, pr.get("hint")) if hint else ""}
   </div>"""
 
     def side_by_side(cards):
@@ -1781,13 +1790,31 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
 
     def worked_card(w, title):
         steps = "".join(f"<li>{m(s)}</li>" for s in w.get("steps", []))
-        return f"""
+        code = "\n".join(esc(line) for line in w.get("code") or [])
+        code = f'<div class="la-code"><pre>{code}</pre></div>' if code else ""
+        guy = teacher(w.get("problem", "") + title)
+        if not guy:
+            return f"""
   <div class="card algo-card la-worked">
     <div class="mini-title">{esc(title)}</div>
     <div class="algo-problem">{m(w.get("problem", ""))}</div>
-    {plot(w.get("plot"))}
+    {plot(w.get("plot"))}{visual(w.get("visual"))}{code}
     <ol class="la-steps">{steps}</ol>
     <div class="algo-why"><b>Notice.</b> {m(w.get("takeaway", ""))}</div>
+  </div>"""
+        face = critters.critter(guy, 36)
+        said = "".join(f'<div class="kg-step"><span class="kg-face">{face}</span>'
+                       f'<div class="kg-step-say"><b>Step {i}.</b> {m(st)}</div></div>'
+                       for i, st in enumerate(w.get("steps", []), 1))
+        return f"""
+  <div class="card algo-card la-worked">
+    <div class="kg-teach">{critters.scene(guy, "pencil", 72)}<div>
+      <div class="kg-teach-who">{esc(guy.title())} shows you how, one step at a time</div>
+      <div class="mini-title">{esc(title)}</div></div></div>
+    <div class="algo-problem">{m(w.get("problem", ""))}</div>
+    {plot(w.get("plot"))}{visual(w.get("visual"))}{code}
+    <div class="kg-steps">{said}</div>
+    <div class="kg-notice">{critters.scene(guy, "lightbulb", 60)}<div class="kg-notice-say"><b>Notice!</b> {m(w.get("takeaway", ""))}</div></div>
   </div>"""
 
     reviews = la.get("review") or []
@@ -1814,11 +1841,43 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
 
     title = lesson.get("title", "Linear algebra")
     stamp = f'lesson {la.get("lesson_number", "")}/{la.get("lesson_count", "")}'
+
+    def panel(pn, i):
+        """One picture-book idea: a little guy doing something, saying it simply, then a tiny check."""
+        art = critters.scene(pn["guy"], pn.get("prop"), 100) if critters else ""
+        board = "".join(f"<div>{m(line)}</div>" for line in (pn.get("board") or "").splitlines()) if pn.get("board") else ""
+        board = f'<div class="kg-board">{board}</div>' if board else ""
+        tr = pn.get("try")
+        who = pn["guy"].title()
+        check = f"""
+    <div class="kg-try"><div class="kg-try-head">{critters.critter(pn["guy"], 32) if critters else ""} {esc(who)} asks: your turn!</div>
+      <div class="kg-try-q">{m(tr["q"])}</div>{blank_lines(tr.get("lines", 1))}
+      {upside("Check", tr["a"])}</div>""" if tr else ""
+        head = f'<div class="kg-title">{esc(pn["title"])}</div>' if pn.get("title") else ""
+        pic = plot(pn.get("plot")) + visual(pn.get("visual"))
+        lower = (f'<div class="kg-pair"><div class="kg-left">{board}{check}</div><div class="kg-right">{pic}</div></div>'
+                 if pic else f"{board}{check}")
+        return f"""
+  <div class="card kg-panel">
+    <div class="kg-row"><div class="kg-art">{art}<div class="kg-num">{i}</div></div>
+      <div class="kg-bubble">{head}<div class="kg-says">{m(pn["says"])}</div></div></div>
+    {lower}
+  </div>"""
+
+    story_pages = []
+    if lesson.get("story"):
+        panels = "".join(panel(pn, i) for i, pn in enumerate(lesson["story"], 1))
+        story_pages.append(page(f"{subject} · story time", title, stamp,
+                                "One tiny idea at a time. Read what each little guy says, then try the little question under it. "
+                                "The check is upside down.", panels))
     why = lesson.get("why") or {}
     uses = "".join(chip(x, "#EFFFF7", "#9DD9D2", "#2B665E") for x in why.get("examples", []))
-    terms = "".join(f'<div class="la-term"><b>{esc(t.get("term", ""))}.</b> {m(t.get("text", ""))}</div>'
-                    for t in lesson.get("refresher", []))
-    pages = [page(f"{subject} · why and the ideas", title, stamp, la.get("intro_note", ""), f"""
+    faces = critters.NAMES if critters else []
+    terms = "".join(f'<div class="la-term kg-term">'
+                    + (f'<span class="kg-face">{critters.critter(faces[i % len(faces)], 36)}</span>' if faces else "")
+                    + f'<div><b>{esc(t.get("term", ""))}.</b> {m(t.get("text", ""))}</div></div>'
+                    for i, t in enumerate(lesson.get("refresher", [])))
+    pages = story_pages + [page(f"{subject} · why and the ideas", title, stamp, la.get("intro_note", ""), f"""
   <div class="card algo-intro la-why">
     <div class="algo-bigidea"><span class="algo-kicker">Why you're learning this</span>{esc(why.get("headline", ""))}</div>
     <div class="la-text">{m(why.get("text", ""))}</div>
@@ -1829,10 +1888,10 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
     <div class="footer-note">{esc(la.get("recall_prompt", ""))}</div>
     {blank_lines(2)}
   </div>
-  <div class="card algo-card">
+  <div class="card algo-card split-ok">
     <div class="mini-title">{esc(la.get("ideas_title", "Refresher"))}</div>
     <div class="la-text">{terms}</div>
-  </div>""")]
+  </div>""", first=not story_pages)]
 
     worked = "".join(worked_card(w, w.get("title", "")) for w in lesson.get("worked", []))
     pages.append(page(f"{subject} · worked examples", title, stamp,
@@ -1901,7 +1960,7 @@ def build_html(wb: dict) -> str:
     reflection     = wb["reflection_page"]
     back           = wb["back_page"]
     morning        = wb.get("_morning", {})
-    admin_parking  = wb.get("_admin_parking", {})
+    admin          = wb.get("_admin", {})
     day_num        = wb.get("day_num", 1)
 
     # ── Helper lambdas ────────────────────────────────────────────────────────
@@ -1962,16 +2021,11 @@ def build_html(wb: dict) -> str:
     gratitude_chips = "".join(chip(g,"#FFF8E7","#F5D38B","#7D5B21") for g in reflection["gratitude_prompts"])
     tiny_rewards = "".join(chip(r,"#F7F4FF","#C8B6FF","#5D4D85") for r in back["tiny_rewards"])
 
-    # Admin + parking
-    admin_task = admin_parking.get("admin_task")
-    parking_items = admin_parking.get("parking_items", [])
+    # Life admin
+    admin_task = admin.get("admin_task")
     admin_html = ""
     if admin_task:
         admin_html = f'<div class="admin-card"><div class="mini-title">📬 Life admin</div>{checkbox_item(admin_task, "Quick one — get it off the list.", "#90C0B0","#F0FFF8")}</div>'
-    parking_html = ""
-    if parking_items:
-        items_html = "".join(f'<div class="footer-note" style="margin-bottom:6px;">💡 {esc(p)}</div>' for p in parking_items)
-        parking_html = f'<div class="parking-card"><div class="mini-title">🅿️ Parking lot — ideas only, not tasks</div><div class="footer-note" style="color:#aaa;margin-bottom:8px;">These aren\'t on your plate yet. Just keeping them warm.</div>{items_html}</div>'
 
     # Stretch + exercise + dinner
     stretch_name = morning.get("stretch_name","Morning stretch")
@@ -2238,6 +2292,10 @@ def build_html(wb: dict) -> str:
     parts.extend(linalg_pages(wb.get("_ml") or {}, section_title, chip, blank_lines))
     parts.append("<!--SECTION:emt-->")
     parts.extend(linalg_pages(wb.get("_emt") or {}, section_title, chip, blank_lines))
+    parts.append("<!--SECTION:algos-->")
+    parts.extend(linalg_pages(wb.get("_algos") or {}, section_title, chip, blank_lines))
+    parts.append("<!--SECTION:kernels-->")
+    parts.extend(linalg_pages(wb.get("_kernels") or {}, section_title, chip, blank_lines))
 
     parts.append("<!--SECTION:leetcode-->")
     # ── LeetCode: worksheet (UMPIRE)─────────────────────────────────────────
@@ -2362,7 +2420,7 @@ def build_html(wb: dict) -> str:
 """)
 
     parts.append("<!--SECTION:body-->")
-    # ── PAGE 4: Body + Parking ────────────────────────────────────────────────
+    # ── PAGE 4: Body ────────────────────────────────────────────────
     parts.append(f"""
 <div class="page"><div class="frame">
   {section_title("body", "Move + Fuel", "exercise & dinner")}
@@ -2381,7 +2439,6 @@ def build_html(wb: dict) -> str:
   </div>
 
   {admin_html}
-  {parking_html}
   <div style="flex:1"></div>
 </div></div>
 """)
@@ -2645,6 +2702,10 @@ def build_html(wb: dict) -> str:
             for ch in v.get("char", ""):
                 if "一" <= ch <= "鿿" and ch not in seen_chars:
                     seen_chars.append(ch)
+    no_strokes = [ch for ch in seen_chars[:6] if hanzi and hanzi.load(ch) is None]
+    if no_strokes:
+        print(f"⚠ No stroke order data for {' '.join(no_strokes)}: these print without stroke order. "
+              f"Run once while online: py -3.13 hanzi.py fetch {''.join(no_strokes)}")
     for ch in seen_chars[:6]:
         word = WORD_INDEX.get(ch) or next((w for w in chinese_lesson.get("vocab", []) if ch in w.get("char", "")), {})
         info = hanzi_notes.char_info(ch) if hanzi_notes else None
@@ -2899,7 +2960,7 @@ def build_html(wb: dict) -> str:
 
     parts.append("<!--SECTION:end-->")
     parts.append("</body></html>")
-    return "\n".join(_reorder_sections(parts))
+    return _split_books(parts, day_num)
 
 
 # Order the printed sections. Gentle check-in pages (moon, cycle) come before
@@ -2907,15 +2968,15 @@ def build_html(wb: dict) -> str:
 # CS311 and Italian under each exercise, LeetCode on the page after its worksheet.
 SECTION_ORDER = [
     "cover", "moon", "cycle",
-    "cs311", "leetcode", "lc_answers", "linalg", "ml", "emt",
+    "cs311", "algos", "leetcode", "lc_answers", "linalg", "ml", "kernels", "emt",
     "chores", "body", "offline",
     "reading", "chinese", "italian",
     "evening", "back",
 ]
 
 
-def _reorder_sections(parts: list[str]) -> list[str]:
-    """Split build_html's parts at <!--SECTION:name--> tags and reassemble them in SECTION_ORDER."""
+def _sections(parts: list[str]) -> tuple[list[str], dict[str, list[str]], list[str]]:
+    """Split build_html's parts at <!--SECTION:name--> tags: (head, sections, tail)."""
     import re
     head, sections, current = [], {}, None
     for part in parts:
@@ -2926,17 +2987,60 @@ def _reorder_sections(parts: list[str]) -> list[str]:
             continue
         (sections[current] if current else head).append(part)
     tail = sections.pop("end", [])
-    ordered = [n for n in SECTION_ORDER if n in sections] + [n for n in sections if n not in SECTION_ORDER]
-    return head + [x for n in ordered for x in sections[n]] + tail
+    return head, sections, tail
+
+
+def _split_books(parts: list[str], day_num: int) -> dict[str, str]:
+    """One HTML document per topic book in coloring.BOOKS, in SECTION_ORDER within each.
+
+    Each book opens with its colouring cover, and its mascot (coloured in) and a
+    star to colour sit at the top of every section. A "done!" page with little
+    guys to colour sits between sections, and every page gets a strip of them
+    at the bottom. A book with nothing in it this time is left out. A section
+    no book claims goes in the last book, so nothing is lost.
+    """
+    head, sections, tail = _sections(parts)
+    head = [h for h in head if not h.startswith("<title>") and not h.startswith("<style>@page")]
+    claimed = {s for b in coloring.BOOKS for s in b["sections"]}
+    stray = [s for s in sections if s not in claimed]
+    books = {}
+    for i, bk in enumerate(coloring.BOOKS):
+        names = bk["sections"] + (stray if i == len(coloring.BOOKS) - 1 else [])
+        names = sorted((s for s in names if "".join(sections.get(s, [])).strip()),
+                       key=lambda s: SECTION_ORDER.index(s) if s in SECTION_ORDER else len(SECTION_ORDER))
+        if not names:
+            continue
+        badge = '<div class="section-head">' + coloring.section_badge(bk)
+        body = []
+        for k, s in enumerate(names):
+            body += [x.replace('<div class="section-head">', badge) for x in sections[s]]
+            if k < len(names) - 1:
+                body.append(coloring.break_page(bk, coloring.SECTION_NAMES.get(s, s),
+                                                coloring.SECTION_NAMES.get(names[k + 1], ""), day_num * 7 + k))
+        doc_head = [h if h != "</head><body>" else
+                    (f"<title>{esc(workbook_label())} · {esc(bk['title'])}</title>"
+                     + page_number_style(bk["title"]) + coloring.css(bk) + coloring.EXTRA_CSS
+                     + h) for h in head]
+        books[bk["key"]] = "\n".join(doc_head + [coloring.cover(bk, day_num, names)] + body + tail)
+    return books
 
 
 # ── Save / export / email ─────────────────────────────────────────────────────
 
-def save_workbook_html(wb: dict) -> Path:
+def book_path(n: int, key: str, suffix: str = ".html") -> Path:
+    """workbooks/workbook-005-emt.html, and the like."""
+    return OUTPUT_DIR / f"workbook-{progression.label(n)}-{key}{suffix}"
+
+
+def save_workbook_html(wb: dict) -> list[Path]:
+    """Write one HTML file per topic book; returns their paths in book order."""
     ensure_output_dir()
-    out_path = OUTPUT_DIR / f"workbook-{progression.label(WORKBOOK_NUM)}.html"
-    out_path.write_text(build_html(normalize(wb)), encoding="utf-8")
-    return out_path
+    paths = []
+    for key, doc in build_html(normalize(wb)).items():
+        out_path = book_path(WORKBOOK_NUM, key)
+        out_path.write_text(doc, encoding="utf-8")
+        paths.append(out_path)
+    return paths
 
 def find_browser_binary() -> str | None:
     candidates = [
@@ -3038,9 +3142,10 @@ def main():
         print(f"⚠ HSK progress update failed: {e}"); traceback.print_exc()
 
     try:
-        html_path = save_workbook_html(wb)
+        html_paths = save_workbook_html(wb)
         progression.mark_built(wb["day_num"])
-        print(f"✓ HTML saved: {html_path}")
+        for p in html_paths:
+            print(f"✓ HTML saved: {p}")
     except Exception as e:
         print(f"✗ Save failed: {e}"); traceback.print_exc(); return 1
 
@@ -3049,7 +3154,7 @@ def main():
     if srs:
         try:
             hsk = wb.get("_hsk_internal") or {}
-            ticked = [item for key in ("_linalg", "_ml", "_emt") for item in linalg.graded_items(wb.get(key) or {})] if linalg else []
+            ticked = [item for key in ("_linalg", "_ml", "_emt", "_kernels", "_algos") for item in linalg.graded_items(wb.get(key) or {})] if linalg else []
             ticked += cs311.graded_items(wb.get("_algorithms") or {}) if cs311 else []
             ticked += leetcode.graded_items(wb.get("_leetcode") or {}) if leetcode else []
             ticked += hsk_review.graded_items([w["char"] for w in hsk.get("recall_words", [])],
@@ -3063,52 +3168,64 @@ def main():
         except Exception as e:
             print(f"⚠ Spaced review record failed: {e}"); traceback.print_exc()
 
-    # Convert HTML to PDF: pdfkit (wkhtmltopdf) if installed, else headless Chrome
-    pdf_path = html_path.with_suffix(".pdf")
-    pdf_path.unlink(missing_ok=True)  # never mistake an old PDF for a new one
-    try:
-        print("⏳ Generating PDF...")
-        import pdfkit
-        options = {
-            'page-size': 'Letter',
-            'margin-top': '0.25in',
-            'margin-right': '0.25in',
-            'margin-bottom': '0.25in',
-            'margin-left': '0.25in',
-            'encoding': 'UTF-8',
-            'print-media-type': '',
-            'enable-local-file-access': '',
-            'no-outline': None,
-            'dpi': '300',
-            # wkhtmltopdf ignores @page margin boxes, so number pages its own way
-            'footer-right': f'{page_footer_label()} · [page] / [topage]',
-            'footer-font-size': '7',
-            'footer-spacing': '1',
-        }
-        pdfkit.from_file(str(html_path), str(pdf_path), options=options)
-    except Exception as e:
-        print(f"⚠ pdfkit unavailable or failed ({e}) — trying headless Chrome")
-        export_pdf(html_path)
-
-    if pdf_path.exists() and pdf_path.stat().st_size > 0:
-        print(f"✓ PDF saved: {pdf_path}")
-        # Pages pre-rendered on this PC, for printing from a USB stick: the
-        # printer then has nothing left to work out but the pictures.
+    # One PDF per book: pdfkit (wkhtmltopdf) if installed, else headless Chrome
+    made, missing = [], []
+    for html_path in html_paths:
+        pdf_path = html_path.with_suffix(".pdf")
+        pdf_path.unlink(missing_ok=True)  # never mistake an old PDF for a new one
+        title = next((b["title"] for b in coloring.BOOKS if html_path.stem.endswith("-" + b["key"])), "")
         try:
-            print("⏳ Making the printer-ready copy...")
-            ready = print_ready.make_print_ready(pdf_path)
-            print(f"✓ Printer-ready copy: {ready} ({ready.stat().st_size / 1e6:.0f} MB)")
+            print(f"⏳ Generating PDF for {html_path.name}...")
+            import pdfkit
+            options = {
+                'page-size': 'Letter',
+                'margin-top': '0.25in',
+                'margin-right': '0.25in',
+                'margin-bottom': '0.25in',
+                'margin-left': '0.25in',
+                'encoding': 'UTF-8',
+                'print-media-type': '',
+                'enable-local-file-access': '',
+                'no-outline': None,
+                'dpi': '300',
+                # wkhtmltopdf ignores @page margin boxes, so number pages its own way
+                'footer-right': f'{page_footer_label()} · {title} · [page] / [topage]',
+                'footer-font-size': '7',
+                'footer-spacing': '1',
+            }
+            pdfkit.from_file(str(html_path), str(pdf_path), options=options)
         except Exception as e:
-            print(f"⚠ Printer-ready copy skipped ({e}); pip install pymupdf to get it")
-        if not no_open:
-            open_file(pdf_path)
-            print(f"✓ Opened — ready to print")
-    else:
-        print("⚠ PDF not created" + ("" if no_open else " — opening HTML instead"))
-        if no_open: return 1
-        open_file(html_path)
+            print(f"⚠ pdfkit unavailable or failed ({e}) — trying headless Chrome")
+            export_pdf(html_path)
 
-    print(f"\n✅ Done! Saved to:\n   {html_path}\n   {pdf_path}\n")
+        if pdf_path.exists() and pdf_path.stat().st_size > 0:
+            print(f"✓ PDF saved: {pdf_path}")
+            made.append(pdf_path)
+            try:
+                print(f"✓ Little guys on {coloring.stamp_strips(pdf_path)} sheets")
+            except Exception as e:
+                print(f"⚠ Little guys skipped ({e})")
+            # Pages pre-rendered on this PC, for printing from a USB stick: the
+            # printer then has nothing left to work out but the pictures.
+            try:
+                ready = print_ready.make_print_ready(pdf_path)
+                print(f"✓ Printer-ready copy: {ready} ({ready.stat().st_size / 1e6:.0f} MB)")
+            except Exception as e:
+                print(f"⚠ Printer-ready copy skipped ({e}); pip install pymupdf to get it")
+        else:
+            print(f"⚠ PDF not created for {html_path.name}")
+            missing.append(html_path)
+
+    if no_open:
+        if missing:
+            return 1
+    elif made:
+        open_file(OUTPUT_DIR)
+        print("✓ Opened the workbooks folder — ready to print")
+    else:
+        open_file(html_paths[0])
+
+    print("\n✅ Done! Saved to:\n" + "".join(f"   {p}\n" for p in made + missing))
     return 0
 
 

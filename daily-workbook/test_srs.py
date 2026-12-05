@@ -110,8 +110,9 @@ def test_tracks() -> None:
            [(4 + li, lessons[li]["practice"][pi]["problem"])
             for li, pi in linalg._legacy_picks(6, lessons, "maths", 2)])
     items = linalg.srs_items(6)
-    expect("workbook 6 has four new and two review questions per track", len(items), 18)
-    expect("ids are unique", len({i["id"] for i in items}), 18)
+    per_track = 6 * len(linalg.TRACKS)
+    expect("workbook 6 has four new and two review questions per track", len(items), per_track)
+    expect("ids are unique", len({i["id"] for i in items}), per_track)
 
     grades = {i["id"]: "good" for i in items}
     vectors = linalg.card_id("maths", lessons[0])
