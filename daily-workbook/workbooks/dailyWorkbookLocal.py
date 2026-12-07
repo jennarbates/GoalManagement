@@ -67,6 +67,10 @@ try:
 except ImportError:
     srs = hsk_review = None
 try:
+    import scantron   # needs NumPy and PyMuPDF
+except ImportError:
+    scantron = None
+try:
     import cs311_visuals
 except ImportError:
     cs311_visuals = None
@@ -1479,7 +1483,7 @@ STYLES = """
   .memory-rows { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; font-size:10.5px; color:#5a5048; margin-top:2px; }
   .memory-nudge { font-size:10px; color:#8a7a6a; margin-top:3px; }
   .srs-ticks span { margin-left:9px; white-space:nowrap; }
-  .srs-ticks i { display:inline-block; width:9px; height:9px; border:1.3px solid #8a7a6a; border-radius:2px; margin-right:3px; vertical-align:-1px; }
+  .srs-ticks i { display:inline-block; width:11px; height:11px; border:1.3px solid #8a7a6a; border-radius:2px; margin-right:3px; vertical-align:-2px; }
   .algo-upside { margin-top:6px; text-align:right; }
   /* 179.99, not 180: an exact half turn makes Chrome wrap each answer in a
      transparency group, which printers are slow to process. */
@@ -1701,12 +1705,22 @@ def page_number_style(book_title: str = "") -> str:
             " vertical-align: middle; } }</style>")
 
 
-# Ticked after checking the answer, then typed in with "python srs.py grade":
-# the ticks decide when the question's card comes back for review.
-TICK_BOXES = ('<div class="srs-ticks">after checking: '
-              '<span><i></i>missed</span><span><i></i>hard</span><span><i></i>got it</span></div>')
-LC_TICK_BOXES = ('<div class="srs-ticks">how it went: <span><i></i>missed (needed the solution)</span>'
-                 '<span><i></i>hard (needed a hint)</span><span><i></i>got it (alone)</span></div>')
+def tick_boxes(item: str) -> str:
+    """Boxes to fill in after checking a question's answer, read back by
+    "python srs.py grade" or scantron.py: they decide when it comes back."""
+    return ('<div class="srs-ticks">after checking, fill one in: '
+            + "".join(f'<span>{srs.box_html(item, grade)}{name}</span>'
+                      for grade, name in (("missed", "missed"), ("hard", "hard"), ("good", "got it")))
+            + '</div>')
+
+
+def lc_tick_boxes(item: str) -> str:
+    """tick_boxes() for a LeetCode solve, where the grades mean how much help it took."""
+    return ('<div class="srs-ticks">how it went, fill one in: '
+            + "".join(f'<span>{srs.box_html(item, grade)}{name}</span>'
+                      for grade, name in (("missed", "missed (needed the solution)"), ("hard", "hard (needed a hint)"),
+                                          ("good", "got it (alone)")))
+            + '</div>')
 
 
 def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
@@ -1744,7 +1758,7 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
         """Which little guy teaches this bit: fixed by the text, so a rebuild picks the same one."""
         return critters.NAMES[sum(map(ord, seed)) % len(critters.NAMES)] if critters else ""
 
-    def problem_card(pr, label, lines, extra="", hint=True, ticks=False):
+    def problem_card(pr, label, lines, extra="", hint=True, item=None):
         guy = teacher(label + pr.get("problem", ""))
         face = critters.critter(guy, 36) if guy else ""
         asks = f"{guy.title()} asks · " if guy else ""
@@ -1755,7 +1769,7 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
     <div class="algo-problem">{m(pr.get("problem", ""))}</div>
     {visual(pr.get("visual"))}
     {blank_lines(pr.get("lines") or lines)}
-    {TICK_BOXES if ticks else ""}
+    {tick_boxes(item) if item else ""}
     {upside("Answer (after you've written yours)", pr.get("answer"))}
     {upside(hint_label, pr.get("hint")) if hint else ""}
   </div>"""
@@ -1825,7 +1839,7 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
     review_cards = "".join(
         problem_card(r, "Say it cold" if r.get("kind") == "term" else "Redo it cold", 2,
                      f'<div class="footer-note">{esc(r.get("lesson", ""))} · from workbook {esc(r.get("from_workbook", ""))}</div>',
-                     hint=False, ticks=True)
+                     hint=False, item=r["srs_id"])
         for r in reviews)
     # A lesson missed in three workbooks is taught again before it is asked again.
     relearn_cards = "".join(
@@ -1840,7 +1854,7 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
     if not lesson:
         return [page(f"{subject} · spaced review", "Can you still do it?",
                      f'{len(reviews)} from earlier lessons',
-                     "No new lesson in this workbook. Each answer is upside down under its question: write yours, check it, then tick how it went.",
+                     "No new lesson in this workbook. Each answer is upside down under its question: write yours, check it, then fill in a box for how it went.",
                      review_cards)]
 
     title = lesson.get("title", "Linear algebra")
@@ -1917,10 +1931,11 @@ def linalg_pages(la: dict, section_title, chip, blank_lines) -> list[str]:
     {blank_lines(3)}
   </div>""", first=False))
 
-    practice = side_by_side("".join(problem_card(pr, f"On your own · {i}", 3, ticks=True)
+    practice = side_by_side("".join(problem_card(pr, f"On your own · {i}", 3,
+                                                 item=srs.item_id(linalg.card_id(la["track"], lesson), i - 1))
                                     for i, pr in enumerate(lesson.get("practice", []), 1)))
     pages.append(page(f"{subject} · your turn", title, stamp,
-                      "No peeking at the worked examples. Each answer is upside down under its question: write yours, turn the page around, then tick how it went.",
+                      "No peeking at the worked examples. Each answer is upside down under its question: write yours, turn the page around, then fill in a box for how it went.",
                       practice + review_html, first=False))
 
     app = lesson.get("application") or {}
@@ -2052,7 +2067,7 @@ def build_html(wb: dict) -> str:
         "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>",
         f"<title>{esc(workbook_label())}</title>",
         STYLES,
-        f"<style>{srs.RECALL_CSS}</style>" if srs else "",
+        f"<style>{srs.RECALL_CSS}{srs.SCAN_CSS}</style>" if srs else "",
         page_number_style(),
         PRINT_LEAN_SCRIPT,
         "</head><body>",
@@ -2178,7 +2193,7 @@ def build_html(wb: dict) -> str:
   </div>"""
         return rows
 
-    def practice_card(pr, label, extra=""):
+    def practice_card(pr, label, item, extra=""):
         picture = viz(pr.get("visual"))
         return f"""
   <div class="card algo-card algo-own">
@@ -2186,7 +2201,7 @@ def build_html(wb: dict) -> str:
     <div class="algo-problem">{esc(pr.get("problem",""))}</div>
     {picture}
     <div class="algo-sketch"><span class="mini-note">{"Mark up the picture, then explain your answer." if picture else "Sketch it first, then write your answer."}</span>{blank_lines(5)}</div>
-    {TICK_BOXES}
+    {tick_boxes(item)}
     {upside("Answer (after you've written yours)", pr.get("answer"))}
     {upside("Hint (only if you're stuck)", pr.get("hint"))}
   </div>"""
@@ -2241,7 +2256,7 @@ def build_html(wb: dict) -> str:
     <div class="algo-why"><b>Why it works.</b> {esc(prob.get("why",""))}</div>
     {tip}
   </div>"""
-        practice_html = practice_card(q.get("practice") or {}, f'{"③ " if warm else ""}On your own · no peeking')
+        practice_html = practice_card(q.get("practice") or {}, f'{"③ " if warm else ""}On your own · no peeking', q["srs_id"])
         qpos = f'Q{q.get("question_number","")} of {q.get("question_count","")}'
         if track == "course":
             kicker = "cs311 · course order"
@@ -2277,7 +2292,7 @@ def build_html(wb: dict) -> str:
         for r in reviews:
             extra = (f'<div class="footer-note">{esc(r.get("topic",""))} Q{r.get("question_number","")}'
                      f' · from workbook {esc(r.get("from_workbook",""))}</div>')
-            cards += practice_card(r.get("practice") or {}, "Redo it cold", extra)
+            cards += practice_card(r.get("practice") or {}, "Redo it cold", r["srs_id"], extra)
         return f"""
 <div class="page flow"><div class="frame">
   {section_title("cs311 · spaced review", "Can you still do it?", f"{len(reviews)} from earlier workbooks")}
@@ -2333,7 +2348,7 @@ def build_html(wb: dict) -> str:
                              f'<div class="footer-note" style="margin-top:4px;"><b>Constraints:</b> {esc(r.get("constraints", ""))}</div>'
                              f'<div class="footer-note" style="margin-top:6px;">Without looking back: name the pattern, write the key idea, then the code. '
                              f'Then check it against the solution on the next page (printed upside down).</div>'
-                             f'{blank_lines(7, "#C9D6E8", 22)}{LC_TICK_BOXES}</div>')
+                             f'{blank_lines(7, "#C9D6E8", 22)}{lc_tick_boxes(srs.item_id(leetcode.card_id(r["id"]), 0))}</div>')
         if lp:
             ex_html = examples_html(lp)
             intro = (f'<div class="card lc-card lc-intro"><div class="mini-title">🧩 New pattern: {esc(lp["pattern"])}</div>'
@@ -2378,7 +2393,7 @@ def build_html(wb: dict) -> str:
   {step("I", "Implement", "Write the code by hand, in Python.", 10, 22)}
     {step("R", "Review", "Trace Example 1 through your code line by line. Did you get the expected output?", 2)}
     {step("E", "Evaluate", "Time: ________ &nbsp; Space: ________ &nbsp; Could it be faster, or use less memory?", 1)}
-  <div class="card lc-card">{LC_TICK_BOXES}</div>
+  <div class="card lc-card">{lc_tick_boxes(srs.item_id(leetcode.card_id(lp["id"]), 0))}</div>
   {reviews_html}
   <div style="flex:1"></div>
 </div></div>
@@ -2674,7 +2689,8 @@ def build_html(wb: dict) -> str:
         """A numbered list of words to write from memory, with tick boxes for srs.py."""
         if not (srs and words):
             return ""
-        rows = [{"ask": w["char"], "answer": f'{w["pinyin"]} · {w["meaning"]}'} for w in words]
+        rows = [{"ask": w["char"], "answer": f'{w["pinyin"]} · {w["meaning"]}',
+                 "id": srs.item_id(hsk_review.card_id(w["char"]), 0)} for w in words]
         return (f'<div class="card split-ok"><div class="mini-title">{esc(title)}</div>'
                 f'<div class="rc-note">{esc(note)} {esc(srs.RECALL_NOTE)}</div>{srs.recall_grid(rows, big=True)}</div>')
 
@@ -3188,7 +3204,8 @@ def main():
     for html_path in html_paths:
         pdf_path = html_path.with_suffix(".pdf")
         pdf_path.unlink(missing_ok=True)  # never mistake an old PDF for a new one
-        title = next((b["title"] for b in coloring.BOOKS if html_path.stem.endswith("-" + b["key"])), "")
+        book_index = next((i for i, b in enumerate(coloring.BOOKS) if html_path.stem.endswith("-" + b["key"])), None)
+        title = coloring.BOOKS[book_index]["title"] if book_index is not None else ""
         try:
             print(f"⏳ Generating PDF for {html_path.name}...")
             import pdfkit
@@ -3220,6 +3237,14 @@ def main():
                 print(f"✓ Little guys on {coloring.stamp_strips(pdf_path)} sheets")
             except Exception as e:
                 print(f"⚠ Little guys skipped ({e})")
+            # Corner squares and a sheet code, so scantron.py can read the
+            # filled-in boxes back from a scan. Before the printer-ready copy,
+            # which is made from this PDF.
+            if scantron and book_index is not None:
+                try:
+                    print(f"✓ Scan marks on {scantron.stamp(pdf_path, wb['day_num'], book_index, srs.printed(wb['day_num']))} sheets")
+                except Exception as e:
+                    print(f"⚠ Scan marks skipped ({e})"); traceback.print_exc()
             # Pages pre-rendered on this PC, for printing from a USB stick: the
             # printer then has nothing left to work out but the pictures.
             try:

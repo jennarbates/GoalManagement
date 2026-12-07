@@ -30,9 +30,11 @@ A question nobody graded is never assumed correct: its card stays where it was.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import random
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -261,22 +263,41 @@ RECALL_CSS = """
   .rc-line { border-bottom:1.3px solid #C9BFB4; height:15px; }
   .rc-foot { display:flex; justify-content:space-between; align-items:flex-end; gap:6px; margin-top:4px; font-size:9px; color:#8a7a6a; }
   .rc-boxes { white-space:nowrap; }
-  .rc-boxes i { display:inline-block; width:8px; height:8px; border:1.2px solid #8a7a6a; border-radius:2px; margin:0 2px 0 5px; vertical-align:-1px; }
+  .rc-boxes i { display:inline-block; width:10px; height:10px; border:1.2px solid #8a7a6a; border-radius:2px; margin:0 2px 0 5px; vertical-align:-2px; }
   .rc-a { transform:rotate(179.99deg); text-align:left; line-height:1.15; }
 """
 RECALL_NOTE = ("Write each one from memory, then turn the page around to check. "
-               "Tick missed or hard; no tick means you got it.")
+               "Fill in missed or hard; leave both empty if you got it.")
+# Every box hides a label in white naming its question and grade, so
+# scantron.py can find each box in the PDF and read it back from a scan.
+BOX_LABEL_PATTERN = re.compile(r"sx[0-9a-f]{6}[mhg]")
+SCAN_CSS = """
+  .scan-box b { display:block; font-size:2px; line-height:2px; color:#fff; font-weight:400; font-style:normal; }
+"""
+
+
+def box_label(item: str, grade: str) -> str:
+    """A box's hidden label: "sx", a hash of the question's id, and the grade's key (m, h or g)."""
+    keys = {name: key for key, name in GRADE_KEYS.items()}
+    return "sx" + hashlib.sha1(item.encode()).hexdigest()[:6] + keys[grade]
+
+
+def box_html(item: str, grade: str) -> str:
+    """One box to fill in for a question and grade, its label hidden inside."""
+    return f'<i class="scan-box"><b>{box_label(item, grade)}</b></i>'
 
 
 def recall_grid(rows: list[dict], big: bool = False) -> str:
     """Numbered recall cells for a word list, three to a row: what is asked
-    ("ask"), a line to write on, tick boxes for missed and hard, and the answer
-    upside down. The numbers are the ones "python srs.py grade" asks for.
-    `big` prints the asked word large, for Chinese characters."""
+    ("ask"), a line to write on, boxes for missed and hard, and the answer
+    upside down. Each row's "id" is its question's item id. The numbers are the
+    ones "python srs.py grade" asks for. `big` prints the asked word large, for
+    Chinese characters."""
     cells = "".join(
         f'<div class="rc-cell"><div class="rc-top"><span class="rc-n">{k}</span>'
         f'<span class="rc-q{" rc-big" if big else ""}">{html.escape(str(row["ask"]), quote=False)}</span></div>'
-        f'<div class="rc-line"></div><div class="rc-foot"><span class="rc-boxes"><i></i>missed<i></i>hard</span>'
+        f'<div class="rc-line"></div><div class="rc-foot"><span class="rc-boxes">'
+        f'{box_html(row["id"], "missed")}missed{box_html(row["id"], "hard")}hard</span>'
         f'<span class="rc-a">{html.escape(str(row["answer"]), quote=False)}</span></div></div>'
         for k, row in enumerate(rows, 1))
     return f'<div class="rc-grid">{cells}</div>'
