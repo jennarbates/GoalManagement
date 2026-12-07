@@ -796,7 +796,7 @@ def _recall_unit(words: list[dict]) -> list[Unit]:
     """Earlier words to write in Italian from memory, with tick boxes for srs.py."""
     if not words:
         return []
-    rows = [{"ask": w["en"], "answer": w["it"]} for w in words]
+    rows = [{"ask": w["en"], "answer": w["it"], "id": w["id"]} for w in words]
     wraps = any(len(w["en"]) > 26 or len(w["it"]) > 16 for w in words)
     height = 74 + math.ceil(len(rows) / srs.RECALL_COLUMNS) * (srs.RECALL_ROW_PX + (14 if wraps else 0))
     return [Unit('<div class="card it-recall"><div class="mini-title">Parole da ricordare</div>'
