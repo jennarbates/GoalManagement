@@ -47,7 +47,7 @@ GRADES = ("missed", "hard", "good")
 GRADE_KEYS = {"m": "missed", "h": "hard", "g": "good"}
 SOLID_FROM_DAYS = 16          # a card whose interval has reached this counts as solid
 SLIPPING_AFTER = 3            # misses after which a card "keeps slipping" and gets re-taught
-TRACK_NAMES = {"maths": "Maths", "ml": "Machine learning", "emt": "EMT", "kernels": "Kernels", "algorithms": "Algorithms", "cs311": "CS311",
+TRACK_NAMES = {"maths": "Maths", "ml": "Machine learning", "calc": "AP Calculus", "emt": "EMT", "kernels": "Kernels", "algorithms": "Algorithms", "cs311": "CS311",
                "lc": "LeetCode", "hsk": "Chinese", "it": "Italian"}
 
 

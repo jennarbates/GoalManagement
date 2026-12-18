@@ -1,12 +1,13 @@
 """Maths, machine learning, EMT and kernel programming lessons, one of each per workbook.
 
-Four tracks run side by side, each with its own lesson file:
+Five tracks run side by side, each with its own lesson file:
 
   maths   linalg_lessons.json   linear algebra, then calculus and probability,
                                 each paired with a use in computer science
   ml      ml_lessons.json       machine learning from nothing
   emt     emt_lessons.json      emergency medical technician course, one small
                                 idea per workbook
+  calc    calc_lessons.json     AP Calculus AB, unit by unit, for the May 2027 exam
   kernels kernel_lessons.json   GPU kernel programming in Python with Numba,
                                 after GPU-Puzzles, then matmul and MLIR-AIR
 
@@ -89,6 +90,15 @@ TRACKS = {
                          "A word, a picture, a half-remembered rule all count.",
         "ideas_title": "Refresher",
         "apply_label": "in computer science",
+    },
+    "calc": {
+        "file": "calc_lessons.json",
+        "subject": "AP Calculus AB",
+        "start": 6,
+        "intro_note": "AP Calculus AB, in the order of the course's eight units. Start with what it is for, then every idea from nothing.",
+        "recall_prompt": "Before reading on: what do you already know or guess about this? A half-remembered rule counts.",
+        "ideas_title": "The ideas, from scratch",
+        "apply_label": "in real life",
     },
     "ml": {
         "file": "ml_lessons.json",

@@ -1124,6 +1124,7 @@ def generate_workbook_content() -> dict:
     wb["_leetcode"]   = generate_leetcode_page(ctx)
     wb["_linalg"]     = linalg.daily_set(ctx["day_num"], "maths") if linalg else {}
     wb["_ml"]         = linalg.daily_set(ctx["day_num"], "ml") if linalg else {}
+    wb["_calc"]       = linalg.daily_set(ctx["day_num"], "calc") if linalg else {}
     wb["_emt"]        = linalg.daily_set(ctx["day_num"], "emt") if linalg else {}
     wb["_kernels"]    = linalg.daily_set(ctx["day_num"], "kernels") if linalg else {}
     wb["_algos"]      = linalg.daily_set(ctx["day_num"], "algorithms") if linalg else {}
@@ -2320,6 +2321,8 @@ def build_html(wb: dict) -> str:
     parts.extend(linalg_pages(wb.get("_linalg") or {}, section_title, chip, blank_lines))
     parts.append("<!--SECTION:ml-->")
     parts.extend(linalg_pages(wb.get("_ml") or {}, section_title, chip, blank_lines))
+    parts.append("<!--SECTION:calc-->")
+    parts.extend(linalg_pages(wb.get("_calc") or {}, section_title, chip, blank_lines))
     parts.append("<!--SECTION:emt-->")
     parts.extend(linalg_pages(wb.get("_emt") or {}, section_title, chip, blank_lines))
     parts.append("<!--SECTION:algos-->")
@@ -2999,7 +3002,7 @@ def build_html(wb: dict) -> str:
 # CS311 and Italian under each exercise, LeetCode on the page after its worksheet.
 SECTION_ORDER = [
     "cover", "moon", "cycle",
-    "cs311", "algos", "leetcode", "lc_answers", "linalg", "ml", "kernels", "emt",
+    "cs311", "algos", "leetcode", "lc_answers", "linalg", "ml", "calc", "kernels", "emt",
     "chores", "body", "offline",
     "reading", "chinese", "italian",
     "evening", "back",
@@ -3185,7 +3188,7 @@ def main():
     if srs:
         try:
             hsk = wb.get("_hsk_internal") or {}
-            ticked = [item for key in ("_linalg", "_ml", "_emt", "_kernels", "_algos") for item in linalg.graded_items(wb.get(key) or {})] if linalg else []
+            ticked = [item for key in ("_linalg", "_ml", "_calc", "_emt", "_kernels", "_algos") for item in linalg.graded_items(wb.get(key) or {})] if linalg else []
             ticked += cs311.graded_items(wb.get("_algorithms") or {}) if cs311 else []
             ticked += leetcode.graded_items(wb.get("_leetcode") or {}) if leetcode else []
             ticked += hsk_review.graded_items([w["char"] for w in hsk.get("recall_words", [])],

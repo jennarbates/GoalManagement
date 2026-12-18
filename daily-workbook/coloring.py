@@ -37,7 +37,7 @@ BOOKS = [
     {"key": "maths", "title": "Maths and Machine Learning", "mascot": "Pi the owl",
      "color": "#A98BEB", "light": "#F0E9FF", "deep": "#4F3A8A",
      "hello": "Hoo! I am Pi. One maths idea and one machine learning idea, each from the very start.",
-     "sections": ["linalg", "ml"]},
+     "sections": ["linalg", "ml", "calc"]},
     {"key": "emt", "title": "EMT", "mascot": "Pulse the heart",
      "color": "#FF7F95", "light": "#FFE6EB", "deep": "#9A2A40",
      "hello": "Hello! I am Pulse. One small EMT idea today, with a picture to colour.",
@@ -54,7 +54,7 @@ SECTION_NAMES = {
     "evening": "Evening wind-down", "back": "Wrap-up",
     "cs311": "Algorithms (CS311)", "algos": "Algorithms lesson", "leetcode": "LeetCode worksheet", "lc_answers": "LeetCode hints and solutions",
     "kernels": "Kernel programming",
-    "linalg": "Maths", "ml": "Machine learning", "emt": "EMT lesson",
+    "linalg": "Maths", "ml": "Machine learning", "calc": "AP Calculus AB", "emt": "EMT lesson",
     "chinese": "Chinese", "italian": "Italian",
 }
 
